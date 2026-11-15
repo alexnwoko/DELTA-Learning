@@ -57,7 +57,7 @@ export const DISAGGREGATION_MODELS: readonly DisaggregationModel[] = [
 	{
 		id: "delta",
 		name: "DELTA disaggregation",
-		source: "Alex Nwoko, DELTA product ruling, 2026-10-22",
+		source: "UNDRR Bonn Data Team, DELTA product ruling, 2026-10-22",
 		sex: ["female", "male"],
 		ageBands: [
 			{ key: "0-4", label: "Young children (0-4)", from: 0, to: 4 },
