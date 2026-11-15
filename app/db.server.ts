@@ -16,8 +16,11 @@ let pool: any;
 
 /** Default number of pooled connections (node-postgres default). */
 export const DB_POOL_MAX_DEFAULT = 10;
-/** Default time a request waits for a free connection before it fails. */
-export const DB_POOL_WAIT_MS_DEFAULT = 15_000;
+/**
+ * Default time a request waits for a free connection before it fails. Longer
+ * than the slowest cold dashboard view on the largest countries (10 to 20 s).
+ */
+export const DB_POOL_WAIT_MS_DEFAULT = 30_000;
 /** Idle connections are closed after this long. */
 export const DB_POOL_IDLE_MS = 30_000;
 
@@ -50,6 +53,11 @@ export function initDB() {
 		throw "DATABASE_URL missing";
 	}
 	pool = new Pool(poolConfigFromEnv());
+	// An idle connection that drops (for example on a database restart) must
+	// not crash the process; the pool replaces it on the next request.
+	pool.on("error", (err: Error) => {
+		console.error("database pool: idle connection error", err.message);
+	});
 	dr = drizzle({ client: pool, logger: false, schema });
 	if (!dr) {
 		throw "failed to init database";
