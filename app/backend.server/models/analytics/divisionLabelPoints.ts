@@ -4,7 +4,7 @@
 // geoportal's boundaries response.
 
 import { sql } from "drizzle-orm";
-import { dr } from "~/db.server";
+import { executeLookup } from "~/backend.server/models/analytics/hazard-analysis";
 
 /** [longitude, latitude] per division id; divisions without geometry are absent. */
 export async function divisionLabelPoints(
@@ -14,7 +14,7 @@ export async function divisionLabelPoints(
 	const points = new Map<string, [number, number]>();
 	const ids = divisionIds.map(String);
 	if (ids.length === 0) return points;
-	const res = await dr.execute(sql`
+	const res = await executeLookup(sql`
 		SELECT d."id"::text AS id,
 			ST_X(ST_PointOnSurface(d."geom")) AS lng,
 			ST_Y(ST_PointOnSurface(d."geom")) AS lat

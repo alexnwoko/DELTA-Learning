@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { dr } from "~/db.server";
+import { executeLookup } from "~/backend.server/models/analytics/hazard-analysis";
 import {
 	REF_GRADES,
 	REF_SOURCE_STATUSES,
@@ -292,7 +292,7 @@ export async function readPopulationCandidates(
 ): Promise<PopulationCandidate[]> {
 	const yearStart = `${opts.year}-01-01`;
 	const yearEnd = `${opts.year}-12-31`;
-	const res = await dr.execute(sql`
+	const res = await executeLookup(sql`
 		SELECT
 			v.id AS "valueId",
 			v.indicator_code AS "indicatorCode",

@@ -5,8 +5,8 @@
 
 import { showByLevel } from "~/utils/deltaQuery";
 import { sql } from "drizzle-orm";
-import { dr } from "~/db.server";
 import {
+	executeLookup,
 	getAffectedPeopleByHazardFilters,
 	getHumanEffectsGrouped,
 	type GroupedHumanEffects,
@@ -85,7 +85,7 @@ export function rankValue(c: MeasureValue): number {
 }
 
 export async function hipTypeLabels(): Promise<Map<string, string>> {
-	const res = await dr.execute(
+	const res = await executeLookup(
 		sql`SELECT id::text AS id, name_en FROM hip_class`,
 	);
 	return new Map(

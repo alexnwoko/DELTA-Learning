@@ -271,6 +271,40 @@ const FACTS_LEGACY_KEYS = [
 /** Connections that each hold a copy of the records in scope. */
 export const FACTS_LANES = 3;
 
+/** Pool connections an extra lane leaves free for other requests. */
+export const FACTS_POOL_RESERVE = 2;
+
+/** The counters node-postgres keeps on a Pool. */
+export interface PoolStats {
+	totalCount: number;
+	idleCount: number;
+	waitingCount: number;
+	options?: { max?: number };
+}
+
+/**
+ * True when the pool can give an extra lane a connection without making
+ * anyone wait: nobody is queued, and after taking one at least
+ * FACTS_POOL_RESERVE connections are still idle or not yet opened. A client
+ * without these counters (not a node-postgres Pool) never gets extra lanes.
+ */
+export function poolHasSpare(
+	pool: Partial<PoolStats> | undefined,
+	reserve = FACTS_POOL_RESERVE,
+): boolean {
+	if (
+		!pool ||
+		typeof pool.totalCount !== "number" ||
+		typeof pool.idleCount !== "number" ||
+		typeof pool.waitingCount !== "number"
+	) {
+		return false;
+	}
+	const max = pool.options?.max ?? 10;
+	const free = max - pool.totalCount + pool.idleCount;
+	return pool.waitingCount === 0 && free > reserve;
+}
+
 /** Copies the records in scope, slimmed, into temp tables on this connection. */
 async function buildRecordFacts(tx: FactsTx, filters: HazardFilters) {
 	await tx.execute(sql`SET LOCAL jit = off`);
@@ -312,10 +346,12 @@ async function buildRecordFacts(tx: FactsTx, filters: HazardFilters) {
  * Runs fn with the records in scope of `filters` computed once per lane: up
  * to FACTS_LANES read transactions each hold a slim temp copy of the records
  * (temp tables shadow the public ones), and fn's queries go to the least busy
- * lane. fn starts on the first lane; the others join when the pool gives
- * them a connection, so a busy pool slows a view but never blocks it. Every
- * analytics query inside fn must use the same filters (a different filter set
- * throws, so a query can never read the reduced tables by mistake).
+ * lane. fn starts on the first lane. The others open only when the pool has
+ * spare connections (poolHasSpare), and fn's lookups run on its lanes too
+ * (executeLookup), so a view needs one pool connection: a busy pool slows a
+ * view but never blocks it. Every analytics query inside fn must use the
+ * same filters (a different filter set throws, so a query can never read the
+ * reduced tables by mistake).
  */
 export async function withRecordFacts<T>(
 	filters: HazardFilters,
@@ -346,7 +382,9 @@ export async function withRecordFacts<T>(
 				if (i === 0) firstFailed(e);
 			});
 	const firstLane = lane(0);
-	for (let i = 1; i < FACTS_LANES; i++) void lane(i);
+	for (let i = 1; i < FACTS_LANES && poolHasSpare(dr.$client); i++) {
+		void lane(i);
+	}
 	try {
 		await first;
 		return await factsStore.run(facts, fn);
@@ -366,19 +404,35 @@ export async function withRecordFacts<T>(
  */
 export async function executeAnalytics(query: SQL) {
 	const facts = factsStore.getStore();
-	if (facts) {
-		const lane = facts.lanes.reduce((a, b) => (b.busy < a.busy ? b : a));
-		lane.busy++;
-		try {
-			return await lane.tx.execute(query);
-		} finally {
-			lane.busy--;
-		}
-	}
+	if (facts) return onLeastBusyLane(facts, query);
 	return dr.transaction(async (tx) => {
 		await tx.execute(sql`SET LOCAL jit = off`);
 		return tx.execute(query);
 	});
+}
+
+async function onLeastBusyLane(facts: RecordFacts, query: SQL) {
+	const lane = facts.lanes.reduce((a, b) => (b.busy < a.busy ? b : a));
+	lane.busy++;
+	try {
+		return await lane.tx.execute(query);
+	} finally {
+		lane.busy--;
+	}
+}
+
+/**
+ * Runs a small lookup (labels, division shapes, reference values). Inside
+ * withRecordFacts it runs on the view's own lane connection, so a view never
+ * waits on the pool for a second connection while holding one; elsewhere it
+ * runs on the pool as before. Only for queries that do not read
+ * disaster_records or human_category_presence: on a lane those names are the
+ * view's temp copies of the records in scope.
+ */
+export async function executeLookup(query: SQL) {
+	const facts = factsStore.getStore();
+	if (facts) return onLeastBusyLane(facts, query);
+	return dr.execute(query);
 }
 
 /**
