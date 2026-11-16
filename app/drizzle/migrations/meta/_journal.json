@@ -533,6 +533,13 @@
       "when": 1792328400000,
       "tag": "20261022090000_ref_exchange_rate_indicator",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1792663200000,
+      "tag": "20261116100000_hips_2025_official_codes",
+      "breakpoints": true
     }
   ]
 }
