@@ -425,11 +425,11 @@ describe("C29 migrated-record fixture through the real handlers", () => {
 				expect(row.cluster).toBe((await hipIds(r.hipClusterOfCode)).cluster);
 			}
 		}
-		// The pre-fix GH0101 card and the ECU volcanic cards resolved to the
-		// DEC-004 codes.
+		// The Earthquake cards and the ECU volcanic cards resolved to the HIPs
+		// 2025 official codes (Earthquake GH0101, Lava GH0201, Lahars GH0204).
 		const codes = load.records.map((r: any) => r.hipCode);
+		expect(codes).toContain("GH0101");
 		expect(codes).toContain("GH0201");
-		expect(codes).toContain("GH0202");
-		expect(codes).toContain("GH0205");
+		expect(codes).toContain("GH0204");
 	});
 });

@@ -80,7 +80,18 @@ def load_loader(dv2: Path):
     data = dv2 / "50_Data_Migration" / "_data"
     L.NATIONAL_POP = L.load_national_pop(data / "national_population.csv")
     L.ADMIN_POP = L.load_admin_pop(data / "admin_unit_population.csv")
+    # The DEC-004 shift gives each source row's hazard under the old geological numbering; the fixture's
+    # hipCode is that same hazard under the HIPs 2025 official codes (see hip_code_official).
+    L.set_geo_numbering(L.GEO_NUMBERING_OLD)
     return L
+
+
+def hip_code_official(L, row: dict, code: str) -> str:
+    """The code the row's hazard carries in a database with the HIPs 2025 official codes
+    (migration 20261116100000_hips_2025_official_codes.sql). Only the six geological codes differ from
+    the old numbering; the hazard (hip_hazard id and name) is the same."""
+    old = L.apply_geo_code_fix(row, code)
+    return {o: n for n, o in L.GEO_OFFICIAL_TO_OLD.items()}.get(old, old)
 
 
 def read_jsonl(path: Path, pred=None, limit=None):
@@ -237,8 +248,8 @@ def synthetic_rows(base_row):
                          "confidence_grade": "U", "match_method": "synthetic", "match_score": "0",
                          "review_flag": "CLUSTER_ONLY", "decision_ref": "C13", "bucket": "CLUSTER_ONLY"}
     cluster["legacy_data"]["c29_note"] = ("SYNTHETIC cluster-only outcome (C13 not built): the volcanic "
-                                          "cluster of GH0202, no specific hazard")
-    cluster["c29_cluster_of"] = "GH0202"
+                                          "cluster of GH0201, no specific hazard")
+    cluster["c29_cluster_of"] = "GH0201"
     cluster["human_effects"]["affected_indirect"]["total"] = 40
     cluster["human_effects"]["affected_indirect"]["present"] = True
     cluster["human_effects"]["affected_indirect"]["sources"][0]["value"] = 40
@@ -462,7 +473,7 @@ def main(argv=None):
                     break
         haz = r.get("hazard") or {}
         code = (haz.get("hip_hazard_id") or "").strip()
-        code = L.apply_geo_code_fix(r, code) if code else ""
+        code = hip_code_official(L, r, code) if code else ""
         payload = L.build_disaster_record_payload(r, "__DIVISION__" if div_import else None,
                                                   None, run_stamp)
         if div_import:

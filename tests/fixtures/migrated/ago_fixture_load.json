@@ -4868,7 +4868,7 @@
    "apiImportId": "C29FIX:ago:026",
    "divisionImportId": "150101",
    "hipClusterOfCode": null,
-   "hipCode": "GH0201",
+   "hipCode": "GH0101",
    "humanEffects": [
     {
      "body": {
@@ -5088,7 +5088,7 @@
    "apiImportId": "C29FIX:ago:027",
    "divisionImportId": "151901",
    "hipClusterOfCode": null,
-   "hipCode": "GH0201",
+   "hipCode": "GH0101",
    "humanEffects": [],
    "payload": {
     "apiImportId": "C29FIX:ago:027",
@@ -5465,7 +5465,7 @@
    "apiImportId": "C29FIX:ecu:029",
    "divisionImportId": null,
    "hipClusterOfCode": null,
-   "hipCode": "GH0202",
+   "hipCode": "GH0201",
    "humanEffects": [],
    "payload": {
     "apiImportId": "C29FIX:ecu:029",
@@ -5559,7 +5559,7 @@
    "apiImportId": "C29FIX:ecu:030",
    "divisionImportId": null,
    "hipClusterOfCode": null,
-   "hipCode": "GH0205",
+   "hipCode": "GH0204",
    "humanEffects": [],
    "payload": {
     "apiImportId": "C29FIX:ecu:030",
@@ -5925,7 +5925,7 @@
   {
    "apiImportId": "C29FIX:syn:033",
    "divisionImportId": "041702",
-   "hipClusterOfCode": "GH0202",
+   "hipClusterOfCode": "GH0201",
    "hipCode": null,
    "humanEffects": [
     {
@@ -5973,7 +5973,7 @@
      "agropecuario": "0",
      "alcantarillado": "0",
      "approved": "0",
-     "c29_note": "SYNTHETIC cluster-only outcome (C13 not built): the volcanic cluster of GH0202, no specific hazard",
+     "c29_note": "SYNTHETIC cluster-only outcome (C13 not built): the volcanic cluster of GH0201, no specific hazard",
      "cabezas": "0",
      "causa": "[removed, C07 scrub]",
      "clave": "",
