@@ -30,27 +30,15 @@ describe("Hazardous events, G-01", () => {
 		...D,
 		empty: { code: "G-01", reason: "No hazardous events recorded. Migrated data holds none; only events entered in DELTA appear here." },
 	};
-	it("shows the reason across the view, then all 16 panels as grey placeholders with no figures", () => {
+	it("shows one message across the view, with no grey placeholders (owner ruling D38, PD-DEC-88)", () => {
 		const panels = hazardEventDashboardPanels(ctx, empty, { ...opts, signedIn: true });
-		// The notice first, then the placeholders in the agreed layout (FE-Proposal-02); the rest under Show more.
-		expect(panels.slice(0, 17).map((p) => p.n)).toEqual([0, 1, 7, 5, 3, 8, 9, 2, 4, 6, 12, 10, 11, 13, 14, 15, 16]);
-		// No Features Coming Soon list after them (change request tracker, 2026-11-19).
-		expect(panels.slice(17)).toEqual([]);
-		expect(panels[0]).toMatchObject({ wide: true, gap: { code: "G-01" } });
-		expect(panels.slice(1, 17).every((p) => p.gap?.ghost && !p.render && !p.exportData)).toBe(true);
+		expect(panels).toHaveLength(1);
+		expect(panels[0]).toMatchObject({ id: "hazard-events-empty", wide: true, gap: { code: "G-01" } });
 		const raw = renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />);
 		const html = text(raw);
 		expect(html).toContain("No hazardous events recorded. Migrated data holds none");
 		expect(html).not.toContain("(G-01)");
-		expect(html).toContain("Hazardous events starting each year; waits for hazardous-event records.");
-		expect(raw.match(/data-panel-state="ghost"/g)).toHaveLength(16);
-		expect(raw).toContain('aria-hidden="true"');
-		expect(html).not.toContain("Not yet available");
-		// Placeholders carry no figure: no digit in their text, no count.
-		for (const p of panels.slice(1)) {
-			expect(p.title + p.gap!.text).not.toMatch(/\d/);
-			expect(p.gap!.count).toBeUndefined();
-		}
+		expect(raw).not.toContain('data-panel-state="ghost"');
 	});
 });
 

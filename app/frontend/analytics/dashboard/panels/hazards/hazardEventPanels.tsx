@@ -17,7 +17,7 @@ import { RowBars, ShadedTable, shadeFor } from "../blocks";
 import { countCell } from "../events/eventPanels";
 import { YearColumns } from "../impact/ImpactTimeline";
 import { arrangeByLayout, HAZARD_EVENTS_LAYOUT } from "../../layout";
-import { comingSoonPanels, hazardGreyText } from "../../comingSoon";
+import { comingSoonPanels } from "../../comingSoon";
 import { rowFilter } from "../blocks";
 
 type T = ViewContext["t"];
@@ -113,10 +113,9 @@ export function hazardEventDashboardPanels(
 	const title = (k: number, msg: string) => tr(t, `dashboard.hazard_events_${k}`, msg);
 
 
-	// G-01: a notice across the view, then every panel as a grey placeholder
-	// in the shape it will take, so the view shows what it will carry.
+	// G-01: one message across the view, with no grey placeholders (owner
+	// ruling D38, PD-DEC-88): the tab fills once hazardous events are entered.
 	if (d.empty) {
-		// The notice stays first; the placeholders follow the agreed layout.
 		return [
 			{
 				id: "hazard-events-empty",
@@ -127,25 +126,9 @@ export function hazardEventDashboardPanels(
 				title: tr(t, "dashboard.no_hazard_events_title", "No hazardous events recorded yet"),
 				gap: {
 					code: d.empty.code,
-					text: `${tr(t, "dashboard.hazard_events_empty", d.empty.reason)} ${tr(t, "dashboard.ghost_note", "The grey panels below show the analyses this view will carry; they hold no figures.")}`,
+					text: tr(t, "dashboard.hazard_events_empty", d.empty.reason),
 				},
 			},
-			...arrangeByLayout(
-				HAZARD_EVENT_PANELS.map(
-					(p): DashboardPanel => ({
-						id: `hazard-events-${p.n}`,
-						n: p.n,
-						title: title(p.n, p.title),
-						// What the panel will show, in small print (reassessment 4.2).
-						gap: { text: hazardGreyText(ctx, p.n), ghost: p.ghost },
-					}),
-				),
-				HAZARD_EVENTS_LAYOUT,
-			),
-			// The hazard features with no panel yet (map, 17 to 20): Features Coming Soon.
-			...comingSoonPanels(ctx, "hazard-events", HAZARD_EVENTS_LAYOUT, []).filter(
-				(f) => !HAZARD_EVENT_PANELS.some((p) => `hazard-events-${p.n}` === f.id),
-			),
 		];
 	}
 
