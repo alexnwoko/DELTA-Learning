@@ -7051,7 +7051,7 @@
   },
   {
     "id": "nav.super_admin",
-    "translation": "Super Admin",
+    "translation": "Super admin",
     "description": "File: app/components/SuperAdminMenuBar.tsx:159"
   },
   {
@@ -7078,6 +7078,46 @@
     "id": "nav.totp_2fa",
     "translation": "TOTP (2FA)",
     "description": "File: app/components/RegularMenuBar.tsx:65"
+  },
+  {
+    "id": "nav.disaster_impact",
+    "translation": "Disaster impact",
+    "description": "File: app/components/RegularMenuBar.tsx:78"
+  },
+  {
+    "id": "nav.analysis_sectors",
+    "translation": "Sectors",
+    "description": "File: app/components/RegularMenuBar.tsx:92"
+  },
+  {
+    "id": "nav.analysis_hazards",
+    "translation": "Hazards",
+    "description": "File: app/components/RegularMenuBar.tsx:97"
+  },
+  {
+    "id": "nav.analysis_disaster_events",
+    "translation": "Disaster events",
+    "description": "File: app/components/RegularMenuBar.tsx:103"
+  },
+  {
+    "id": "nav.account_menu",
+    "translation": "Account menu",
+    "description": "File: app/components/RegularMenuBar.tsx:202"
+  },
+  {
+    "id": "nav.site",
+    "translation": "Site",
+    "description": "File: app/components/RegularMenuBar.tsx:253"
+  },
+  {
+    "id": "nav.main",
+    "translation": "Main",
+    "description": "File: app/components/RegularMenuBar.tsx:259"
+  },
+  {
+    "id": "nav.navigation",
+    "translation": "Navigation",
+    "description": "File: app/components/RegularMenuBar.tsx:260"
   },
   {
     "id": "no_disaster_events_found",

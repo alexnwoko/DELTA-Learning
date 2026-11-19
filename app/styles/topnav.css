@@ -1,0 +1,269 @@
+/* Top navigation, ICT design guardrails step G3 (unisdr/delta-design@a86cc3a).
+ * Values from DESIGN.md "Top nav" and "Menu / popover", and from ICT's
+ * example page (example-page-source/src/index.css, nav and popover rules).
+ * The bar sits on the page colour (DESIGN.md: "The top nav sits on it (no
+ * white bar)"). Tokens only; motion uses ICT's motion tokens. */
+
+.delta-topnav {
+	position: relative;
+	z-index: 40;
+	background: var(--bg);
+	border-bottom: 1px solid var(--border-subtle);
+}
+.delta-topnav-inner {
+	position: relative;
+	display: flex;
+	height: 48px;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: 16px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+@media (min-width: 768px) {
+	.delta-topnav-inner {
+		padding-inline: 24px;
+	}
+}
+@media (min-width: 1280px) {
+	.delta-topnav-inner {
+		padding-inline: 32px;
+	}
+}
+
+.delta-i {
+	width: 16px;
+	height: 16px;
+	flex: none;
+}
+.delta-chev {
+	stroke-width: 1.5;
+}
+
+/* Quiet pill triggers: 32px, fg-2; hover or open inset at 55%; current inset. */
+.delta-nav-trigger {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 32px;
+	padding: 0 12px 2px;
+	background: none;
+	border: 0;
+	border-radius: var(--radius-full);
+	font-size: 14px;
+	font-weight: var(--fw-regular);
+	color: var(--fg-2);
+	text-decoration: none;
+	outline: none;
+	cursor: pointer;
+	transition:
+		color var(--dur-fast) var(--ease),
+		background var(--dur-fast) var(--ease);
+}
+.delta-nav-trigger[data-hovered],
+.delta-nav-trigger:hover,
+.delta-nav-trigger[aria-expanded="true"] {
+	color: var(--fg);
+	background: color-mix(in srgb, var(--inset) 55%, transparent);
+}
+.delta-nav-trigger[data-current] {
+	color: var(--fg);
+	background: var(--inset);
+}
+.delta-nav-trigger[data-focus-visible],
+.delta-nav-trigger:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+.delta-nav-trigger .delta-i {
+	transition: transform var(--dur-fast) var(--ease);
+}
+.delta-nav-trigger[aria-expanded="true"] .delta-i {
+	transform: rotate(180deg);
+}
+
+/* Instance selector: bordered select trigger. */
+.delta-site-btn {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	padding: 2px 8px;
+	background: var(--surface);
+	border: 1px solid var(--control-border);
+	border-radius: var(--radius-md);
+	text-align: start;
+	color: var(--fg);
+	outline: none;
+	cursor: pointer;
+}
+.delta-site-btn[data-hovered] {
+	border-color: var(--fg-2);
+}
+.delta-site-btn[data-focus-visible] {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+.delta-site-static {
+	display: flex;
+	min-width: 0;
+	padding: 2px 0;
+}
+.delta-site-name {
+	display: block;
+	max-width: 180px;
+	font-size: 14px;
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-tight);
+	color: var(--fg);
+}
+
+/* Avatar: 32px circle, inset fill, initials in the label role. */
+.delta-avatar {
+	width: 32px;
+	height: 32px;
+	border-radius: var(--radius-full);
+	background: var(--inset);
+	border: 0;
+	font-size: 12px;
+	font-weight: var(--fw-regular);
+	color: var(--fg-2);
+	outline: none;
+	cursor: pointer;
+}
+.delta-avatar[data-hovered] {
+	background: var(--border);
+}
+.delta-avatar[data-focus-visible] {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+/* Icon button: 32px. */
+.delta-icon-btn {
+	display: inline-flex;
+	width: 32px;
+	height: 32px;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: 0;
+	border-radius: var(--radius-md);
+	color: var(--fg-2);
+	outline: none;
+	cursor: pointer;
+}
+.delta-icon-btn[data-hovered] {
+	background: var(--inset);
+	color: var(--fg);
+}
+@media (min-width: 768px) {
+	.delta-nav-toggle {
+		display: none;
+	}
+}
+.delta-icon-btn[data-focus-visible] {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+/* Mobile menu below 768px: full height, groups split by 1px border,
+ * group titles in section-title, items 14px fg-2. */
+.delta-mnav {
+	position: absolute;
+	inset-inline: 0;
+	top: 48px;
+	max-height: calc(100vh - 48px);
+	overflow-y: auto;
+	padding: 8px 16px 16px;
+	background: var(--bg);
+	border-bottom: 1px solid var(--border-subtle);
+}
+.delta-mnav > div + div {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid var(--border);
+}
+.delta-mnav-title {
+	margin: 0;
+	padding: 8px 12px 4px;
+	font-size: 16px;
+	font-weight: var(--fw-medium);
+	line-height: var(--lh-tight);
+	color: var(--fg);
+}
+.delta-mnav-link {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 12px;
+	border-radius: var(--radius-md);
+	font-size: 14px;
+	color: var(--fg-2);
+	text-decoration: none;
+	outline: none;
+}
+.delta-mnav-link:hover {
+	background: var(--inset);
+	color: var(--fg);
+}
+.delta-mnav-link:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: -2px;
+}
+
+/* Menu and popover: surface, 1px border, radius-xl, 8px padding, shadow-md,
+ * items 32px label only, hover inset, max height 320px. */
+.delta-pop {
+	outline: none;
+}
+.delta-pop-gap {
+	padding-top: 4px;
+}
+.delta-pop-card {
+	min-width: 200px;
+	max-height: 320px;
+	overflow-y: auto;
+	padding: 8px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-md);
+}
+.delta-menu-list {
+	outline: none;
+}
+.delta-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 32px;
+	padding: 0 12px;
+	border-radius: var(--radius-md);
+	font-size: 14px;
+	color: var(--fg);
+	outline: none;
+	cursor: pointer;
+}
+.delta-menu-item[data-focused],
+.delta-menu-item[data-hovered] {
+	background: var(--inset);
+}
+.delta-menu-item[data-focus-visible] {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: -2px;
+}
+.delta-menu-sep {
+	height: 1px;
+	margin: 4px 0;
+	background: var(--border);
+	border: 0;
+}
+
+/* Page width (DESIGN.md Layout): max 1280px, centred, not fluid;
+ * backgrounds bleed edge to edge. */
+.delta-main {
+	max-width: 1280px;
+	margin-inline: auto;
+}

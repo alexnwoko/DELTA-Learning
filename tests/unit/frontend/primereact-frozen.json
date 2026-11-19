@@ -4,8 +4,6 @@
 		"app/components/ContentRepeater/index.tsx",
 		"app/components/ErrorState.tsx",
 		"app/components/InactivityWarning.tsx",
-		"app/components/RegularMenuBar.tsx",
-		"app/components/SuperAdminMenuBar.tsx",
 		"app/components/TreeView.tsx",
 		"app/domains/notices/presentation/NoticeListPage.tsx",
 		"app/frontend/analytics/hazards/sections/DamagesAndLoses.tsx",

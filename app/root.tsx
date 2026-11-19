@@ -337,7 +337,7 @@ export default function Screen() {
 					}}
 				>
 					<InactivityWarning ctx={ctx} loggedIn={isLoggedIn} />
-					<div className="min-h-screen flex flex-col bg-white">
+					<div className="min-h-screen flex flex-col bg-bg">
 						{/* WCAG 2.4.1: skip the menu bar to the page content. */}
 						{!hideMainNavigation ? (
 							<a href="#main" className="delta-skip-link">
@@ -346,8 +346,8 @@ export default function Screen() {
 						) : null}
 						{/* Header */}
 						{!hideMainNavigation ? (
-							<header className="w-full bg-white border-b border-gray-200">
-								<div className="mx-auto max-w-8xl px-4 md:px-6 lg:px-8 py-4">
+							<header className="delta-topnav w-full">
+								<div>
 									{onAdminRoute ? (
 										<SuperAdminMenuBar
 											isLoggedIn={isLoggedIn}
@@ -371,7 +371,7 @@ export default function Screen() {
 						) : null}
 
 						{/* Main Content */}
-						<main id="main" tabIndex={-1} data-dashboard-refreshing={refreshingInPlace ? "" : undefined} className="flex-1 w-full">
+						<main id="main" tabIndex={-1} data-dashboard-refreshing={refreshingInPlace ? "" : undefined} className="delta-main flex-1 w-full">
 							{/* On paper the top bar is hidden, so the logo heads every printed page,
 							    twice the screen size, 2pt above the page heading (Alex, 2026-10-19). */}
 							<div className="delta-print-logo hidden print:block w-full">
