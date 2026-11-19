@@ -143,6 +143,17 @@ export interface DisaggregationPanel {
 	coverage: { recordsWithBreakdown: number; recordsTotal: number };
 }
 
+/**
+ * People with a disability, by sex (change request tracker, 2026-11-19): the
+ * chosen effect over rows that carry both a disability other than "none"
+ * and a sex, and no other breakdown. Empty when no record has one.
+ */
+export interface DisabilityBySexPanel {
+	effect: QueryHumanEffect;
+	rows: { sex: string; cell: PanelCell }[];
+	coverage: { recordsWithBreakdown: number; recordsTotal: number };
+}
+
 /** The loader's answer for Disaster impact panels 5 to 16. */
 export interface ImpactPanels5to16 {
 	sendai: SendaiCountsPanel;
@@ -157,6 +168,7 @@ export interface ImpactPanels5to16 {
 	periodChange: PeriodChange;
 	extensiveIntensive: ExtensiveIntensive;
 	disaggregation: DisaggregationPanel;
+	disabilityBySex: DisabilityBySexPanel;
 	meta: Record<
 		| "sendai"
 		| "hazardEffect"
@@ -169,7 +181,8 @@ export interface ImpactPanels5to16 {
 		| "season"
 		| "periodChange"
 		| "extensiveIntensive"
-		| "disaggregation",
+		| "disaggregation"
+		| "disabilityBySex",
 		PanelMeta
 	>;
 }
@@ -400,6 +413,15 @@ export const IMPACT_PANELS_5TO16_FIXTURE: ImpactPanels5to16 = {
 		intensiveRecords: 6,
 		extensiveRecords: 528,
 	},
+	disabilityBySex: {
+		effect: "deaths",
+		rows: [
+			{ sex: "Female", cell: c(3, "reported", 2, 2) },
+			{ sex: "Male", cell: c(5, "reported", 2, 2) },
+			{ sex: "Other", cell: c(null, "not_reported", 0, 2) },
+		],
+		coverage: { recordsWithBreakdown: 2, recordsTotal: 543 },
+	},
 	disaggregation: {
 		effect: "deaths",
 		rows: [
@@ -434,5 +456,6 @@ export const IMPACT_PANELS_5TO16_FIXTURE: ImpactPanels5to16 = {
 		periodChange: meta("Annual average per period; years stated"),
 		extensiveIntensive: meta("GAR 2015 thresholds applied per record"),
 		disaggregation: meta("Sum per category over records with a breakdown"),
+		disabilityBySex: meta("Sum per sex over rows with a disability and a sex"),
 	},
 };

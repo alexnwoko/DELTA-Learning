@@ -10,6 +10,7 @@ import type { EstimatedDisaggregation } from "~/utils/dashboard/estimatedDisaggr
 import { estimatedSplitPanel } from "./EstimatedSplit";
 import type { CostPanels } from "~/utils/dashboard/costPanels";
 import { costSectionPanel } from "./CostSection";
+import { disabilityBySexPanel } from "./DisabilityBySex";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import { cellRow, panelNotes } from "../../panelCell";
 import { RowBars } from "../blocks";
@@ -141,8 +142,11 @@ export function impactDashboardPanels(
 	const sources = later?.sources ? [impactSourcesPanel(ctx, later.sources, common)] : [];
 	const months = later?.hazardMonth ? [{ ...hazardMonthPanel(ctx, later.hazardMonth, "impact-hazard-month", 28, common), wide: true }] : [];
 	const estimate = later?.estimated ? [estimatedSplitPanel(ctx, later.estimated)] : [];
+	const disability = later?.data.disabilityBySex
+		? [disabilityBySexPanel(ctx, later.data.disabilityBySex, later.data.meta.disabilityBySex, { source, scope: data.scopeText, provisional: data.provisional })]
+		: [];
 	const cost = later?.cost ? [costSectionPanel(ctx, later.cost, later.provisional ?? false)] : [];
-	const built = [...ready, ...rest, ...sources, ...months, ...estimate, ...cost];
+	const built = [...ready, ...rest, ...sources, ...months, ...estimate, ...disability, ...cost];
 	return arrangeImpactPanels([...built, ...comingSoonPanels(ctx, "impact", IMPACT_LAYOUT, built)], keepOffPage);
 }
 

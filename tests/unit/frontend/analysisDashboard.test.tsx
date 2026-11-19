@@ -286,7 +286,8 @@ describe("Disaster impact layout (Alex, 2026-10-18)", () => {
 		expect(shown.map((p) => p.title)).toEqual([
 			"Human effects at a glance", "Disaster impact by division",
 			"Disaster impact by hazard",
-			"Houses destroyed and damaged", "People displaced, evacuated and relocated",
+			"Disability and sex disaggregation", "Houses destroyed and damaged",
+			"People displaced, evacuated and relocated",
 		]);
 	});
 
@@ -322,7 +323,7 @@ describe("Disaster impact panels 5 to 16 on the example payload", () => {
 
 	it("puts only the kept panels on the page, with export data, and no Features Coming Soon (change request tracker, 2026-11-19)", () => {
 		const drawn = page.filter((p) => !p.gap);
-		expect(drawn.map((p) => p.n).sort((a, b) => a - b)).toEqual([1, 4, 5, 7, 9, 10, 13, 14, 15]);
+		expect(drawn.map((p) => p.n).sort((a, b) => a - b)).toEqual([1, 4, 5, 7, 9, 10, 13, 14, 15, 32]);
 		expect(drawn.every((p) => p.render && p.exportData)).toBe(true);
 		expect(page.filter((p) => p.gap)).toEqual([]);
 	});

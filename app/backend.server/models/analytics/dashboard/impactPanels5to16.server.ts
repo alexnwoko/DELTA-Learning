@@ -43,6 +43,7 @@ import type {
 } from "~/utils/dashboard/impactPanels";
 import type {
 	CompletenessMatrix,
+	DisabilityBySexPanel,
 	DisaggregationPanel,
 	ExtensiveIntensive,
 	HazardEffectMatrix,
@@ -785,6 +786,52 @@ export async function computeGetImpactPanels5to16(
 		},
 	};
 
+	// People with a disability, by sex: rows that carry a disability other
+	// than "none" and a sex, and no other breakdown.
+	const otherDims = ALL_DSG_DIMS.filter((o) => o !== "sex" && o !== "disability").map((o) =>
+		sql.raw(`hd."${o}" IS NULL`),
+	);
+	const dis = await rows(sql`
+		WITH RECURSIVE ${fr},
+		dis_rows AS (
+			SELECT hd."record_id", hd."sex"::text AS sex, ${srcCol} AS val
+			FROM filtered_records fr
+			JOIN "human_dsg" hd ON hd."record_id" = fr.record_id
+			JOIN ${srcTable} t ON t."dsg_id" = hd."id"
+			WHERE hd."disability" IS NOT NULL AND hd."disability"::text <> 'none'
+				AND hd."sex" IS NOT NULL
+				AND ${sql.join(otherDims, sql` AND `)}
+				AND ${srcCol} IS NOT NULL
+				${relocatedOut}
+				AND (hd."custom" IS NULL OR hd."custom" = '{}'::jsonb OR (
+					SELECT COUNT(*) FROM jsonb_each(hd."custom") WHERE jsonb_typeof(value) != 'null'
+				) = 0)
+		)
+		SELECT sex,
+			SUM(val) FILTER (WHERE val > 0) AS sum,
+			COUNT(DISTINCT "record_id") FILTER (WHERE val > 0) AS reported,
+			COUNT(DISTINCT "record_id") FILTER (WHERE val = 0) AS zero,
+			(SELECT COUNT(DISTINCT "record_id") FROM dis_rows) AS with_breakdown,
+			(SELECT COUNT(*) FROM filtered_records) AS records_total
+		FROM dis_rows GROUP BY 1 ORDER BY 1`);
+	const withBreakdown = num(dis[0]?.with_breakdown);
+	const disabilityBySex: DisabilityBySexPanel = {
+		effect: measure,
+		rows: dis.map((r) => ({
+			sex: SEX_LABELS[r.sex as string] ?? (r.sex as string),
+			cell: measureValue({
+				sum: r.sum as number | string | null,
+				reported: r.reported as number | string,
+				zeroConfirmed: r.zero as number | string,
+				total: withBreakdown,
+			}),
+		})),
+		coverage: {
+			recordsWithBreakdown: withBreakdown,
+			recordsTotal: dis.length ? num(dis[0].records_total) : total,
+		},
+	};
+
 	return {
 		sendai,
 		hazardEffect,
@@ -798,6 +845,7 @@ export async function computeGetImpactPanels5to16(
 		periodChange,
 		extensiveIntensive,
 		disaggregation,
+		disabilityBySex,
 		meta: {
 			sendai: meta(
 				"Sum over records in scope; a record counts once. Houses are counted damage rows in the Housing sector, furniture and equipment left out",
@@ -836,6 +884,9 @@ export async function computeGetImpactPanels5to16(
 			),
 			disaggregation: meta(
 				"Sum per category over rows split by that dimension alone; relocated people left out of displaced",
+			),
+			disabilityBySex: meta(
+				"People with a disability (any type other than none), by sex: sum of the chosen effect over rows split by disability and sex only; relocated people left out of displaced",
 			),
 		},
 	};
