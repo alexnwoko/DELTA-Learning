@@ -8,7 +8,8 @@
 // month is blank, never 0. Only hazards with a reported number of people
 // affected, the top 20 by it (Alex, 2026-10-19).
 import { useState } from "react";
-import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
+import { Button, Label, ListBox, ListBoxItem, Popover, Select, SelectValue, ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
+import { IMPACT_HEADLINE_MEASURES, type ImpactHeadlineMeasure } from "~/utils/dashboard/impactPanels";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import type { ChartExportRow } from "~/frontend/charts/chartExport";
 import { DASHBOARD_RAMP } from "~/frontend/charts/sectionPalette";
@@ -108,7 +109,7 @@ export function hazardMonthExport(ctx: ViewContext, d: HazardMonth): PanelExport
 	};
 }
 
-function HazardMonthView({ ctx, d, title, exp, common }: { ctx: ViewContext; d: HazardMonth; title: string; exp: PanelExport; common: Common }) {
+function HazardMonthView({ ctx, d, title, exp, common, onMeasure }: { ctx: ViewContext; d: HazardMonth; title: string; exp: PanelExport; common: Common; onMeasure?: (m: ImpactHeadlineMeasure) => void }) {
 	const t = ctx.t;
 	const n = (x: number) => x.toLocaleString(ctx.lang);
 	const [mode, setMode] = useState<Mode>("count");
@@ -153,6 +154,34 @@ function HazardMonthView({ ctx, d, title, exp, common }: { ctx: ViewContext; d: 
 					</ToggleButton>
 				))}
 			</ToggleButtonGroup>
+			{/* More measures as a select (tracker B5; ICT: at most three series, the rest in a select).
+			    It sets the page measure, so every panel stays on one measure. */}
+			{onMeasure && d.unit === "disaster_record" && (
+				<Select
+					selectedKey={d.measure}
+					onSelectionChange={(k: Key | null) => {
+						if (k === null) return;
+						setMode("people");
+						onMeasure(String(k) as ImpactHeadlineMeasure);
+					}}
+					className="flex flex-col gap-1 min-w-0 self-start"
+					data-print="hide"
+				>
+					<Label className="text-[0.8125rem] font-bold text-data-dashboard-ink">{t({ code: "dashboard.people_measure", msg: "People measure" })}</Label>
+					<Button className="border border-brand-border-control rounded-[8px] px-2 py-1 min-h-[40px] text-start min-w-36 max-w-64 truncate bg-brand-surface data-[hovered]:border-data-dashboard-hover data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring">
+						<SelectValue />
+					</Button>
+					<Popover className="bg-brand-surface border border-brand-border-control rounded shadow">
+						<ListBox items={IMPACT_HEADLINE_MEASURES.map((m) => ({ id: m, label: m === "affected_direct" ? t({ code: "dashboard.people_directly_affected", msg: "People directly affected" }) : effectLabel(t, m) }))} className="max-h-72 overflow-auto">
+							{(o) => (
+								<ListBoxItem id={o.id} className="px-2 py-1 cursor-pointer data-[focused]:bg-brand-surface-subtle data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[selected]:font-semibold">
+									{o.label}
+								</ListBoxItem>
+							)}
+						</ListBox>
+					</Popover>
+				</Select>
+			)}
 			<div className="max-w-full overflow-x-auto">
 				<table className="w-full border-collapse text-xs">
 					<caption className="sr-only">{`${title}: ${mode === "count" ? occLabel : pLabel}`}</caption>
@@ -223,8 +252,9 @@ interface Common {
 }
 
 /** Hazard by month as a dashboard panel, on Disaster impact or Disaster events. */
-export function hazardMonthPanel(ctx: ViewContext, d: HazardMonth, id: string, n: number, common: Common): DashboardPanel {
+/** onMeasure, when given, offers the other human effects in a select that sets the page measure (tracker B5). */
+export function hazardMonthPanel(ctx: ViewContext, d: HazardMonth, id: string, n: number, common: Common, onMeasure?: (m: ImpactHeadlineMeasure) => void): DashboardPanel {
 	const title = ctx.t({ code: "dashboard.hazard_by_month", msg: "Hazard by month" });
 	const exp = hazardMonthExport(ctx, d);
-	return { id, n, title, exportData: exp, render: () => <HazardMonthView ctx={ctx} d={d} title={title} exp={exp} common={common} /> };
+	return { id, n, title, exportData: exp, render: () => <HazardMonthView ctx={ctx} d={d} title={title} exp={exp} common={common} onMeasure={onMeasure} /> };
 }

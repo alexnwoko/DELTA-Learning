@@ -128,8 +128,10 @@ export function HeadlineTiles({ ctx, title, tiles, meta, source, scope, provisio
 									<span className="relative block min-h-[37px] flex-1">
 										<Sparkline points={tile.sparkline} />
 									</span>
-									<span className="text-xs text-brand-text-muted">
-										{tile.sparkline[0].year} to {tile.sparkline[tile.sparkline.length - 1].year}
+									{/* Years under the bars, first and last at each end (tracker B1; ICT 12px axis text). */}
+									<span className="flex justify-between tabular-nums text-brand-text-muted" style={{ fontSize: "12px" }}>
+										<span>{tile.sparkline[0].year}</span>
+										<span>{tile.sparkline[tile.sparkline.length - 1].year}</span>
 									</span>
 								</span>
 							)}

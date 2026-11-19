@@ -289,6 +289,8 @@ export default function AnalysisDashboard() {
 				estimated: ld.impactEstimated as EstimatedDisaggregation | null,
 				cost: ld.impactCost as CostPanels | null,
 				provisional: ld.provisional,
+				// Hazard by month's people measure sets the page measure (tracker B5).
+				onMeasure: (m) => go({ ...query, measure: m }, view),
 			})
 		: events
 			? eventDashboardPanels(pctx, events, { ...opts, map: ld.eventMap as EventMapPayload | null, more: ld.eventsMore ? events8to16FromFirstRecord(ld.eventsMore as EventPanels8to16, firstYear) : null, hazardMonth: ld.eventsHazardMonth as HazardMonth | null })

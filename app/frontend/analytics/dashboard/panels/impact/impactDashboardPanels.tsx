@@ -1,7 +1,7 @@
 // The Disaster impact panel set (panels paper v0.3, section 4.3): panels 1
 // to 4 from the first payload, 5 to 16 from the second (panels5to16.tsx).
 import type { ViewContext } from "~/frontend/context";
-import type { ImpactPanels1to4 } from "~/utils/dashboard/impactPanels";
+import type { ImpactHeadlineMeasure, ImpactPanels1to4 } from "~/utils/dashboard/impactPanels";
 import type { ImpactPanels5to16 } from "~/utils/dashboard/impactPanels5to16";
 import type { ImpactSources } from "~/utils/dashboard/impactSources";
 import type { HazardMonth } from "~/utils/dashboard/hazardMonth";
@@ -60,7 +60,7 @@ export function impactDashboardPanels(
 	ctx: ViewContext,
 	data: ImpactPanels1to4,
 	source: string,
-	later?: { data: ImpactPanels5to16; country: string; subnational?: boolean; sources?: ImpactSources | null; hazardMonth?: HazardMonth | null; estimated?: EstimatedDisaggregation | null; cost?: CostPanels | null; provisional?: boolean },
+	later?: { data: ImpactPanels5to16; country: string; subnational?: boolean; sources?: ImpactSources | null; hazardMonth?: HazardMonth | null; estimated?: EstimatedDisaggregation | null; cost?: CostPanels | null; provisional?: boolean; onMeasure?: (m: ImpactHeadlineMeasure) => void },
 	/** Keep the panels the page leaves out, for checks of each panel. */
 	keepOffPage = false,
 ): DashboardPanel[] {
@@ -140,7 +140,7 @@ export function impactDashboardPanels(
 		: [];
 	// Unbuilt features (Alex, 2026-10-19): Features Coming Soon.
 	const sources = later?.sources ? [impactSourcesPanel(ctx, later.sources, common)] : [];
-	const months = later?.hazardMonth ? [{ ...hazardMonthPanel(ctx, later.hazardMonth, "impact-hazard-month", 28, common), wide: true }] : [];
+	const months = later?.hazardMonth ? [{ ...hazardMonthPanel(ctx, later.hazardMonth, "impact-hazard-month", 28, common, later.onMeasure), wide: true }] : [];
 	const estimate = later?.estimated ? [estimatedSplitPanel(ctx, later.estimated)] : [];
 	const disability = later?.data.disabilityBySex
 		? [disabilityBySexPanel(ctx, later.data.disabilityBySex, later.data.meta.disabilityBySex, { source, scope: data.scopeText, provisional: data.provisional })]

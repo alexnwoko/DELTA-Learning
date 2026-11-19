@@ -721,6 +721,8 @@ export function impactPanels5to16(
 		[7, tr(t, "dashboard.impact_7", "Disaster impact by division"), rankedDivisionsExport(t, data.rankedDivisions, m.rankedDivisions),
 			(c, e) => (
 				<Frame common={c} exp={e}>
+					{/* The unit of the panel (tracker B4). */}
+					<span className="text-sm text-brand-text-muted">{effectLabel(t, data.disaggregation.effect)}</span>
 					<RowBars ctx={ctx} label={c.title}
 						rows={[
 							...data.rankedDivisions.rows.map((r) => ({ key: r.divisionId, label: r.name, bars: [{ cell: r.cell }], filter: rowFilter("division", r.divisionId) })),
@@ -742,6 +744,8 @@ export function impactPanels5to16(
 		[9, tr(t, "dashboard.impact_9", "People displaced, evacuated and relocated"), peopleMovedExport(t, data.peopleMoved, m.peopleMoved),
 			(c, e) => (
 				<Frame common={c} exp={e}>
+					{/* The unit of the panel (tracker B4). */}
+					<span className="text-sm text-brand-text-muted">{tr(t, "dashboard.unit_people", "People")}</span>
 					<RowBars ctx={ctx} label={c.title} series={movedSeries}
 						rows={data.peopleMoved.rows.map((r) => ({
 							key: r.hipTypeId,
@@ -757,6 +761,8 @@ export function impactPanels5to16(
 		[10, tr(t, "dashboard.impact_10", "Houses destroyed and damaged"), housesExport(t, data.houses, m.houses),
 			(c, e) => (
 				<Frame common={c} exp={e}>
+					{/* The unit of the panel (tracker B4). */}
+					<span className="text-sm text-brand-text-muted">{tr(t, "dashboard.unit_houses", "Houses")}</span>
 					<RowBars ctx={ctx} label={c.title} series={houseSeries}
 						rows={data.houses.rows.map((r) => ({
 							key: r.key,

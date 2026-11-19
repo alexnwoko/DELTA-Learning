@@ -78,9 +78,10 @@ function Pyramid({ ctx, model, label }: { ctx: ViewContext; model: Model; label:
 	const LABEL = 44; // the age label sits in the middle
 	// Few wide bands get taller rows, so every model fills a similar height.
 	const ROW = Math.max(13, Math.min(40, Math.round(273 / Math.max(1, shares.length))));
-	const half = MID - LABEL / 2 - 4;
+	// Side room so the outer axis label ("40%") is never clipped (tracker B6).
+	const half = MID - LABEL / 2 - 20;
 	const TOP = 14;
-	const H = TOP + shares.length * ROW + 14;
+	const H = TOP + shares.length * ROW + 20;
 	const w = (share: number) => (Math.min(share, max) / max) * half;
 	const t = (code: string, msg: string) => ctx.t({ code, msg });
 	const capped = (share: number) => (share > max ? " ▸" : "");
@@ -99,8 +100,8 @@ function Pyramid({ ctx, model, label }: { ctx: ViewContext; model: Model; label:
 				<g key={tick}>
 					<line x1={MID - LABEL / 2 - w(tick)} x2={MID - LABEL / 2 - w(tick)} y1={TOP} y2={axisY} stroke={DASHBOARD_RAMP[1]} />
 					<line x1={MID + LABEL / 2 + w(tick)} x2={MID + LABEL / 2 + w(tick)} y1={TOP} y2={axisY} stroke={DASHBOARD_RAMP[1]} />
-					<text x={MID - LABEL / 2 - w(tick)} y={axisY + 10} textAnchor="middle" fill="currentColor">{pct(tick)}</text>
-					<text x={MID + LABEL / 2 + w(tick)} y={axisY + 10} textAnchor="middle" fill="currentColor">{pct(tick)}</text>
+					<text x={MID - LABEL / 2 - w(tick)} y={axisY + 14} textAnchor="middle" fill="currentColor" fontSize={12}>{pct(tick)}</text>
+					<text x={MID + LABEL / 2 + w(tick)} y={axisY + 14} textAnchor="middle" fill="currentColor" fontSize={12}>{pct(tick)}</text>
 				</g>
 			))}
 			<text x={MID - LABEL / 2 - 4} y={9} textAnchor="end" fill="currentColor" fontWeight={700}>{t("dashboard.female", "Female")}</text>
