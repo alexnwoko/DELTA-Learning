@@ -8,12 +8,15 @@ import { parseDeltaQuery, serializeDeltaQuery, type DeltaQuery, type QueryDimens
 
 export type DashboardView = "sectors" | QueryDimension;
 
-/** Alex's order: Sectors, Hazardous events, Disaster events, Disaster impact. */
+/**
+ * Tab order from the change request tracker (2026-11-19): Disaster impact,
+ * Hazardous events, Disaster events, Sectors.
+ */
 export const DASHBOARD_VIEWS: readonly DashboardView[] = [
-	"sectors",
+	"disaster_impact",
 	"hazardous_event",
 	"disaster_event",
-	"disaster_impact",
+	"sectors",
 ];
 
 const VIEW_PARAM = "view";

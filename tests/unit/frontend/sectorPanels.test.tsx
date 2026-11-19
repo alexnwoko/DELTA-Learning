@@ -37,25 +37,26 @@ const D: SectorPanels1to7 = {
 	meta: { headline: meta, reporting: meta, effectTypes: meta, hazardBySector: meta, byYear: meta, dwellings: meta, sendai: meta, rankedDivisions: meta, completeness: meta, multiSector: meta },
 };
 const opts = { source: "DELTA Angola", scope: "Angola", provisional: false, country: "Angola" };
-const panels = sectorDashboardPanels(ctx, D, opts);
+const panels = sectorDashboardPanels(ctx, D, { ...opts, keepOffPage: true });
+const page = sectorDashboardPanels(ctx, D, opts);
 const html = (n: number, p = panels) => text(renderToString(<>{p.find((x) => x.n === n)!.render!()}</>));
 
 describe("Sectors view panels 1 to 7", () => {
-	it("draw its panels; unbuilt ones would list in Features Coming Soon", () => {
+	it("draw its panels, with no Features Coming Soon list (change request tracker, 2026-11-19)", () => {
 		// 8 and 9 are Ranked by divisions and Sector reporting completeness (a7e85e92).
 		expect(panels.filter((p) => !p.gap).map((p) => p.n).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-		// Reassessment 4.1: 13 unbuilt features (SEC-10 is now built), all in Features Coming Soon.
-		expect(panels.filter((p) => p.gap && !p.gap.ghost)).toHaveLength(13);
+		expect(panels.filter((p) => p.gap)).toEqual([]);
+		// Houses destroyed and damaged stays on Disaster impact only.
+		expect(page.find((p) => p.id === "sectors-6")).toBeUndefined();
 		expect(collapsesGaps("sectors")).toBe(true);
 	});
 
-	it("1: keeps losses and money apart from damage, money as G-06", () => {
+	it("1: keeps losses apart from damage, with no money tile (change request tracker, 2026-11-19)", () => {
 		const h = html(1);
 		expect(h).toContain("3");
 		expect(h).toContain("of 41 level-2 sectors");
 		expect(h).toContain("Records reporting losses");
-		expect(h).toContain("Not shown: monetary convention pending");
-		expect(h).toContain("G-06");
+		expect(h).not.toContain("Not shown: monetary convention pending");
 	});
 
 	it("2: an unlinked sector reads 'No records linked', never a zero bar", () => {
@@ -65,9 +66,9 @@ describe("Sectors view panels 1 to 7", () => {
 		expect(h).not.toMatch(/Fisheries[^]*?>0</);
 	});
 
-	it("3: damage in money shows only its gap code", () => {
+	it("3: no money column on screen; the download keeps the money row empty", () => {
 		const h = html(3);
-		expect(h).toContain("G-06");
+		expect(h).not.toContain("G-06");
 		expect(panels.find((p) => p.n === 3)!.exportData!.rows.find((r) => r.series === "Damage (money)")!.value).toBeNull();
 	});
 
@@ -99,8 +100,8 @@ describe("Sectors view panels 1 to 7", () => {
 
 describe("Sectors layout (FE-Proposal-02, Alex 2026-10-18)", () => {
 	it("follows the agreed rows; the Sendai C and D inputs wait under Show more", () => {
-		expect(panels.filter((p) => !p.more).map((p) => p.id)).toEqual([
-			"sectors-1", "sectors-divisions", "sectors-2", "sectors-5", "sectors-3", "sectors-4", "sectors-6", "sectors-completeness",
+		expect(page.filter((p) => !p.more).map((p) => p.id)).toEqual([
+			"sectors-1", "sectors-divisions", "sectors-2", "sectors-5", "sectors-3", "sectors-4", "sectors-completeness",
 		]);
 		expect(panels.find((p) => p.id === "sectors-7")!.more).toBe(true);
 		expect(panels.find((p) => p.id === "sectors-6")!.title).toBe("Houses destroyed and damaged");

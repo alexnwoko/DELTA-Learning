@@ -122,12 +122,17 @@ export function hazardGreyText(ctx: ViewContext, n: number): string {
  * view already draws are skipped, so a feature leaves the list the day its
  * panel is built.
  */
+/** Features Coming Soon panels are off the page (change request tracker, 2026-11-19). */
+export const SHOW_COMING_SOON = false;
+
 export function comingSoonPanels(
 	ctx: ViewContext,
 	view: keyof typeof COMING_SOON,
 	layout: readonly string[],
 	drawn: readonly DashboardPanel[],
 ): DashboardPanel[] {
+	// Change request tracker (2026-11-19): no unbuilt features on the page.
+	if (!SHOW_COMING_SOON) return [];
 	const t = (code: string, msg: string) => ctx.t({ code, msg });
 	const have = new Set(drawn.filter((p) => !p.gap).map((p) => p.id));
 	return COMING_SOON[view]

@@ -141,8 +141,6 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 	const icon = usePanelIcon();
 	const t = (code: string, msg: string, r?: Record<string, unknown>) => ctx.t({ code, msg }, r);
 	const n = (x: number) => Math.round(x).toLocaleString(ctx.lang);
-	const ex = d.excluded;
-	const excludedTotal = ex.biological + ex.underReview + ex.noYear + ex.before1950 + ex.noReference;
 	const [modelId, setModelId] = useState<DisaggregationModelId | null>(null);
 	const model = pickModel(d, modelId);
 	return (
@@ -175,7 +173,7 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 						<>
 							{/* The model picker (Alex, 2026-10-22): DELTA by default. */}
 							<ToggleButtonGroup
-								aria-label={t("dashboard.model", "Model")}
+								aria-label={t("dashboard.disaggregation_model", "Disaggregation model")}
 								selectionMode="single"
 								disallowEmptySelection
 								selectedKeys={[model.id]}
@@ -183,7 +181,7 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 								className="flex flex-wrap items-center gap-1"
 								data-print="hide"
 							>
-								<span aria-hidden="true" className="me-1 text-xs font-bold text-data-dashboard-ink">{t("dashboard.model", "Model")}:</span>
+								<span aria-hidden="true" className="me-1 text-xs font-bold text-data-dashboard-ink">{t("dashboard.disaggregation_model", "Disaggregation model")}:</span>
 								{d.byModel.map((m) => (
 									<ToggleButton key={m.id} id={m.id} aria-label={m.name}
 										className={`min-h-[28px] rounded-lg border border-brand-border-control bg-data-dashboard-surface px-2.5 text-xs font-bold text-brand-interactive data-[hovered]:border-data-dashboard-hover data-[selected]:bg-brand-interactive data-[selected]:text-brand-text-on-interactive ${FOCUS_RING}`}>
@@ -191,9 +189,12 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 									</ToggleButton>
 								))}
 							</ToggleButtonGroup>
-							{/* The model named in the chart description. */}
+							{/* What the buttons and the chart show (change request tracker, DI-03). */}
 							<p className="m-0 text-xs text-brand-text-muted">
-								{t("dashboard.model_named", "{name}: {source}.", { name: model.name, source: model.source })}
+								{t("dashboard.model_named_measure", "{name}: the estimated sex and age split of {measure}.", {
+									name: model.name,
+									measure: d.measure === "affected_direct" ? t("dashboard.people_directly_affected", "people directly affected") : t("dashboard.people_indirectly_affected", "people indirectly affected"),
+								})}
 							</p>
 							<Pyramid ctx={ctx} model={model} label={t("dashboard.pyramid_label", "{title}, {model}", { title, model: model.name })} />
 							{/* Counts per band, for the models with a few wide bands. */}
@@ -219,24 +220,7 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 					)}
 				</>
 			)}
-			{/* Small print (Alex, 2026-10-19): the footnote, the basis and what was left out. */}
-			<p className="m-0 text-brand-text-muted" style={{ fontSize: "7.5pt", lineHeight: 1.35 }}>
-				{d.baseTotal !== null && (
-					<span className="block">
-						{t("dashboard.estimate_base", "{total} people reported in {records} records, split by the national population structure.", { total: n(d.baseTotal), records: n(d.recordsUsed) })}
-					</span>
-				)}
-				{excludedTotal > 0 && (
-					<span className="block">
-						{t("dashboard.estimate_excluded", "Left out: {n} records ({under} under review, {noYear} without a year, {early} before 1950, {noRef} with no reference, {bio} biological hazards).", {
-							n: n(excludedTotal), under: n(ex.underReview), noYear: n(ex.noYear), early: n(ex.before1950), noRef: n(ex.noReference), bio: n(ex.biological),
-						})}
-					</span>
-				)}
-				<span className="block">{d.footnote}</span>
-				<span className="block font-bold">{t("dashboard.not_for_targeting", "Not a basis for targeting.")}</span>
-				<span className="block">{`${d.reference.source}, ${d.reference.release} (${d.reference.licence}).`}</span>
-			</p>
+			{/* No small print on the page (change request tracker, 2026-11-19); the estimates CSV keeps the basis and the footnote. */}
 		</figure>
 	);
 }

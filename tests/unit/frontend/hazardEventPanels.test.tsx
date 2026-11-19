@@ -34,9 +34,8 @@ describe("Hazardous events, G-01", () => {
 		const panels = hazardEventDashboardPanels(ctx, empty, { ...opts, signedIn: true });
 		// The notice first, then the placeholders in the agreed layout (FE-Proposal-02); the rest under Show more.
 		expect(panels.slice(0, 17).map((p) => p.n)).toEqual([0, 1, 7, 5, 3, 8, 9, 2, 4, 6, 12, 10, 11, 13, 14, 15, 16]);
-		// Then the map and 17 to 20, listed in Features Coming Soon (no ghost).
-		expect(panels.slice(17).map((p) => p.id)).toEqual(["hazard-events-m0", "hazard-events-17", "hazard-events-18", "hazard-events-19", "hazard-events-20"]);
-		expect(panels.slice(17).every((p) => p.gap && !p.gap.ghost)).toBe(true);
+		// No Features Coming Soon list after them (change request tracker, 2026-11-19).
+		expect(panels.slice(17)).toEqual([]);
 		expect(panels[0]).toMatchObject({ wide: true, gap: { code: "G-01" } });
 		expect(panels.slice(1, 17).every((p) => p.gap?.ghost && !p.render && !p.exportData)).toBe(true);
 		const raw = renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />);
@@ -59,10 +58,9 @@ describe("Hazardous events panels 1 to 7", () => {
 	const panels = hazardEventDashboardPanels(ctx, D, { ...opts, signedIn: false });
 	const html = (n: number) => text(renderToString(<>{panels.find((p) => p.n === n)!.render!()}</>));
 
-	it("draw 1 to 7; 8, 9 and 12 hold grey slots; the rest list as coming soon", () => {
+	it("draw 1 to 7, with no Features Coming Soon slots (change request tracker, 2026-11-19)", () => {
 		expect(panels.filter((p) => p.render).map((p) => p.n).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-		expect(panels.filter((p) => p.gap?.ghost).map((p) => p.id).sort()).toEqual(["hazard-events-12", "hazard-events-8", "hazard-events-9"]);
-		expect(panels.find((p) => p.id === "hazard-events-16")!.gap!.text).toContain("waits for numeric magnitude");
+		expect(panels.filter((p) => p.gap)).toEqual([]);
 	});
 
 	it("1: shares read as n of the events in scope", () => {
@@ -105,8 +103,8 @@ describe("Hazardous events layout (FE-Proposal-02, Alex 2026-10-18)", () => {
 	it("follows the agreed rows, the rest under Show more", () => {
 		const laid = hazardEventDashboardPanels(ctx, D, { ...opts, signedIn: true });
 		expect(laid.filter((p) => !p.more).map((p) => p.id)).toEqual([
-			"hazard-events-1", "hazard-events-7", "hazard-events-5", "hazard-events-3", "hazard-events-8",
-			"hazard-events-9", "hazard-events-2", "hazard-events-4", "hazard-events-6", "hazard-events-12",
+			"hazard-events-1", "hazard-events-7", "hazard-events-5", "hazard-events-3",
+			"hazard-events-2", "hazard-events-4", "hazard-events-6",
 		]);
 		expect(laid.find((p) => p.id === "hazard-events-7")!.title).toBe("Ranked by divisions");
 	});

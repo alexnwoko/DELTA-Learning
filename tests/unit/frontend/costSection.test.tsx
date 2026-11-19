@@ -112,12 +112,12 @@ describe("disaster cost section", () => {
 		expect(html(none, true)).not.toContain("Only published records count here");
 	});
 
-	it("sits full width directly above coverage of the records", () => {
+	it("is off the page with coverage: money is removed (change request tracker, 2026-11-19)", () => {
 		const ids = arrangeImpactPanels([
 			{ id: "impact-2", n: 2, title: "c" },
 			{ id: "impact-cost", n: 31, title: "d", wide: true },
 			{ id: "impact-hazard-month", n: 28, title: "h", wide: true },
 		]).map((p) => p.id);
-		expect(ids).toEqual(["impact-hazard-month", "impact-cost", "impact-2"]);
+		expect(ids).toEqual(["impact-hazard-month"]);
 	});
 });

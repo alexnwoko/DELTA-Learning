@@ -2,7 +2,7 @@
 // figure's notes, a data table and a download menu (PNG, SVG, CSV). The
 // table is the chart's accessible alternative and the CSV's source; both
 // keep value states, so a missing figure never reads as zero (TR-076).
-import React, { useId, useRef } from "react";
+import React, { createContext, useContext, useId, useRef } from "react";
 import {
 	Button,
 	Disclosure,
@@ -113,6 +113,13 @@ export function noteLabel(note: string): string | null {
 	return m ? m[1] : null;
 }
 
+/**
+ * Whether a frame prints its notes (source, method, scope, record counts)
+ * under the chart. The Analysis dashboard turns them off (change request
+ * tracker, 2026-11-19); every download and the data table keep them.
+ */
+export const ChartNotesOnScreen = createContext(true);
+
 export function ChartFrame({ ctx, title, meta, rows, formatValue, pictures = true, quietNotes = [], children }: ChartFrameProps) {
 	const titleId = useId();
 	const icon = usePanelIcon();
@@ -123,6 +130,7 @@ export function ChartFrame({ ctx, title, meta, rows, formatValue, pictures = tru
 		(note) => !note.startsWith("Generated ") && !quietNotes.includes(note),
 	);
 	const hasSeries = rows.some((r) => r.series);
+	const notesOnScreen = useContext(ChartNotesOnScreen);
 
 	const download = async (kind: DownloadKind) => {
 		const m = fullMeta();
@@ -203,7 +211,7 @@ export function ChartFrame({ ctx, title, meta, rows, formatValue, pictures = tru
 			<div ref={chartRef}>{children}</div>
 			{/* Small print, so the chart keeps the reader's eye (Alex, 2026-10-19):
 			    7.5pt, with each note's label ("Source:", "Method:") bold at 8pt. */}
-			<figcaption className="text-brand-text-muted" style={{ fontSize: "7.5pt", lineHeight: 1.35 }}>
+			{notesOnScreen && <figcaption className="text-brand-text-muted" style={{ fontSize: "7.5pt", lineHeight: 1.35 }}>
 				{notes.map((note) => {
 					const label = noteLabel(note);
 					return (
@@ -219,7 +227,7 @@ export function ChartFrame({ ctx, title, meta, rows, formatValue, pictures = tru
 						</span>
 					);
 				})}
-			</figcaption>
+			</figcaption>}
 			{/* The table prints open (print.css), so the numbers reach paper too. */}
 			<Disclosure data-print="expand">
 				<Button

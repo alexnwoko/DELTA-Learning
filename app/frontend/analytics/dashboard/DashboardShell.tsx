@@ -14,6 +14,7 @@ import type { QueryDimension } from "~/utils/deltaQuery";
 import { PanelGrid } from "./PanelGrid";
 import { collapsesGaps, type DashboardPanel } from "./types";
 import { DASHBOARD_VIEWS, type DashboardView } from "./views";
+import { ChartNotesOnScreen } from "~/frontend/charts/ChartFrame";
 import { PageBrand } from "~/frontend/PageBrand";
 import { PanelIcon } from "~/frontend/charts/PanelIcon";
 import { VIEW_ICONS } from "~/frontend/charts/dashboardIcons";
@@ -106,7 +107,9 @@ export function DashboardShell({
 	const chips = summary.split(" · ").filter(Boolean);
 
 	return (
-		// UX-3: rows that name a division or hazard (data-filter-*) filter the page on click.
+		// No notes under the charts on this page (change request tracker, 2026-11-19).
+		<ChartNotesOnScreen.Provider value={false}>
+		{/* UX-3: rows that name a division or hazard (data-filter-*) filter the page on click. */}
 		<div
 			data-print="flow"
 			className="delta-dashboard-canvas flex flex-col gap-4 text-brand-text"
@@ -222,6 +225,7 @@ export function DashboardShell({
 
 			{about}
 		</div>
+		</ChartNotesOnScreen.Provider>
 	);
 }
 

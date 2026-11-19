@@ -6,7 +6,7 @@ import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import type { ViewContext } from "~/frontend/context";
 import type { HazardRankingRow, PanelMeta } from "~/utils/dashboard/impactPanels";
 import { hazardColour } from "~/utils/hazardIdentity";
-import { cellRow, cellText, coverageText, panelNotes, type PanelExport } from "../../panelCell";
+import { cellRow, cellText, panelNotes, type PanelExport } from "../../panelCell";
 import { DASHBOARD_RAMP } from "~/frontend/charts/sectionPalette";
 import { UX } from "~/frontend/uxFeatures";
 import { rowFilter } from "../blocks";
@@ -94,7 +94,7 @@ export function HazardRanking({
 						const stemEnd = LABEL_W + 4 + (value ? (value / max) * (WIDTH - LABEL_W - 70) : 0);
 						return (
 							<g
-								key={r.hipTypeId}
+								key={r.hazardKey}
 								// UX-3: the dashboard turns a click on a ranked hazard into the page filter.
 								data-filter-kind={UX[3] && rowFilter("hazard", r.hipTypeId) ? "hazard" : undefined}
 								data-filter-id={UX[3] && rowFilter("hazard", r.hipTypeId) ? r.hipTypeId : undefined}
@@ -107,9 +107,6 @@ export function HazardRanking({
 											{line2}
 										</tspan>
 									)}
-								</text>
-								<text x={0} y={y + (line2 ? 40 : 26)} fill="currentColor" opacity={0.75} fontSize={10}>
-									{coverageText(ctx, r.cell)}
 								</text>
 								{value !== null && value > 0 ? (
 									<>

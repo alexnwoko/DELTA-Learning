@@ -7,6 +7,10 @@
 // month (a placeholder date or a year-only start) are counted per row, never
 // dropped. People are the chosen human effect, with value states (TR-076).
 
+import {
+	hazardNames,
+	type HazardNames,
+} from "~/backend.server/models/analytics/dashboard/hipNames.server";
 import { cachedDashboard } from "~/backend.server/models/analytics/dashboard/dashboardCache.server";
 import { sql, type SQL } from "drizzle-orm";
 import { displacedHeadlineSql } from "~/backend.server/models/analytics/displacedHeadline";
@@ -128,39 +132,6 @@ interface Tally {
 	reported: number;
 	zero: number;
 	flagged: number;
-}
-
-interface HazardNames {
-	hazards: Map<string, { label: string; cluster: string }>;
-	clusters: Map<string, { label: string; typeId: string | null }>;
-}
-
-async function hazardNames(): Promise<HazardNames> {
-	const [hz, cl] = await Promise.all([
-		rows(
-			sql`SELECT "id"::text AS id, "name_en" AS name, "cluster_id"::text AS cluster FROM "hip_hazard"`,
-		),
-		rows(
-			sql`SELECT "id"::text AS id, "name_en" AS name, "type_id"::text AS type_id FROM "hip_cluster"`,
-		),
-	]);
-	return {
-		hazards: new Map(
-			hz.map((r) => [
-				r.id as string,
-				{ label: r.name as string, cluster: r.cluster as string },
-			]),
-		),
-		clusters: new Map(
-			cl.map((r) => [
-				r.id as string,
-				{
-					label: r.name as string,
-					typeId: (r.type_id as string | null) ?? null,
-				},
-			]),
-		),
-	};
 }
 
 const sumOf = (list: Tally[], f: (t: Tally) => number) =>

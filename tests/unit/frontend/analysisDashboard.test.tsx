@@ -81,10 +81,10 @@ describe("coverage waffle shares", () => {
 describe("hazard ranking order", () => {
 	it("puts reported figures first, largest first, and every other state after", () => {
 		const rows = [
-			{ hipTypeId: "1041", label: "Geological", cell: cell({}) },
-			{ hipTypeId: "1037", label: "Biological", cell: cell({ value: 55, valueState: "reported", recordsReported: 2 }) },
-			{ hipTypeId: "1042", label: "Met", cell: cell({ value: 560, valueState: "reported", recordsReported: 5 }) },
-			{ hipTypeId: "1038", label: "Chemical", cell: cell({ value: 0, valueState: "zero_confirmed" }) },
+			{ hazardKey: "h1041", level: "hazard" as const, hipTypeId: "1041", label: "Geological", cell: cell({}) },
+			{ hazardKey: "h1037", level: "hazard" as const, hipTypeId: "1037", label: "Biological", cell: cell({ value: 55, valueState: "reported", recordsReported: 2 }) },
+			{ hazardKey: "h1042", level: "hazard" as const, hipTypeId: "1042", label: "Met", cell: cell({ value: 560, valueState: "reported", recordsReported: 5 }) },
+			{ hazardKey: "h1038", level: "hazard" as const, hipTypeId: "1038", label: "Chemical", cell: cell({ value: 0, valueState: "zero_confirmed" }) },
 		];
 		expect(rankHazards(rows).map((r) => r.hipTypeId)).toEqual(["1042", "1037", "1038", "1041"]);
 	});
@@ -145,7 +145,7 @@ describe("panel grid (decision 1)", () => {
 });
 
 describe("Disaster impact panels 1 to 4 on the example payload", () => {
-	const panels = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA");
+	const panels = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", undefined, true);
 
 	it("number panels 1 to 4 alone without the second payload", () => {
 		const drawn = panels.filter((p) => !p.gap);
@@ -153,14 +153,14 @@ describe("Disaster impact panels 1 to 4 on the example payload", () => {
 		expect(drawn.every((p) => p.render && p.exportData)).toBe(true);
 	});
 
-	it("headline tiles show state words and coverage, and refuse money", () => {
+	it("headline tiles show state words, no record counts and no money tile (change request tracker, 2026-11-19)", () => {
 		const html = text(renderToString(<>{panels.find((p) => p.n === 1)!.render!()}</>));
 		expect(html).toContain("615");
-		expect(html).toContain("243 of 534 records report this");
+		expect(html).not.toContain("243 of 534 records report this");
 		expect(html).toContain("2 flagged for review");
 		expect(html).toContain("No data"); // missing
 		expect(html).toContain("Zero, confirmed"); // injured
-		expect(html).toContain("Not shown: monetary convention pending");
+		expect(html).not.toContain("Not shown: monetary convention pending");
 		expect(html.replace(/<[^>]+>/g, "")).toContain("Basis: PROVISIONAL");
 	});
 
@@ -178,9 +178,10 @@ describe("Disaster impact panels 1 to 4 on the example payload", () => {
 		expect(html).toContain("More records in later years can reflect more reporting, not more impact.");
 	});
 
-	it("hazard ranking gives an unreported hazard its word and no stem", () => {
+	it("hazard ranking names the exact hazard, gives an unreported hazard its word and no stem", () => {
 		const html = text(renderToString(<>{panels.find((p) => p.n === 4)!.render!()}</>));
-		expect(html).toMatch(/Geological.*No data/s);
+		expect(html).toContain("Flooding");
+		expect(html).toMatch(/Earthquake.*No data/s);
 		expect(html.match(/<circle /g)!.length).toBe(2);
 		expect(html).toContain('fill="#1f6fb2"'); // Meteorological and Hydrological identity colour
 	});
@@ -212,7 +213,7 @@ describe("dashboard shell", () => {
 		return text(renderToString(<Stub />));
 	};
 
-	it("has one h1, the scope line, four buttons in Alex's order and Print", () => {
+	it("has one h1, the scope line, four buttons in the change request order and Print", () => {
 		const html = renderShell("disaster_impact");
 		expect(html.match(/<h1/g)!.length).toBe(1);
 		// The scope line as chips (FE-Proposal-03), the country first and extra bold.
@@ -223,7 +224,7 @@ describe("dashboard shell", () => {
 		const tabs = [...html.matchAll(/role="tab"[^>]*>.*?<\/span><\/span>([^<]+)</g)].map((m) => m[1]);
 		expect(html.match(/role="tab"/g)).toHaveLength(4);
 		for (const icon of ["multi-cluster-sector", "observation-tower", "alert", "affected-population"]) expect(html).toContain(`data-icon="${icon}"`);
-		expect(tabs).toEqual(["Sectors", "Hazardous events", "Disaster events", "Disaster impact"]);
+		expect(tabs).toEqual(["Disaster impact", "Hazardous events", "Disaster events", "Sectors"]);
 		expect(html).toMatch(/aria-selected="true"[^>]*role="tab"[^>]*>.*?<\/span><\/span>Disaster impact/);
 		expect(html).toContain("Print or save as PDF");
 	});
@@ -245,7 +246,8 @@ describe("dashboard shell", () => {
 		expect(html).toContain("not the official Sendai Framework Monitor submission of Angola");
 		expect(html).toContain("World Meteorological Organization (WMO)");
 		expect(html).not.toMatch(/<img/);
-		expect(html).toContain("Contact details not yet set");
+		// No contact on the Analysis page (change request tracker, 2026-11-19).
+		expect(html).not.toContain("Contact details not yet set");
 	});
 });
 
@@ -256,9 +258,8 @@ describe("page-level CSV", () => {
 		const lines = csv.replace(/^\ufeff/, "").trim().split("\r\n");
 		const titles = [...new Set(lines.slice(2).map((l) => l.split(",")[0]))];
 		// Page order (Alex, 2026-10-18): the CSV follows the screen.
-		expect(titles).toEqual(["Human effects at a glance", "Hazard ranking by disaster impact", "Human effects by year", "Coverage of the records"]);
+		expect(titles).toEqual(["Human effects at a glance", "Disaster impact by hazard"]);
 		expect(csv).toContain("Human effects at a glance,Missing,,,not_reported,");
-		expect(csv).toContain("Human effects by year,2023,,,not_reported,");
 		expect(csv).toContain("PROVISIONAL: includes unpublished records; not for publication");
 		expect(csv).not.toContain("Sendai Targets");
 	});
@@ -279,50 +280,51 @@ describe("Disaster impact layout (Alex, 2026-10-18)", () => {
 		country: "Angola",
 	});
 
-	it("shows the panels in the agreed order (Alex, 2026-10-22: coverage and completeness last; 2026-11-03: panel 16 off the page)", () => {
-		// The fixture has no estimate payload, so row 2 right (Estimated sex and age split) is absent here.
+	it("shows the panels in the change request order (2026-11-19)", () => {
+		// The fixture has no estimate, disability or month payload, so those slots are absent here.
 		const shown = all.filter((p) => !p.more && p.id !== "impact-5");
 		expect(shown.map((p) => p.title)).toEqual([
-			"Human effects at a glance", "Ranked by divisions",
-			"Hazard ranking by disaster impact", "Human effects by year",
-			"Hazard by human effect", "Hazard by sector",
+			"Human effects at a glance", "Disaster impact by division",
+			"Disaster impact by hazard",
 			"Houses destroyed and damaged", "People displaced, evacuated and relocated",
-			"Hazard by month",
-			"Coverage of the records", "Reporting completeness and precision",
 		]);
 	});
 
 	it("puts the estimated split in row 2, right, when it has data", async () => {
 		const { IMPACT_LAYOUT } = await import("~/frontend/analytics/dashboard/panels/impact/impactDashboardPanels");
 		expect(IMPACT_LAYOUT.slice(0, 4)).toEqual(["impact-1", "impact-7", "impact-4", "impact-estimated"]);
-		expect(IMPACT_LAYOUT.slice(-2)).toEqual(["impact-2", "impact-12"]);
+		expect(IMPACT_LAYOUT.slice(-2)).toEqual(["impact-9", "impact-hazard-month"]);
 	});
 
 	it("puts the unlisted panels under Show more, in number order", () => {
-		expect(all.filter((p) => p.more && !p.gap).map((p) => p.id)).toEqual(["impact-5", "impact-11", "impact-13", "impact-14", "impact-15"]);
+		expect(all.filter((p) => p.more && !p.gap).map((p) => p.id)).toEqual(["impact-5", "impact-13", "impact-14", "impact-15"]);
 	});
 
-	it("draws the grid in that order, with only those eleven before Show more", () => {
+	it("draws the grid in that order, with only those before Show more", () => {
 		const html = renderToString(<PanelGrid ctx={ctx} panels={all.filter((p) => p.id !== "impact-5")} collapseGaps />);
 		const ids = [...html.matchAll(/id="(impact-\d+)"/g)].map((m) => m[1]);
-		expect(ids.slice(0, 4)).toEqual(["impact-1", "impact-7", "impact-4", "impact-3"]);
-		expect(html).toContain("Show 4 more panels");
+		expect(ids.slice(0, 4)).toEqual(["impact-1", "impact-7", "impact-4", "impact-10"]);
+		expect(html).toContain("Show 3 more panels");
 	});
 });
 
 describe("Disaster impact panels 5 to 16 on the example payload", () => {
-	const all = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", {
+	const page = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", {
 		data: IMPACT_PANELS_5TO16_FIXTURE,
 		country: "Angola",
 	});
+	// Every panel, those off the page included, for the checks of each panel.
+	const all = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", {
+		data: IMPACT_PANELS_5TO16_FIXTURE,
+		country: "Angola",
+	}, true);
 	const html = (n: number) => text(renderToString(<>{all.find((p) => p.n === n)!.render!()}</>));
 
-	it("numbers 15 drawn panels with export data; panel 16 is off the page (Alex, 2026-11-03)", () => {
-		const drawn = all.filter((p) => !p.gap);
-		expect(drawn.map((p) => p.n).sort((a, b) => a - b)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+	it("puts only the kept panels on the page, with export data, and no Features Coming Soon (change request tracker, 2026-11-19)", () => {
+		const drawn = page.filter((p) => !p.gap);
+		expect(drawn.map((p) => p.n).sort((a, b) => a - b)).toEqual([1, 4, 5, 7, 9, 10, 13, 14, 15]);
 		expect(drawn.every((p) => p.render && p.exportData)).toBe(true);
-		// The rest are Features Coming Soon (reassessment 4.4): DI-18 to DI-27.
-		expect(all.filter((p) => p.gap).map((p) => p.id).sort()).toEqual([...Array.from({ length: 10 }, (_, i) => `impact-${i + 18}`), "impact-hazard-month", "impact-aa"].sort());
+		expect(page.filter((p) => p.gap)).toEqual([]);
 	});
 
 	it("5: names the country in the notice, keeps dwelling inputs code-free, lists refusals", () => {
@@ -381,8 +383,8 @@ describe("Disaster impact panels 5 to 16 on the example payload", () => {
 	});
 
 	it("16 is off the page, and 9 takes its row at full width (Alex, 2026-11-03)", () => {
-		expect(all.find((p) => p.n === 16)).toBeUndefined();
-		expect(all.find((p) => p.id === "impact-9")?.wide).toBe(true);
+		expect(page.find((p) => p.n === 16)).toBeUndefined();
+		expect(page.find((p) => p.id === "impact-9")?.wide).toBe(true);
 	});
 });
 
@@ -435,7 +437,7 @@ describe("DI-18 Reporting sources (Analytics fe24a633)", () => {
 			distinctSources: 7,
 			meta: { method: "m", notApplied: [] },
 		};
-		const all = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: IMPACT_PANELS_5TO16_FIXTURE, country: "Angola", sources });
+		const all = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: IMPACT_PANELS_5TO16_FIXTURE, country: "Angola", sources }, true);
 		const p = all.find((x) => x.id === "impact-18")!;
 		expect(p.gap).toBeUndefined();
 		expect(p.more).toBe(true);

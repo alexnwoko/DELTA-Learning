@@ -56,10 +56,6 @@ const CONTRIBUTORS = [
 	"United Nations International Computing Centre (UNICC)",
 ];
 
-const UNDRR_CONTACT = "undrr-bonn@un.org";
-const DELTA_PAGE =
-	"https://www.undrr.org/building-risk-knowledge/disaster-losses-and-damages-tracking-system-delta-resilience";
-
 export function AboutTheData({
 	ctx,
 	country,
@@ -67,7 +63,6 @@ export function AboutTheData({
 	provisional,
 	boundarySource,
 	basemapAttribution,
-	focalPoint,
 	warningService,
 }: AboutTheDataProps) {
 	const headingId = useId();
@@ -129,7 +124,7 @@ export function AboutTheData({
 					t({ code: "dashboard.basemap", msg: "Basemap: {attribution}." }, { attribution: basemapAttribution })}
 			</p>
 
-			<div className="grid grid-cols-1 gap-4 md:grid-cols-2 print:grid-cols-1">
+			<div className="grid grid-cols-1 gap-4">
 				<div>
 					<h3 className="m-0 mb-1 text-base font-semibold">
 						{t({ code: "dashboard.partners", msg: "Partners" })}
@@ -145,58 +140,7 @@ export function AboutTheData({
 						{CONTRIBUTORS.join("; ")}
 					</p>
 				</div>
-				<div>
-					<h3 className="m-0 mb-1 text-base font-semibold">
-						{t({ code: "dashboard.contact", msg: "Contact" })}
-					</h3>
-					<p className="m-0">
-						<span className="font-semibold">
-							{t({ code: "dashboard.contact_country", msg: "About the data for {country}:" }, { country })}
-						</span>{" "}
-						{focalPoint ? (
-							<>
-								{[focalPoint.institution, focalPoint.unit].filter(Boolean).join(", ")},{" "}
-								<a className={link} href={`mailto:${focalPoint.email}`}>
-									{focalPoint.email}
-								</a>
-								{focalPoint.webPage && (
-									<>
-										,{" "}
-										<a className={link} href={focalPoint.webPage} rel="noopener noreferrer">
-											{focalPoint.webPage}
-										</a>
-									</>
-								)}
-							</>
-						) : (
-							t({ code: "dashboard.contact_not_set", msg: "Contact details not yet set" })
-						)}
-					</p>
-					{focalPoint && (
-						<p className="m-0 mt-1 text-brand-text-muted">
-							{t(
-								{
-									code: "dashboard.contact_figures",
-									msg: "Questions about these figures should go to {institution}. UNDRR does not hold or correct national records.",
-								},
-								{ institution: focalPoint.institution },
-							)}
-						</p>
-					)}
-					<p className="m-0 mt-1">
-						<span className="font-semibold">
-							{t({ code: "dashboard.contact_delta", msg: "About DELTA Resilience:" })}
-						</span>{" "}
-						{t({ code: "dashboard.undrr_bonn", msg: "UNDRR Office in Bonn" })},{" "}
-						<a className={link} href={`mailto:${UNDRR_CONTACT}`}>
-							{UNDRR_CONTACT}
-						</a>
-						,{" "}
-						<a className={link} href={DELTA_PAGE} rel="noopener noreferrer">
-							{t({ code: "dashboard.delta_page", msg: "DELTA Resilience at UNDRR" })}
-						</a>
-					</p>
-				</div>
+				{/* No contact on the Analysis page (change request tracker, 2026-11-19). */}
 			</div>
 		</section>
 	);

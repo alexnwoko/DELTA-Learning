@@ -32,42 +32,31 @@ const MAP: ImpactMapPayload = {
 	},
 	meta: { method: "Sum per division", notApplied: [] },
 };
-const labels = { destroyed: "Dwellings destroyed", damaged: "Dwellings damaged" };
 
 describe("map M0 areas", () => {
-	it("shade by deaths and carry the two dwelling counts as separate parts, never added", () => {
-		const a = toMapArea(MAP.areas[0], labels);
+	it("shade by deaths, with no dwelling bars (change request tracker, 2026-11-19)", () => {
+		const a = toMapArea(MAP.areas[0]);
 		expect(a.total).toBe(120);
 		expect(a.valueState).toBe("reported");
 		expect(a.recordsFlagged).toBe(1);
-		expect(a.parts).toEqual([
-			{ key: "destroyed", label: "Dwellings destroyed", value: 40, valueState: "reported", recordsFlagged: 0 },
-			{ key: "damaged", label: "Dwellings damaged", value: null, valueState: "not_reported", recordsFlagged: 0 },
-		]);
+		expect(a.parts).toEqual([]);
 	});
 
 	it("keep a confirmed zero as 0 with its state, never a missing figure", () => {
-		const b = toMapArea(MAP.areas[1], labels);
+		const b = toMapArea(MAP.areas[1]);
 		expect(b.total).toBe(0);
 		expect(b.valueState).toBe("zero_confirmed");
-		expect(b.parts![0].value).toBeNull();
 	});
 });
 
 describe("map M0 words", () => {
 	const html = text(renderToString(<ImpactMap ctx={ctx} map={MAP} scope={{ tenant: "Angola", audience: "public" }} />));
 
-	it("says the figures are sub-national, with no Sendai indicator code", () => {
-		expect(html).toContain("Sub-national figures. Not a Sendai indicator value.");
+	it("carries no notes and no dwelling bars (change request tracker, 2026-11-19)", () => {
+		expect(html).not.toContain("Sub-national figures.");
+		expect(html).not.toContain("records in scope have no division");
+		expect(html).not.toContain("Dwellings destroyed");
 		expect(html).not.toMatch(/\b(A-2|B-3|B-4)\b/);
-	});
-
-	it("names what the map cannot show", () => {
-		expect(html).toContain("4 records in scope have no division and are not on the map.");
-		expect(html).toContain("7 records touch several divisions and count in each, so areas do not add up.");
-		expect(html).toContain("Not on the map (no boundary held):");
-		expect(html).toContain("Cunene (Number of deaths: Zero, confirmed; Dwellings destroyed: No data; Dwellings damaged: 9)");
-		expect(html).toContain("Boundaries simplified to about 500 m for display.");
 	});
 
 	it("offers every area, mapped or not, as a table that prints open", () => {

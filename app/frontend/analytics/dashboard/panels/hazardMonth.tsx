@@ -124,13 +124,15 @@ function HazardMonthView({ ctx, d, title, exp, common }: { ctx: ViewContext; d: 
 	const max = Math.max(0, ...shown.flatMap((r) => [...r.cells.map((c) => value(c) ?? 0), mode === "count" ? unknownMonth(r) : 0]));
 	const maxTotal = Math.max(1, ...shown.map((r) => rowTotal(r) ?? 0));
 	const anyRare = shown.some((r) => r.cells.some((c) => c.rare));
+	// The "Month unknown" column shows only when a shown hazard has one (change request tracker, DI-07).
+	const anyUnknown = shown.some((r) => unknownMonth(r) > 0);
 
 	return (
 		<ChartFrame ctx={ctx} title={title} rows={exp.rows}
 			meta={{ source: common.source, scope: common.scope, method: exp.method, basis: common.provisional ? "provisional" : "published", notes: exp.notes }}>
 			{/* Under the title, small (Alex, 2026-10-19). */}
 			<p className="m-0 -mt-1 text-brand-text-muted" style={{ fontSize: "7.5pt" }}>
-				{t({ code: "dashboard.top_n", msg: "Top {n}" }, { n: TOP_ROWS })}
+				{t({ code: "dashboard.top_n_of", msg: "{shown} of {total} hazards" }, { shown: shown.length, total: d.rows.length })}
 			</p>
 			<ToggleButtonGroup
 				aria-label={t({ code: "dashboard.hazard_month_switch", msg: "Show in each box" })}
@@ -158,7 +160,7 @@ function HazardMonthView({ ctx, d, title, exp, common }: { ctx: ViewContext; d: 
 						<tr>
 							<th scope="col" className="px-1 py-1 text-start">{t({ code: "dashboard.hazard", msg: "Hazard" })}</th>
 							{months.map((m) => <th key={m} scope="col" className="px-1 py-1 text-center font-semibold">{m}</th>)}
-							<th scope="col" className="px-1 py-1 text-center font-semibold" title={t({ code: "dashboard.month_unknown_hint", msg: "Source default dates and records without a month" })}>{unknown}</th>
+							{anyUnknown && <th scope="col" className="px-1 py-1 text-center font-semibold" title={t({ code: "dashboard.month_unknown_hint", msg: "Source default dates and records without a month" })}>{unknown}</th>}
 							<th scope="col" className="px-1 py-1 text-start font-semibold">{t({ code: "dashboard.total", msg: "Total" })}</th>
 						</tr>
 					</thead>
@@ -187,10 +189,10 @@ function HazardMonthView({ ctx, d, title, exp, common }: { ctx: ViewContext; d: 
 									);
 								})}
 								{/* People are not split by month for undated occurrences: the box counts occurrences only. */}
-								<td className="h-7 min-w-10 border border-dashed border-brand-border px-0.5 text-center tabular-nums text-brand-text-muted"
+								{anyUnknown && <td className="h-7 min-w-10 border border-dashed border-brand-border px-0.5 text-center tabular-nums text-brand-text-muted"
 									title={`${r.label}, ${unknown}: ${n(unknownMonth(r))}`}>
 									{mode === "count" && unknownMonth(r) > 0 ? n(unknownMonth(r)) : ""}
-								</td>
+								</td>}
 								<td className="min-w-24 px-1 py-1">
 									<span className="flex items-center gap-1">
 										<svg width="60" height="8" aria-hidden="true" focusable="false" className="shrink-0">
@@ -208,7 +210,7 @@ function HazardMonthView({ ctx, d, title, exp, common }: { ctx: ViewContext; d: 
 			</div>
 			<p className="m-0 text-xs text-brand-text-muted">
 				{t({ code: "dashboard.hazard_month_key", msg: "Blank: none that month, or no figure reported." })}
-				{anyRare && ` ${t({ code: "dashboard.rare_key", msg: "◆ ringed: few occurrences with a high toll, by the rule in the method note." })}`}
+				{anyRare && ` ${t({ code: "dashboard.rare_key_short", msg: "◆ ringed: few occurrences with a very high toll." })}`}
 			</p>
 		</ChartFrame>
 	);

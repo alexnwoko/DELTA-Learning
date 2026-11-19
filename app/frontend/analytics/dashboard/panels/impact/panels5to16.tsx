@@ -28,7 +28,7 @@ import type {
 } from "~/utils/dashboard/impactPanels5to16";
 import type { QueryHumanEffect } from "~/utils/deltaQuery";
 import { STATE_ENCODING } from "~/utils/mapState";
-import { cellRow, cellText, coverageText, panelNotes, type PanelExport } from "../../panelCell";
+import { cellRow, cellText, panelNotes, type PanelExport } from "../../panelCell";
 import type { DashboardPanel } from "../../types";
 import { RowBars, ShadedTable, shadeFor, type BarSeries } from "../blocks";
 import { DASHBOARD_BAR, DASHBOARD_RAMP } from "~/frontend/charts/sectionPalette";
@@ -390,7 +390,6 @@ export function SendaiView({
 							{!subnational && <th scope="col" className={`${tableTh} text-start`}>{tr(t, "dashboard.indicator", "Indicator")}</th>}
 							<th scope="col" className={`${tableTh} text-start`}>{tr(t, "dashboard.measure", "Measure")}</th>
 							<th scope="col" className={`${tableTh} text-end`}>{tr(t, "dashboard.count", "Count")}</th>
-							<th scope="col" className={`${tableTh} text-start`}>{tr(t, "dashboard.records_reporting", "Records reporting")}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -399,7 +398,6 @@ export function SendaiView({
 								{!subnational && <th scope="row" className={`${tableTd} text-start font-semibold`}>{i.code}</th>}
 								<td className={tableTd}>{i.label}</td>
 								<td className={`${tableTd} text-end tabular-nums`}>{cellText(ctx, i.cell)}</td>
-								<td className={`${tableTd} text-brand-text-muted`}>{coverageText(ctx, i.cell)}</td>
 							</tr>
 						))}
 						{p.inputs.map((i) => (
@@ -412,7 +410,6 @@ export function SendaiView({
 								)}
 								<td className={tableTd}>{i.label}</td>
 								<td className={`${tableTd} text-end tabular-nums`}>{cellText(ctx, i.cell)}</td>
-								<td className={`${tableTd} text-brand-text-muted`}>{coverageText(ctx, i.cell)}</td>
 							</tr>
 						))}
 					</tbody>
@@ -721,7 +718,7 @@ export function impactPanels5to16(
 						normalise="column" />
 				</Frame>
 			)],
-		[7, tr(t, "dashboard.impact_7", "Ranked by divisions"), rankedDivisionsExport(t, data.rankedDivisions, m.rankedDivisions),
+		[7, tr(t, "dashboard.impact_7", "Disaster impact by division"), rankedDivisionsExport(t, data.rankedDivisions, m.rankedDivisions),
 			(c, e) => (
 				<Frame common={c} exp={e}>
 					<RowBars ctx={ctx} label={c.title}

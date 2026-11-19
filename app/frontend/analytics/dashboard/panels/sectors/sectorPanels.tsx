@@ -9,7 +9,7 @@ import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import type { ChartExportRow } from "~/frontend/charts/chartExport";
 import type { ViewContext } from "~/frontend/context";
 import type { SectorGap, SectorPanels1to7 } from "~/utils/dashboard/sectorPanels";
-import { cellRow, cellText, coverageText, emptyViewPanel, panelNotes, type PanelExport } from "../../panelCell";
+import { cellRow, cellText, emptyViewPanel, panelNotes, type PanelExport } from "../../panelCell";
 import type { DashboardPanel } from "../../types";
 import { RowBars, ShadedTable, type BarSeries } from "../blocks";
 import { YearColumns } from "../impact/ImpactTimeline";
@@ -58,7 +58,14 @@ const td = "border-b border-brand-border px-2 py-1";
 export function sectorDashboardPanels(
 	ctx: ViewContext,
 	d: SectorPanels1to7,
-	opts: { source: string; scope: string; provisional: boolean; country: string },
+	opts: {
+		source: string;
+		scope: string;
+		provisional: boolean;
+		country: string;
+		/** Keep the panels the page leaves out, for checks of each panel. */
+		keepOffPage?: boolean;
+	},
 ): DashboardPanel[] {
 	const t = ctx.t;
 	if (d.empty) {
@@ -166,12 +173,11 @@ export function sectorDashboardPanels(
 		1: (c, e) => (
 			<Frame common={c} exp={e} pictures={false}>
 				<ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
-					{tile(L.records, cellText(ctx, h.recordsAnySector), coverageText(ctx, h.recordsAnySector))}
+					{tile(L.records, cellText(ctx, h.recordsAnySector))}
 					{tile(tr(t, "dashboard.sec_linked", "Level-2 sectors with records"), n(h.sectorsLinked.linked), tr(t, "dashboard.of_n_sectors", "of {n} level-2 sectors", { n: n(h.sectorsLinked.level2Total) }))}
-					{tile(L.damaged, cellText(ctx, h.dwellingsDamaged), coverageText(ctx, h.dwellingsDamaged))}
-					{tile(L.destroyed, cellText(ctx, h.dwellingsDestroyed), coverageText(ctx, h.dwellingsDestroyed))}
-					{tile(L.losses, cellText(ctx, h.losses), coverageText(ctx, h.losses))}
-					{tile(L.money, <span className="text-sm">{h.money.reason}</span>, h.money.code, true)}
+					{tile(L.damaged, cellText(ctx, h.dwellingsDamaged))}
+					{tile(L.destroyed, cellText(ctx, h.dwellingsDestroyed))}
+					{tile(L.losses, cellText(ctx, h.losses))}
 				</ul>
 			</Frame>
 		),
@@ -196,7 +202,8 @@ export function sectorDashboardPanels(
 						<thead>
 							<tr>
 								<th scope="col" className={`${th} text-start`}>{tr(t, "dashboard.sector", "Sector")}</th>
-								{[L.physical, L.damageMoney, L.lossesCol, L.disruption].map((x) => (
+								{/* No money column (change request tracker, 2026-11-19). */}
+								{[L.physical, L.lossesCol, L.disruption].map((x) => (
 									<th key={x} scope="col" className={`${th} text-end`}>{x}</th>
 								))}
 							</tr>
@@ -206,7 +213,6 @@ export function sectorDashboardPanels(
 								<tr key={r.sector.sectorId}>
 									<th scope="row" className={`${td} text-start font-normal`}>{r.sector.label}</th>
 									<td className={`${td} text-end tabular-nums`}>{cellText(ctx, r.damagePhysical)}</td>
-									<td className={`${td} text-end text-brand-text-muted`}>{r.damageMoney.code}</td>
 									<td className={`${td} text-end tabular-nums`}>{cellText(ctx, r.losses)}</td>
 									<td className={`${td} text-end tabular-nums`}>{cellText(ctx, r.disruption)}</td>
 								</tr>
@@ -309,7 +315,8 @@ export function sectorDashboardPanels(
 		multiSectorPanel(ctx, d, common),
 	];
 	// Unbuilt features (Alex, 2026-10-19): Features Coming Soon; a built one drops out.
-	return arrangeByLayout([...built, ...comingSoonPanels(ctx, "sectors", SECTORS_LAYOUT, built)], SECTORS_LAYOUT);
+	// Houses destroyed and damaged stays on Disaster impact only (change request tracker, 2026-11-19).
+	return arrangeByLayout([...built, ...comingSoonPanels(ctx, "sectors", SECTORS_LAYOUT, built)], SECTORS_LAYOUT, opts.keepOffPage ? [] : ["sectors-6"]);
 }
 
 /**

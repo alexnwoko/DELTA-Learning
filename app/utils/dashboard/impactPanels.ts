@@ -66,6 +66,10 @@ export interface ImpactTimeline {
 
 /** Panel 4: hazard ranking, one row per HIPs type, sorted by value (nulls last). */
 export interface HazardRankingRow {
+	/** The specific HIPs hazard id, "cluster:<id>" when only a cluster is coded, or "none". */
+	hazardKey: string;
+	level: "hazard" | "cluster" | "none";
+	/** The HIPs type the hazard belongs to (for its colour), or "none". */
 	hipTypeId: string;
 	label: string;
 	cell: PanelCell;
@@ -174,18 +178,24 @@ export const IMPACT_PANELS_FIXTURE: ImpactPanels1to4 = {
 	},
 	hazardRanking: [
 		{
+			hazardKey: "94492",
+			level: "hazard",
 			hipTypeId: "1042",
-			label: "Meteorological and Hydrological",
+			label: "Flooding",
 			cell: exampleCell(560, "reported", 210, 480),
 		},
 		{
+			hazardKey: "cluster:1046",
+			level: "cluster",
 			hipTypeId: "1037",
-			label: "Biological",
+			label: "Infectious diseases (specific hazard not recorded)",
 			cell: exampleCell(55, "reported", 20, 40),
 		},
 		{
+			hazardKey: "94505",
+			level: "hazard",
 			hipTypeId: "1041",
-			label: "Geological",
+			label: "Earthquake",
 			cell: exampleCell(null, "not_reported", 0, 14),
 		},
 	],

@@ -31,20 +31,28 @@ import { impactPanels5to16 } from "./panels5to16";
  * Panel 5 (Sendai counts) is not listed: the Sendai section carries it.
  */
 export const IMPACT_LAYOUT: readonly string[] = [
-	"impact-1", "impact-7", // Human effects at a glance | Ranked by divisions
-	"impact-4", "impact-estimated", // Hazard ranking by disaster impact | Estimated sex and age split (Alex, 2026-10-22)
-	"impact-3", "impact-6", // Human effects by year | Hazard by human effect
-	"impact-8", "impact-10", // Hazard by sector | Houses destroyed and damaged
-	"impact-9", // People displaced, evacuated and relocated, full width (Alex, 2026-11-03)
+	"impact-1", "impact-7", // Human effects at a glance | Disaster impact by division
+	"impact-4", "impact-estimated", // Disaster impact by hazard | Estimated sex and age split
+	"impact-disability", "impact-10", // Disability by sex | Houses destroyed and damaged
+	"impact-9", // People displaced, evacuated and relocated, full width
 	"impact-hazard-month", // Hazard by month, full width (13 columns)
-	"impact-cost", // Disaster cost, full width: a 2x2 grid above coverage (Alex, 2026-10-22)
-	"impact-2", "impact-12", // Coverage of the records | Reporting completeness and precision, last before Sendai (Alex, 2026-10-22)
+];
+
+/**
+ * Off the page by the change request tracker (2026-11-19): human effects by
+ * year (repeats At a glance), hazard by human effect (repeats the hazard
+ * ranking), hazard by sector (kept on Sectors), coverage and completeness,
+ * largest records, reporting sources and money (damage, losses and the cost
+ * section). Panel 16 stays off: the estimated split and the disability panel
+ * carry sex, age and disability.
+ */
+export const IMPACT_DROPPED: readonly string[] = [
+	"impact-2", "impact-3", "impact-6", "impact-8", "impact-11", "impact-12", "impact-16", "impact-18", "impact-cost",
 ];
 
 /** Places each panel by IMPACT_LAYOUT; the rest follow, under "Show more". */
-export function arrangeImpactPanels(panels: DashboardPanel[]): DashboardPanel[] {
-	// Panel 16 is off the page; panel 9 takes its row (Alex, 2026-11-03).
-	return arrangeByLayout(panels, IMPACT_LAYOUT, ["impact-16"]).map((p) => (p.id === "impact-9" ? { ...p, wide: true } : p));
+export function arrangeImpactPanels(panels: DashboardPanel[], keepOffPage = false): DashboardPanel[] {
+	return arrangeByLayout(panels, IMPACT_LAYOUT, keepOffPage ? [] : IMPACT_DROPPED).map((p) => (p.id === "impact-9" ? { ...p, wide: true } : p));
 }
 
 export function impactDashboardPanels(
@@ -52,6 +60,8 @@ export function impactDashboardPanels(
 	data: ImpactPanels1to4,
 	source: string,
 	later?: { data: ImpactPanels5to16; country: string; subnational?: boolean; sources?: ImpactSources | null; hazardMonth?: HazardMonth | null; estimated?: EstimatedDisaggregation | null; cost?: CostPanels | null; provisional?: boolean },
+	/** Keep the panels the page leaves out, for checks of each panel. */
+	keepOffPage = false,
 ): DashboardPanel[] {
 	const t = (code: string, msg: string) => ctx.t({ code, msg });
 	// No record in scope: one frame, never tiles and bars of 0 (Alex, 2026-10-17).
@@ -106,11 +116,11 @@ export function impactDashboardPanels(
 			id: "impact-4",
 			n: 4,
 			exportData: rankingExport(data.hazardRanking, data.meta.hazardRanking),
-			title: t("dashboard.impact_4", "Hazard ranking by disaster impact"),
+			title: t("dashboard.impact_4", "Disaster impact by hazard"),
 			render: () => (
 				<HazardRanking
 					{...common}
-					title={t("dashboard.impact_4", "Hazard ranking by disaster impact")}
+					title={t("dashboard.impact_4", "Disaster impact by hazard")}
 					measureLabel={impactMeasureLabel(ctx, data.timeline.measure)}
 					rows={data.hazardRanking}
 					meta={data.meta.hazardRanking}
@@ -133,7 +143,7 @@ export function impactDashboardPanels(
 	const estimate = later?.estimated ? [estimatedSplitPanel(ctx, later.estimated)] : [];
 	const cost = later?.cost ? [costSectionPanel(ctx, later.cost, later.provisional ?? false)] : [];
 	const built = [...ready, ...rest, ...sources, ...months, ...estimate, ...cost];
-	return arrangeImpactPanels([...built, ...comingSoonPanels(ctx, "impact", IMPACT_LAYOUT, built)]);
+	return arrangeImpactPanels([...built, ...comingSoonPanels(ctx, "impact", IMPACT_LAYOUT, built)], keepOffPage);
 }
 
 /** A count as a reported cell, for the bars. */

@@ -17,14 +17,12 @@ export function arrangeByLayout(panels: DashboardPanel[], layout: readonly strin
 		.sort((a, b) => panelPosition(a) - panelPosition(b));
 }
 
-export const EVENTS_LAYOUT: readonly string[] = [
-	"events-1", "events-divisions", // at a glance | Ranked by divisions
-	"events-5", "events-4", // Hazard ranking by disaster events | Disaster events by year
-	"events-3", "events-16", // Largest disaster events by disaster impact | Disaster events by sector
-	"events-7", "events-13", // Extensive and intensive risk by disaster event | Divisions per disaster event
-	"events-2", "events-12", // Records grouped into disaster events | Reporting completeness of disaster events
-	"events-21", // Hazard by month (Alex, 2026-10-19)
-];
+/**
+ * Disaster events keeps its map and At a glance only (change request
+ * tracker, 2026-11-19): with most migrated records in no event, the other
+ * event panels mislead. They stay built, off the page.
+ */
+export const EVENTS_LAYOUT: readonly string[] = ["events-1"];
 /**
  * "Official warning recorded, by hazard" has no slot: its flag defaults to
  * false and cannot say "not reported" (EWS-01), so it is listed in Features
@@ -49,5 +47,5 @@ export const SECTORS_LAYOUT: readonly string[] = [
 	"sectors-1", "sectors-divisions", // at a glance | Ranked by divisions (to come)
 	"sectors-2", "sectors-5", // Sector ranking by records reporting damage | Sector damage by year
 	"sectors-3", "sectors-4", // Damage, losses and disruption by sector | Hazard by sector
-	"sectors-6", "sectors-completeness", // Houses destroyed and damaged | Sector reporting completeness (to come)
+	"sectors-completeness", // Sector reporting completeness (Houses stays on Disaster impact only)
 ];

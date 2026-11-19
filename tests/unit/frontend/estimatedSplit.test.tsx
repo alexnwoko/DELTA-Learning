@@ -71,7 +71,9 @@ describe("estimated sex and age split", () => {
 		expect(pickModel(D, null)?.id).toBe("delta");
 		expect(pickModel(D, "un")?.id).toBe("un");
 		expect(html).toContain('aria-label="Sex and Age Disaggregation (Estimate), DELTA disaggregation"');
-		expect(html).toContain("DELTA disaggregation: UNDRR Bonn Data Team, DELTA product ruling, 2026-10-22.");
+		expect(html).toContain("DELTA disaggregation: the estimated sex and age split of people directly affected.");
+		expect(html).toContain("Disaggregation model:");
+		expect(html).toContain('aria-label="Disaggregation model"');
 		expect(html).toContain('aria-label="UN disaggregation"');
 		// The DELTA button is the selected one (a radio in a single-choice group).
 		const delta = html.match(/<button[^>]*aria-label="DELTA disaggregation"[^>]*>/)?.[0] ?? "";
@@ -100,11 +102,11 @@ describe("estimated sex and age split", () => {
 		expect(html.match(/fill="url\(#est-hatch\)"/g)).toHaveLength(7);
 	});
 
-	it("carries the footnote, the not-for-targeting line and what was left out, in small print", () => {
-		expect(html).toContain(D.footnote);
-		expect(html).toContain("Not a basis for targeting.");
-		expect(html).toContain("Left out: 6 records");
-		expect(html).toContain("font-size:7.5pt");
+	it("keeps the footnote and the not-for-targeting line in its CSV, not as small print on the page (change request tracker, 2026-11-19)", () => {
+		expect(html).not.toContain(D.footnote);
+		expect(html).not.toContain("Left out: 6 records");
+		const csv = estimatedSplitCsv(D, "Estimated sex and age split");
+		expect(csv).toContain("Not a basis for targeting.");
 	});
 
 	it("gives the page CSV nothing, so estimates never mix with reported data", () => {

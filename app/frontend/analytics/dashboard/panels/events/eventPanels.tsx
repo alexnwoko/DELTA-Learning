@@ -16,7 +16,7 @@ import {
 	type EventPanels1to7,
 } from "~/utils/dashboard/eventPanels";
 import { dataTokens } from "~/utils/designTokens.generated";
-import { cellRow, cellText, coverageText, emptyViewPanel, panelNotes, type PanelExport } from "../../panelCell";
+import { cellRow, cellText, emptyViewPanel, panelNotes, type PanelExport } from "../../panelCell";
 import type { DashboardPanel } from "../../types";
 import { RowBars, rowFilter } from "../blocks";
 import { waffleShares } from "../impact/CoverageWaffle";
@@ -264,7 +264,6 @@ function HeadlineView({ common, d, exp }: { common: Common; d: EventPanels1to7; 
 					<span className={h.deaths.valueState === "reported" ? "text-2xl font-semibold tabular-nums" : "text-base font-semibold"}>
 						{cellText(ctx, h.deaths)}
 					</span>
-					<span className="text-xs text-brand-text-muted">{coverageText(ctx, h.deaths)}</span>
 				</li>
 			</ul>
 		</Frame>
@@ -354,7 +353,6 @@ function LargestView({ common, d, exp }: { common: Common; d: EventPanels1to7; e
 								<td className={`${tableTd} text-end tabular-nums`}>{r.divisions.toLocaleString(ctx.lang)}</td>
 								<td className={`${tableTd} text-end tabular-nums`}>
 									{cellText(ctx, r.cell)}
-									<span className="block text-xs text-brand-text-muted">{coverageText(ctx, r.cell)}</span>
 								</td>
 							</tr>
 						))}
@@ -422,7 +420,16 @@ function EventSizeView({ common, d, exp }: { common: Common; d: EventPanels1to7;
 export function eventDashboardPanels(
 	ctx: ViewContext,
 	d: EventPanels1to7,
-	opts: { source: string; scope: string; provisional: boolean; map?: EventMapPayload | null; more?: EventPanels8to16 | null; hazardMonth?: HazardMonth | null },
+	opts: {
+		source: string;
+		scope: string;
+		provisional: boolean;
+		map?: EventMapPayload | null;
+		more?: EventPanels8to16 | null;
+		hazardMonth?: HazardMonth | null;
+		/** Keep the panels the page leaves out (under Show more), for checks of each panel. */
+		keepOffPage?: boolean;
+	},
 ): DashboardPanel[] {
 	const t = ctx.t;
 	if (d.empty) {
@@ -466,7 +473,9 @@ export function eventDashboardPanels(
 	const built = [...drawn, ...divisions, ...(opts.more ? eventPanels8to16(ctx, opts.more, common) : []), ...months];
 	// Unbuilt features (Alex, 2026-10-19): a grey placeholder in their slot,
 	// the rest in Features Coming Soon, official warning included.
-	return arrangeByLayout([...built, ...comingSoonPanels(ctx, "events", EVENTS_LAYOUT, built)], EVENTS_LAYOUT);
+	const all = [...built, ...comingSoonPanels(ctx, "events", EVENTS_LAYOUT, built)];
+	const off = opts.keepOffPage ? [] : all.filter((p) => !EVENTS_LAYOUT.includes(p.id)).map((p) => p.id);
+	return arrangeByLayout(all, EVENTS_LAYOUT, off);
 }
 
 /** How many divisions Ranked by divisions lists before "n other divisions". */

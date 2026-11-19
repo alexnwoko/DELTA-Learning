@@ -10,7 +10,7 @@ import { roundedBarPath } from "~/frontend/charts/roundedBar";
 import type { ViewContext } from "~/frontend/context";
 import type { HeadlineTile, PanelCell, PanelMeta } from "~/utils/dashboard/impactPanels";
 import { STATE_ENCODING } from "~/utils/mapState";
-import { cellRow, cellText, coverageText, flaggedText, panelNotes, type PanelExport } from "../../panelCell";
+import { cellRow, cellText, flaggedText, panelNotes, type PanelExport } from "../../panelCell";
 import { impactMeasureLabel } from "./measureLabels";
 import { DASHBOARD_BAR } from "~/frontend/charts/sectionPalette";
 
@@ -117,7 +117,6 @@ export function HeadlineTiles({ ctx, title, tiles, meta, source, scope, provisio
 							>
 								{value}
 							</span>
-							<span className="text-xs text-brand-text-muted">{coverageText(ctx, tile.cell)}</span>
 							{flagged && (
 								<span className="self-start rounded bg-data-flag-review-chip-background px-1 text-xs text-data-flag-review-chip-text">
 									{flagged}
@@ -137,19 +136,7 @@ export function HeadlineTiles({ ctx, title, tiles, meta, source, scope, provisio
 						</li>
 					);
 				})}
-				<li className="delta-panel-tile flex min-w-0 flex-col gap-1 rounded-[0.714rem] border border-dashed p-3">
-					<span className="delta-panel-title flex items-center gap-1.5 text-sm">
-						<PanelIcon name={MEASURE_ICONS.money} size={31} />
-						{ctx.t({ code: "dashboard.measure_money", msg: "Damage and losses" })}
-					</span>
-					<span className="text-sm font-semibold">
-						{ctx.t({
-							code: "dashboard.money_refused",
-							msg: "Not shown: monetary convention pending",
-						})}
-					</span>
-					<span className="text-xs text-brand-text-muted">G-06</span>
-				</li>
+				{/* No damage and losses tile: money is off the page (change request tracker, 2026-11-19). */}
 			</ul>
 		</ChartFrame>
 	);

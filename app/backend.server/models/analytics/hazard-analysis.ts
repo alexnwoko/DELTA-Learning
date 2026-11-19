@@ -757,7 +757,16 @@ export async function getAffectedPeopleByHazardFilters(
 }
 
 /** Groupings the D1 dashboard asks for (impact panels 1 to 4). */
-export type HumanEffectGrouping = "year" | "hipType" | "hipTypeYear";
+/**
+ * hipHazard groups by the specific HIPs hazard, or "cluster:<id>" where only
+ * a cluster is coded, carried in hipTypeId's place (change request tracker,
+ * 2026-11-19: the exact hazard, not its type).
+ */
+export type HumanEffectGrouping =
+	| "year"
+	| "hipType"
+	| "hipTypeYear"
+	| "hipHazard";
 
 /** One group's measures, each with its value state and record counts. */
 export interface GroupedHumanEffects {
@@ -786,7 +795,9 @@ export async function getHumanEffectsGrouped(
 			? sql`${yearExpr} AS year, NULL::text AS hip_type_id`
 			: grouping === "hipType"
 				? sql`NULL::int AS year, ${typeExpr} AS hip_type_id`
-				: sql`${yearExpr} AS year, ${typeExpr} AS hip_type_id`;
+				: grouping === "hipHazard"
+					? sql`NULL::int AS year, COALESCE(NULLIF(rec."hip_hazard_id", ''), 'cluster:' || NULLIF(rec."hip_cluster_id", '')) AS hip_type_id`
+					: sql`${yearExpr} AS year, ${typeExpr} AS hip_type_id`;
 	const rawQuery = sql`
           WITH RECURSIVE ${humanEffectsFilteredRecords(filters, basisOverride)}, ${measurePartsCtes}
           SELECT ${keys}, ${humanEffectMeasuresSelect()}

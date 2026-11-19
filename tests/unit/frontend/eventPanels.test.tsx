@@ -31,16 +31,13 @@ const D: EventPanels1to7 = {
 	eventSize: { threshold: { deaths: 30, housesDestroyed: 600, source: "GAR 2015" }, intensive: 4, extensive: 90, zeroConfirmed: 6, notReported: 20, note: "The GAR threshold is defined on records; it is applied here to events." },
 	meta: { headline: meta, linkage: meta, largest: meta, byYear: meta, byHazard: meta, recordsPerEvent: meta, eventSize: meta },
 };
-const panels = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false });
+const panels = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false, keepOffPage: true });
 const html = (n: number) => text(renderToString(<>{panels.find((p) => p.n === n)!.render!()}</>));
 
 describe("Disaster events panels 1 to 7", () => {
-	it("draw 1 to 7; list the unbuilt features, with grey placeholders in their slots", () => {
+	it("draw 1 to 7, with no Features Coming Soon placeholders (change request tracker, 2026-11-19)", () => {
 		expect(panels.filter((p) => p.render).map((p) => p.n).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-		// Reassessment 4.3: DE-8 to DE-26 are unbuilt; 12, 13 and 16 hold layout slots.
-		const gaps = panels.filter((p) => p.gap);
-		expect(gaps.map((p) => p.id).sort()).toEqual([...Array.from({ length: 19 }, (_, i) => `events-${i + 8}`), "events-aa"].sort());
-		expect(gaps.filter((p) => p.gap!.ghost).map((p) => p.id).sort()).toEqual(["events-12", "events-13", "events-16", "events-21"]);
+		expect(panels.filter((p) => p.gap)).toEqual([]);
 	});
 
 	it("print the grouping rule and the ungrouped share on every panel (RV-1)", () => {
@@ -54,7 +51,7 @@ describe("Disaster events panels 1 to 7", () => {
 		const h = html(1);
 		expect(h).toContain("120");
 		expect(h).toContain("of 1,200 records in scope (25%)");
-		expect(h).toContain("150 of 300 records report this");
+		expect(h).not.toContain("150 of 300 records report this");
 	});
 
 	it("2: leads with the ungrouped share; parts sum to the records in scope", () => {
@@ -63,10 +60,11 @@ describe("Disaster events panels 1 to 7", () => {
 		expect(h.match(/<rect /g)!.length).toBeGreaterThanOrEqual(100);
 	});
 
-	it("3: a missing figure is a word with its coverage", () => {
+	it("3: a missing figure is a word, with no record count on screen", () => {
 		const h = html(3);
 		expect(h).toContain("FL-2021-000123-AGO");
-		expect(h).toMatch(/No data.*0 of 12 records report this/s);
+		expect(h).toContain("No data");
+		expect(h).not.toContain("0 of 12 records report this");
 	});
 
 	it("4: a year with no event is a gap, and events without a year are counted", () => {
@@ -95,8 +93,7 @@ describe("Disaster events panels 1 to 7", () => {
 	it("fold 8 to 16 into the strip on this view, and export only drawn panels", () => {
 		expect(collapsesGaps("disaster_event")).toBe(true);
 		const grid = text(renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />));
-		expect(grid).toContain("Features Coming Soon");
-		expect(grid).toContain("Disaster event register");
+		expect(grid).not.toContain("Features Coming Soon");
 		const csv = dashboardPanelsCsv(panels, "Angola", "DELTA Angola", "published", new Date("2026-10-17T00:00:00Z"));
 		expect(csv).toContain("Records grouped into disaster events,Not grouped,,900,reported,records,");
 		expect(csv).not.toContain("Disaster event register");
@@ -116,14 +113,12 @@ describe("Disaster events layout (FE-Proposal-02, Alex 2026-10-18)", () => {
 		legend: { symbol: "Number of events" as const, note: "An event in several provinces counts in each, so provinces do not add up." as const },
 		meta: { method: "Events per level-1 division", notApplied: [] },
 	};
-	const laid = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false, map });
+	const laid = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false, keepOffPage: true, map });
 
-	it("opens with the headline and Ranked by divisions, then the agreed rows", () => {
-		expect(laid.filter((p) => !p.more).map((p) => p.id)).toEqual([
-			"events-1", "events-divisions", "events-5", "events-4", "events-3", "events-16",
-			"events-7", "events-13", "events-2", "events-12", "events-21",
-		]);
-		expect(laid.find((p) => p.id === "events-5")!.title).toBe("Hazard ranking by disaster events");
+	it("keeps At a glance only on the page; the map stays above it (change request tracker, 2026-11-19)", () => {
+		expect(laid.filter((p) => !p.more).map((p) => p.id)).toEqual(["events-1"]);
+		const page = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false, map });
+		expect(page.map((p) => p.id)).toEqual(["events-1"]);
 	});
 
 	it("ranks divisions from the map's counts, leaving out divisions with none", () => {
@@ -131,11 +126,8 @@ describe("Disaster events layout (FE-Proposal-02, Alex 2026-10-18)", () => {
 		expect(rows.map((r) => r.label)).toEqual(["Huila", "Luanda"]);
 	});
 
-	it("lists the official warning panel as waiting for warning data, never as a chart", () => {
-		const w = laid.find((p) => p.id === "events-14")!;
-		expect(w.gap!.ghost).toBeUndefined();
-		expect(w.gap!.text).toContain("waits for warning data");
-		expect(w.gap!.chartType).toBe("Bar chart");
+	it("lists no official warning placeholder: Features Coming Soon is off the page", () => {
+		expect(laid.find((p) => p.id === "events-14")).toBeUndefined();
 	});
 });
 
@@ -162,7 +154,7 @@ describe("Disaster events panels 11, 12, 13 and 16 (Analytics ee73e61f)", () => 
 		hazardMix: { bins: [{ label: "1 cluster", events: 30 }, { label: "2 or more", events: 4 }], eventsWithoutHazard: 6, pairs: [{ a: "Flood", b: "Landslide", events: 3 }], byCluster: [] },
 		meta: Object.fromEntries(["register", "completeness", "divisionsPerEvent", "bySector", "exceedance", "season", "hazardMix"].map((k) => [k, { method: "m", notApplied: [] }])) as never,
 	};
-	const withMore = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false, more });
+	const withMore = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false, keepOffPage: true, more });
 
 	it("draws the four panels, so they leave Features Coming Soon and their grey slots", () => {
 		for (const id of ["events-11", "events-12", "events-13", "events-16"]) {
@@ -170,8 +162,7 @@ describe("Disaster events panels 11, 12, 13 and 16 (Analytics ee73e61f)", () => 
 			expect(p.gap).toBeUndefined();
 			expect(p.render).toBeDefined();
 		}
-		// Only Hazard by month keeps its grey slot until its payload is passed.
-		expect(withMore.filter((p) => p.gap?.ghost).map((p) => p.id)).toEqual(["events-21"]);
+		expect(withMore.filter((p) => p.gap)).toEqual([]);
 	});
 
 	it("shows completeness as n of the events in scope, 0 included", () => {
@@ -186,7 +177,7 @@ describe("Disaster events panels 11, 12, 13 and 16 (Analytics ee73e61f)", () => 
 		expect(html).toContain("too few for a return period");
 		expect(html).not.toContain("<circle");
 		expect(p.exportData!.notes).toContain("Counts of recorded events only. Not a hazard or risk model.");
-		const enough = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false, more: { ...more, exceedance: { ...more.exceedance, tooFewEvents: false } } });
+		const enough = eventDashboardPanels(ctx, D, { source: "DELTA Angola", scope: "Angola", provisional: false, keepOffPage: true, more: { ...more, exceedance: { ...more.exceedance, tooFewEvents: false } } });
 		expect(renderToString(<>{enough.find((x) => x.id === "events-17")!.render!()}</>).match(/<circle/g)).toHaveLength(2);
 	});
 

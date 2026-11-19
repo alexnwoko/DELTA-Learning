@@ -11,8 +11,8 @@ import { parseDeltaQuery } from "~/utils/deltaQuery";
 const q = (s: string) => parseDeltaQuery(new URLSearchParams(s)).query;
 
 describe("dashboard views (Alex, 2026-10-17)", () => {
-	it("are four, in Alex's order", () => {
-		expect(DASHBOARD_VIEWS).toEqual(["sectors", "hazardous_event", "disaster_event", "disaster_impact"]);
+	it("are four, in the change request order: impact, hazardous events, disaster events, sectors", () => {
+		expect(DASHBOARD_VIEWS).toEqual(["disaster_impact", "hazardous_event", "disaster_event", "sectors"]);
 	});
 
 	it("read the dimension from delta.query/1 and Sectors from view=sectors", () => {

@@ -71,13 +71,13 @@ describe("Hazard by month heatmap", () => {
 		expect(orderRows(D.rows, "count").map((r) => r.key)).toEqual(["dr", "fl", "tc"]);
 	});
 
-	it("keeps the top 20 by people, leaving out hazards with no people figure, and says Top 20", () => {
+	it("keeps the top 20 by people, leaving out hazards with no people figure, and says how many of how many", () => {
 		const many = { ...D, rows: [
 			...Array.from({ length: TOP_ROWS + 3 }, (_, i) => row(`h${i}`, `Hazard ${i}`, `Cluster ${i}`, 10, 1000 - i, { 1: { count: 1, people: people(1000 - i, "reported") } })),
 			row("np", "No people", "Cluster np", 999, null, { 2: { count: 999, people: people(null, "not_reported") } }),
 		] };
 		const h = renderToString(<>{hazardMonthPanel(ctx, many, "x", 1, common).render!()}</>).replace(/<!-- -->/g, "");
-		expect(h).toContain("Top 20");
+		expect(h).toContain("20 of 24 hazards");
 		expect(h).toContain(">Hazard 19</th>");
 		expect(h).not.toContain(">Hazard 20</th>");
 		expect(h).not.toContain(">No people</th>");

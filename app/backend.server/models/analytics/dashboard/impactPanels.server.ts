@@ -3,6 +3,7 @@
 // delta.query/1 object and returns every figure as a cell with its value
 // state and record counts (TR-076).
 
+import { hazardNames } from "~/backend.server/models/analytics/dashboard/hipNames.server";
 import { showByLevel } from "~/utils/deltaQuery";
 import { sql } from "drizzle-orm";
 import {
@@ -125,13 +126,15 @@ export async function computeImpactPanels1to4(
 	const { filters, notApplied } = impactFiltersFromQuery(query, ctx);
 	const measure = chosenMeasure(query);
 
-	const [headline, byYear, byType, byTypeYear, labels] = await Promise.all([
-		getAffectedPeopleByHazardFilters(filters),
-		getHumanEffectsGrouped(filters, "year"),
-		getHumanEffectsGrouped(filters, "hipType"),
-		getHumanEffectsGrouped(filters, "hipTypeYear"),
-		hipTypeLabels(),
-	]);
+	const [headline, byYear, byHazardKey, byTypeYear, labels, names] =
+		await Promise.all([
+			getAffectedPeopleByHazardFilters(filters),
+			getHumanEffectsGrouped(filters, "year"),
+			getHumanEffectsGrouped(filters, "hipHazard"),
+			getHumanEffectsGrouped(filters, "hipTypeYear"),
+			hipTypeLabels(),
+			hazardNames(),
+		]);
 
 	const allYears = yearRange(byYear);
 	const sparkYears = allYears.slice(-SPARKLINE_YEARS);
@@ -174,12 +177,37 @@ export async function computeImpactPanels1to4(
 		),
 	}));
 
-	const hazardRanking = byType
-		.map((r) => ({
-			hipTypeId: r.hipTypeId ?? "none",
-			label: typeLabel(r.hipTypeId),
-			cell: r.measures[measure],
-		}))
+	// The exact hazard, not its type (change request tracker, 2026-11-19): a
+	// row per specific HIPs hazard; a record coded only to a cluster gets a
+	// cluster row that says so; uncoded records form one row.
+	const hazardRanking = byHazardKey
+		.map((r) => {
+			const key = r.hipTypeId;
+			const hazard =
+				key && !key.startsWith("cluster:") ? names.hazards.get(key) : undefined;
+			const clusterId = key?.startsWith("cluster:")
+				? key.slice("cluster:".length)
+				: (hazard?.cluster ?? null);
+			const cluster = clusterId ? names.clusters.get(clusterId) : undefined;
+			const level: "hazard" | "cluster" | "none" =
+				key === null
+					? "none"
+					: key.startsWith("cluster:")
+						? "cluster"
+						: "hazard";
+			return {
+				hazardKey: key ?? "none",
+				level,
+				hipTypeId: cluster?.typeId ?? "none",
+				label:
+					level === "none"
+						? "Hazard not coded"
+						: level === "hazard"
+							? (hazard?.label ?? `HIPs hazard ${key}`)
+							: `${cluster?.label ?? `HIPs cluster ${clusterId}`} (specific hazard not recorded)`,
+				cell: r.measures[measure],
+			};
+		})
 		.sort((a, b) => rankValue(b.cell) - rankValue(a.cell));
 
 	const scope = scopeLabel({
@@ -218,7 +246,7 @@ export async function computeImpactPanels1to4(
 			},
 			hazardRanking: {
 				method:
-					"Sum per HIPs type; records without a HIPs type are listed as their own row",
+					"Sum per specific HIPs hazard; records coded only to a cluster form a cluster row, and records with no hazard code form one row",
 				coverage: coverageText,
 				notApplied,
 			},

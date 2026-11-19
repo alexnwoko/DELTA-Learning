@@ -19,7 +19,7 @@ import type { PanelCell, PanelMeta } from "~/utils/dashboard/impactPanels";
 import type { SendaiGap, SendaiSection as SendaiPayload } from "~/utils/dashboard/sendaiPanels";
 import { dataTokens } from "~/utils/designTokens.generated";
 import { STATE_ENCODING } from "~/utils/mapState";
-import { cellRow, cellText, coverageText, noRecordsText, panelNotes, type PanelExport } from "../../panelCell";
+import { cellRow, cellText, noRecordsText, panelNotes, type PanelExport } from "../../panelCell";
 import type { DashboardPanel } from "../../types";
 import { ShadedTable } from "../blocks";
 import { RAIL_ITEM_BASE } from "../../HazardRail";
@@ -376,7 +376,6 @@ export function sendaiSectionPanels(ctx: ViewContext, d: SendaiPayload, opts: Se
 								{national && <th scope="col" className={`${th} text-start`}>{tr(t, "dashboard.indicator", "Indicator")}</th>}
 								<th scope="col" className={`${th} text-start`}>{tr(t, "dashboard.measure", "Measure")}</th>
 								<th scope="col" className={`${th} text-end`}>{tr(t, "dashboard.count", "Count")}</th>
-								<th scope="col" className={`${th} text-end`}>{tr(t, "dashboard.records_reporting", "Records reporting")}</th>
 								<th scope="col" className={`${th} text-start`}>{tr(t, "dashboard.state", "State")}</th>
 							</tr>
 						</thead>
@@ -390,7 +389,6 @@ export function sendaiSectionPanels(ctx: ViewContext, d: SendaiPayload, opts: Se
 									{national && <th scope="row" className={`${td} text-start font-semibold`}>{r.code ?? tr(t, "dashboard.no_code", "(no code)")}</th>}
 									<td className={td}>{r.label}</td>
 									<td className={`${td} text-end tabular-nums`}>{cellText(ctx, r.cell)}</td>
-									<td className={`${td} text-end tabular-nums`}>{coverageText(ctx, r.cell).replace(/ report this$/, "")}</td>
 									<td className={td}>{stateWord(r.cell)}</td>
 								</tr>
 							))}
