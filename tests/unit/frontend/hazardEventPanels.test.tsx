@@ -41,7 +41,7 @@ describe("Hazardous events, G-01", () => {
 		const raw = renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />);
 		const html = text(raw);
 		expect(html).toContain("No hazardous events recorded. Migrated data holds none");
-		expect(html).toContain("(G-01)");
+		expect(html).not.toContain("(G-01)");
 		expect(html).toContain("Hazardous events starting each year; waits for hazardous-event records.");
 		expect(raw.match(/data-panel-state="ghost"/g)).toHaveLength(16);
 		expect(raw).toContain('aria-hidden="true"');

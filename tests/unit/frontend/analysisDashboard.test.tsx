@@ -130,16 +130,17 @@ describe("panel grid (decision 1)", () => {
 		expect(html).toMatch(/Listed<\/span><span[^>]*>Map<\/span>/);
 	});
 
-	it("folds gaps into one strip on the event dimensions, with code and count, never 0", () => {
+	it("folds gaps into one strip on the event dimensions, with words and count, no code, never 0", () => {
 		expect(collapsesGaps("hazardous_event")).toBe(true);
 		expect(collapsesGaps("disaster_event")).toBe(true);
 		expect(collapsesGaps("sectors")).toBe(true);
 		const html = text(renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />));
 		expect(html).toContain("Features Coming Soon");
 		expect(html).toContain("Panel 4</span>");
-		expect(html).toContain("No events recorded (G-01) · 42 draft records");
+		expect(html).toContain("No events recorded · 42 draft records");
+		expect(html).not.toContain("(G-01)");
 		// Panel 2's count is 0: it is left out, not shown as a figure.
-		expect(html).toMatch(/Panel 2<\/span><span[^>]*>No events recorded \(G-01\)<\/span>/);
+		expect(html).toMatch(/Panel 2<\/span><span[^>]*>No events recorded<\/span>/);
 		expect(html).not.toContain('data-panel-state="gap"');
 	});
 });

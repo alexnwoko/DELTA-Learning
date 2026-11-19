@@ -84,7 +84,8 @@ describe("Sectors view panels 1 to 7", () => {
 		const h = html(7);
 		expect(h).toContain("not the official Sendai Framework Monitor submission of Angola");
 		expect(h).toContain("C-2");
-		expect(h).toContain("Not shown: monetary convention pending (G-06)");
+		expect(h).toContain("Not shown: monetary convention pending");
+		expect(h).not.toContain("(G-06)");
 		const sub = sectorDashboardPanels(ctx, { ...D, sendai: { nationalOnly: false, rows: D.sendai.rows.map((r) => ({ ...r, code: null })) } }, opts);
 		const hs = html(7, sub);
 		expect(hs).not.toMatch(/\b[CD]-\d\b/);

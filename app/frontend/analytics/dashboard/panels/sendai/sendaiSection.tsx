@@ -31,7 +31,8 @@ const tr = (t: T, code: string, msg: string, r?: Record<string, unknown>) => t({
 
 const known = (c: PanelCell) => c.valueState === "reported" || c.valueState === "zero_confirmed";
 const val = (c: PanelCell) => (known(c) ? c.value : null);
-const gapText = (g: SendaiGap) => `${g.reason} (${g.code})`;
+// No internal codes on screen (change request tracker, C2); the reason says it in words.
+const gapText = (g: SendaiGap) => g.reason;
 const stateWord = (c: PanelCell) => (c.valueState === "reported" ? "Reported" : STATE_ENCODING[c.valueState].label);
 
 interface Common {
@@ -359,7 +360,7 @@ export function sendaiSectionPanels(ctx: ViewContext, d: SendaiPayload, opts: Se
 
 	const GapBody = ({ gap, children }: { gap: SendaiGap; children?: React.ReactNode }) => (
 		<div className="flex flex-col gap-2 rounded border border-dashed border-brand-border-control bg-brand-surface-subtle p-3 text-sm">
-			<p className="m-0">{gap.reason} <span className="whitespace-nowrap text-brand-text-muted">({gap.code})</span></p>
+			<p className="m-0">{gap.reason}</p>
 			{children}
 		</div>
 	);

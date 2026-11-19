@@ -21,7 +21,8 @@ import { rowFilter } from "../blocks";
 
 type T = ViewContext["t"];
 const tr = (t: T, code: string, msg: string, r?: Record<string, unknown>) => t({ code, msg }, r);
-const gapText = (g: SectorGap) => `${g.reason} (${g.code})`;
+// No internal codes on screen (change request tracker, C2); the reason says it in words.
+const gapText = (g: SectorGap) => g.reason;
 const gapRow = (label: string, g: SectorGap, series?: string): ChartExportRow => ({
 	label,
 	series,
@@ -91,7 +92,7 @@ export function sectorDashboardPanels(
 		st === "COUNT"
 			? tr(t, "dashboard.status_count", "Count held")
 			: st === "MONEY"
-				? tr(t, "dashboard.status_money", "Money: not shown (G-06)")
+				? tr(t, "dashboard.status_money", "Money: not shown")
 				: tr(t, "dashboard.status_not_held", "Not held");
 	const houseSeries: BarSeries[] = [
 		{ name: L.destroyed, fill: DASHBOARD_RAMP[4] },

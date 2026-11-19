@@ -58,7 +58,7 @@ export function ruleLabel(t: T, rule: EventGroupingRule): string {
 	return rule === "glide"
 		? tr(t, "dashboard.rule_glide", "GLIDE")
 		: rule === "serial"
-			? tr(t, "dashboard.rule_serial", "Guarded country serial")
+			? tr(t, "dashboard.rule_serial", "National event serial number")
 			: tr(t, "dashboard.rule_entered", "Entered as an event");
 }
 

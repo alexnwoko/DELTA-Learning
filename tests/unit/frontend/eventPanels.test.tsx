@@ -42,7 +42,7 @@ describe("Disaster events panels 1 to 7", () => {
 
 	it("print the grouping rule and the ungrouped share on every panel (RV-1)", () => {
 		const [rule, ungrouped] = eventContextNotes(ctx.t, D);
-		expect(rule).toBe("Grouping rule: GLIDE (20 events); Guarded country serial (90 events); Entered as an event (10 events).");
+		expect(rule).toBe("Grouping rule: GLIDE (20 events); National event serial number (90 events); Entered as an event (10 events).");
 		expect(ungrouped).toBe("900 of 1200 records (75%) are not grouped into an event.");
 		for (const p of panels.filter((x) => x.exportData)) expect(p.exportData!.notes, p.title).toContain(rule);
 	});

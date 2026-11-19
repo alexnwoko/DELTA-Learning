@@ -32,7 +32,7 @@ function GapBody({ ctx, gap }: { ctx: ViewContext; gap: PanelGap }) {
 	return (
 		<p className={`m-0 ${gap.ghost ? "text-xs" : "text-sm"} text-brand-text-muted`}>
 			{gap.text}
-			{gap.code && <span className="whitespace-nowrap"> ({gap.code})</span>}
+			{/* No internal codes on screen (change request tracker, C2). */}
 			{count && <span className="block">{count}</span>}
 		</p>
 	);
@@ -124,7 +124,6 @@ export function NotYetAvailableStrip({ ctx, panels }: { ctx: ViewContext; panels
 								{type && <span className="ms-2 whitespace-nowrap rounded border px-1 text-xs">{type}</span>}
 								<span className="block text-xs">
 									{gap.text}
-									{gap.code && ` (${gap.code})`}
 									{count && ` · ${count}`}
 								</span>
 							</span>

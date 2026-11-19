@@ -75,14 +75,14 @@ describe("Sendai section (SFM requirements v0.1)", () => {
 		expect(html).toContain("Target D: critical infrastructure and basic services");
 	});
 
-	it("keeps a gap in its slot with reason and code (FR-AN-025)", () => {
+	it("keeps a gap in its slot with its reason in words, no internal code (FR-AN-025; tracker C2)", () => {
 		const html = section(D);
 		expect(html).toContain("Not shown: monetary convention pending");
-		expect(html).toContain("(G-06)");
+		expect(html).not.toContain("(G-06)");
 		expect(html).toContain("50,212 records carry an untyped money value");
-		expect(html).toContain("(G-22)");
+		expect(html).not.toContain("(G-22)");
 		expect(html).toContain("Health facilities: held in source field nhospitales for 4,553 records");
-		expect(html).toContain("(G-08)");
+		expect(html).not.toContain("(G-08)");
 	});
 
 	it("S0 shows codes nationally, states per row, and directly affected with no code", () => {
