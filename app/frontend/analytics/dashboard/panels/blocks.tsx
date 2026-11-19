@@ -158,6 +158,15 @@ export interface RowBarsProps {
 	notReportedText?: string;
 }
 
+/** A row label over at most two lines of about 22 characters, cut at a space. */
+export function wrapRowLabel(label: string, max = 22): string[] {
+	if (label.length <= max) return [label];
+	const cut = label.lastIndexOf(" ", max);
+	const first = cut > 0 ? label.slice(0, cut) : label.slice(0, max);
+	const rest = label.slice(first.length).trim();
+	return [first, rest.length > max ? `${rest.slice(0, max - 1)}…` : rest];
+}
+
 const BAR_H = 12;
 const BAR_GAP = 3;
 const LABEL_W = 140;
@@ -183,8 +192,10 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 	const max = Math.max(1, ...rows.flatMap((r) => r.bars.map((b) => reportedValue(b.cell) ?? 0)));
 	const track = WIDTH - LABEL_W - 70;
 	// Rows sit close (Alex, 2026-10-20): a single bar takes 18 px, a 6 px gap.
+	// A long label wraps to a second line instead of being cut (tracker B3).
+	const lines = (label: string) => wrapRowLabel(label);
 	const groupH = (r: RowBarsProps["rows"][number]) =>
-		Math.max(18, r.bars.length * (BAR_H + BAR_GAP) + (r.note ? 14 : 0) + 6);
+		Math.max(18 + (lines(r.label).length > 1 ? 13 : 0), r.bars.length * (BAR_H + BAR_GAP) + (r.note ? 14 : 0) + 6);
 	let y = 2;
 	const placed = rows.map((r) => {
 		const top = y;
@@ -232,11 +243,13 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 						}
 					>
 						<text x={0} y={top + 11} fill="currentColor" fontWeight={600}>
-							{r.label.length > 22 ? `${r.label.slice(0, 21)}…` : r.label}
+							{lines(r.label).map((line, i) => (
+								<tspan key={i} x={0} dy={i === 0 ? 0 : 13}>{line}</tspan>
+							))}
 							<title>{r.label}</title>
 						</text>
 						{r.note && (
-							<text x={0} y={top + 24} fill="currentColor" opacity={0.75} fontSize={10}>
+							<text x={0} y={top + 24 + (lines(r.label).length > 1 ? 13 : 0)} fill="currentColor" opacity={0.75} fontSize={10}>
 								{r.note}
 							</text>
 						)}

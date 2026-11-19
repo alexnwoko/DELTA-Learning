@@ -13,7 +13,7 @@ import { collapsesGaps, type DashboardPanel } from "~/frontend/analytics/dashboa
 import type { ViewContext } from "~/frontend/context";
 import { IMPACT_PANELS_FIXTURE, type PanelCell } from "~/utils/dashboard/impactPanels";
 import { IMPACT_PANELS_5TO16_FIXTURE } from "~/utils/dashboard/impactPanels5to16";
-import { SHADE_STEPS, shadeFor } from "~/frontend/analytics/dashboard/panels/blocks";
+import { RowBars, SHADE_STEPS, shadeFor, wrapRowLabel } from "~/frontend/analytics/dashboard/panels/blocks";
 import { createMockTranslator } from "~/utils/translator";
 
 const ctx = { t: createMockTranslator(), lang: "en", url: (p: string) => `/en/${p}` } as unknown as ViewContext;
@@ -94,6 +94,16 @@ describe("hazard names", () => {
 	it("wrap over two lines at a word break, never cut mid-word", () => {
 		expect(wrapLabel("Biological")).toEqual(["Biological"]);
 		expect(wrapLabel("Meteorological and Hydrological")).toEqual(["Meteorological and", "Hydrological"]);
+	});
+
+	it("bar rows show the whole name on two lines, never cut with an ellipsis (tracker B3)", () => {
+		expect(wrapRowLabel("Meteorological and Hydrological")).toEqual(["Meteorological and", "Hydrological"]);
+		const html = renderToString(
+			<RowBars ctx={ctx} label="x" rows={[{ key: "a", label: "Meteorological and Hydrological", bars: [{ cell: { value: 5, valueState: "reported", recordsReported: 1, recordsZeroConfirmed: 0, recordsNotReported: 0, recordsTotal: 1, recordsFlagged: 0 } }] }]} />,
+		);
+		expect(html).toContain(">Meteorological and</tspan>");
+		expect(html).toContain(">Hydrological</tspan>");
+		expect(html).not.toContain("Meteorological and Hy…");
 	});
 });
 
