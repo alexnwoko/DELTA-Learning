@@ -1,0 +1,52 @@
+/* ICT design guardrails, step G2 (unisdr/delta-design@a86cc3a, v0.7.2).
+ *
+ * Points DELTA's brand tokens and the dashboard's presentation tokens at
+ * ICT's semantic tokens (_docs/design/tokens.css). The Mangrove brand layer
+ * in design-tokens/ stays as it is; this file overrides it at run time.
+ * Remove the import in all.css to undo.
+ *
+ * Not mapped, on purpose (escalation GD-5, PD-DEC-81): value states, map
+ * tokens, magnitude ramps, hazard identity colours, the Sendai section
+ * colours and the dashboard icon colour. They keep DELTA's values until
+ * the owner rules.
+ */
+:root,
+:root[data-brand],
+[data-brand="delta"] {
+	--delta-brand-interactive: var(--accent);
+	--delta-brand-interactive-active: var(--accent-hover);
+	--delta-brand-secondary: var(--accent);
+	--delta-brand-secondary-active: var(--accent-hover);
+	--delta-brand-text: var(--fg);
+	--delta-brand-text-muted: var(--fg-2);
+	--delta-brand-surface: var(--bg);
+	--delta-brand-surface-subtle: var(--inset);
+	--delta-brand-surface-card: var(--surface);
+	--delta-brand-border: var(--border);
+	--delta-brand-border-control: var(--control-border);
+	--delta-brand-focus-ring: var(--focus-ring);
+	--delta-brand-danger: var(--crit);
+	--delta-brand-text-on-interactive: var(--fg-inverse);
+	--delta-brand-warning-border: var(--warn-border);
+	--delta-brand-warning-background: var(--warn-bg);
+
+	--delta-data-dashboard-canvas: var(--bg);
+	--delta-data-dashboard-surface: var(--surface);
+	--delta-data-dashboard-tint: var(--surface);
+	--delta-data-dashboard-border: var(--border-subtle);
+	--delta-data-dashboard-ink: var(--fg);
+	--delta-data-dashboard-slate: var(--fg-2);
+	--delta-data-dashboard-hover: var(--fg-2);
+}
+
+/* Fonts (GR-008): Inter for the interface. Arabic keeps Cairo through
+ * html[lang="ar"] in style-dts.css (escalation GD-7). Unlayered, so it wins
+ * over the normalize rule in style-dts.css. */
+html:not([lang="ar"]) {
+	--font-family: var(--font);
+	font-family: var(--font);
+}
+body {
+	background: var(--bg);
+	color: var(--fg);
+}
