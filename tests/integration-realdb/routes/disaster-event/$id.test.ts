@@ -11,6 +11,7 @@ import {
 } from "../../test-helpers";
 import { createTestDisasterEventWithOptions } from "./test-helpers";
 import { getCountryAccountsIdFromSession } from "~/utils/session";
+import { randomUUID } from "crypto";
 import { loader as viewLoader } from "~/routes/$lang+/disaster-event+/$id";
 
 const testIds = createTestIds();
@@ -67,23 +68,29 @@ describe("$id.tsx loader", () => {
 		});
 	});
 
-	it("should return 401 for missing country accounts id", async () => {
+	it("should return 403 for missing country accounts id", async () => {
 		vi.mocked(getCountryAccountsIdFromSession).mockResolvedValueOnce(
 			null as any,
 		);
 
 		await expect(
 			callLoader({ id: testData.disasterEventId }),
-		).rejects.toMatchObject({ status: 401 });
+		).rejects.toMatchObject({ status: 403 });
 	});
 
-	it("should return 401 for disaster event from different tenant", async () => {
+	it("should return 404 for non-existent disaster event", async () => {
+		await expect(callLoader({ id: randomUUID() })).rejects.toMatchObject({
+			status: 404,
+		});
+	});
+
+	it("should return 404 for disaster event from different tenant", async () => {
 		const otherTenantId = await createOtherTenant();
 		const otherData = await createTestDisasterEventWithOptions(otherTenantId);
 
 		await expect(
 			callLoader({ id: otherData.disasterEventId }),
-		).rejects.toMatchObject({ status: 401 });
+		).rejects.toMatchObject({ status: 404 });
 
 		await cleanupOtherTenant();
 	});

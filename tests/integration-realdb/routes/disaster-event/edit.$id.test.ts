@@ -94,17 +94,19 @@ describe("edit.$id.tsx loader", () => {
 		).rejects.toMatchObject({ status: 403 });
 	});
 
-	it("should throw error for non-existent event", async () => {
-		await expect(callLoader({ id: randomUUID() })).rejects.toThrow();
+	it("should return 404 for non-existent event", async () => {
+		await expect(callLoader({ id: randomUUID() })).rejects.toMatchObject({
+			status: 404,
+		});
 	});
 
-	it("should return 403 for event from different tenant", async () => {
+	it("should return 404 for event from different tenant", async () => {
 		const otherTenantId = await createOtherTenant();
 		const otherData = await createTestDisasterEventWithOptions(otherTenantId);
 
 		await expect(
 			callLoader({ id: otherData.disasterEventId }),
-		).rejects.toMatchObject({ status: 403 });
+		).rejects.toMatchObject({ status: 404 });
 
 		await cleanupOtherTenant();
 	});

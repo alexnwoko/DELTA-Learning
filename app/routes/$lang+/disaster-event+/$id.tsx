@@ -23,6 +23,7 @@ import { processApprovalStatusActionService } from "~/services/approvalStatusWor
 import { getUserIdFromSession } from "~/utils/session";
 import { getReturnAssigneeUsers } from "~/db/queries/userCountryAccountsRepository";
 import { DisasterEventAttachmentRepository } from "~/db/queries/disasterEventAttachmentRepository";
+import { DisasterEventRepository } from "~/db/queries/disasterEventRepository";
 import { DisasterEventDeclarationAttachmentRepository } from "~/db/queries/disasterEventDeclarationAttachmentRepository";
 import { DisasterEventAssessmentAttachmentRepository } from "~/db/queries/disasterEventAssessmentAttachmentRepository";
 import { DisasterEventAssessmentRepository } from "~/db/queries/disasterEventAssessmentRepository";
@@ -486,6 +487,19 @@ export const loader = async (args: LoaderFunctionArgs) => {
 
 	const userSession = await optionalUser(args);
 	const countryAccountsId = await getCountryAccountsIdFromSession(request);
+	if (!countryAccountsId) {
+		throw new Response("Unauthorized access", { status: 403 });
+	}
+	// Another tenant's record answers like a missing one, so the status does
+	// not reveal that the id exists (RFC 9110 section 15.5.4).
+	if (
+		!(await DisasterEventRepository.existsByIdAndCountryAccountsId(
+			id,
+			countryAccountsId,
+		))
+	) {
+		throw new Response("Not Found", { status: 404 });
+	}
 	const userId = userSession ? await getUserIdFromSession(request) : null;
 
 	const loaderFunction = createViewLoaderPublicApproved({
@@ -494,7 +508,7 @@ export const loader = async (args: LoaderFunctionArgs) => {
 
 	const result = await loaderFunction(args);
 	if (result.item.countryAccountsId !== countryAccountsId) {
-		throw new Response("Unauthorized access", { status: 401 });
+		throw new Response("Not Found", { status: 404 });
 	}
 
 	const disasterEventAttachments =

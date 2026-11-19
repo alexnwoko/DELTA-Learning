@@ -19,6 +19,7 @@ import { authActionGetAuth, authActionWithPerm } from "~/utils/auth";
 import { BackendContext } from "~/backend.server/context";
 import { processApprovalStatusActionService } from "~/services/approvalStatusWorkflowService";
 import { getReturnAssigneeUsers } from "~/db/queries/userCountryAccountsRepository";
+import { HazardousEventRepository } from "~/db/queries/hazardousEventRepository";
 
 interface LoaderData {
 	item: any;
@@ -39,6 +40,19 @@ export const loader = async (
 
 	const userSession = await optionalUser(loaderArgs);
 	const countryAccountsId = await getCountryAccountsIdFromSession(request);
+	if (!countryAccountsId) {
+		throw new Response("Unauthorized access", { status: 403 });
+	}
+	// Another tenant's record answers like a missing one, so the status does
+	// not reveal that the id exists (RFC 9110 section 15.5.4).
+	if (
+		!(await HazardousEventRepository.existsByIdAndCountryAccountsId(
+			id,
+			countryAccountsId,
+		))
+	) {
+		throw new Response("Not Found", { status: 404 });
+	}
 	const userId = userSession ? await getUserIdFromSession(request) : null;
 	const loaderFunction = userSession
 		? createViewLoaderPublicApprovedWithAuditLog({
@@ -52,7 +66,7 @@ export const loader = async (
 
 	const result = await loaderFunction(loaderArgs);
 	if (result.item.countryAccountsId !== countryAccountsId) {
-		throw new Response("Unauthorized access", { status: 403 });
+		throw new Response("Not Found", { status: 404 });
 	}
 
 	const returnAssignees =

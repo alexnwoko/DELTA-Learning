@@ -43,14 +43,31 @@ import {
 } from "~/db/queries/userCountryAccountsRepository";
 import { handleApprovalWorkflowService } from "~/backend.server/services/approvalWorkflowService";
 import { canEditDataCollectionRecord } from "~/frontend/user/roles";
+import { HazardousEventRepository } from "~/db/queries/hazardousEventRepository";
 
 export const loader = authLoaderWithPerm("EditData", async (loaderArgs) => {
 	const { params, request } = loaderArgs;
 	const ctx = new BackendContext(loaderArgs);
 	const countryAccountsId = await getCountryAccountsIdFromSession(request);
+	if (!params.id) {
+		throw new Response("Missing item ID", { status: 400 });
+	}
+	if (!countryAccountsId) {
+		throw new Response("Unauthorized access", { status: 403 });
+	}
+	// Another tenant's record answers like a missing one, so the status does
+	// not reveal that the id exists (RFC 9110 section 15.5.4).
+	if (
+		!(await HazardousEventRepository.existsByIdAndCountryAccountsId(
+			params.id,
+			countryAccountsId,
+		))
+	) {
+		throw new Response("Not Found", { status: 404 });
+	}
 	const item = await getItem2(ctx, params, hazardousEventById);
 	if (!item || item.countryAccountsId !== countryAccountsId) {
-		throw new Response("Unauthorized", { status: 403 });
+		throw new Response("Not Found", { status: 404 });
 	}
 	const user = await authLoaderGetUserForFrontend(loaderArgs);
 	const userId = await getUserIdFromSession(request);

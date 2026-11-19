@@ -39,6 +39,20 @@ export const HazardousEventRepository = {
 			.execute();
 	},
 
+	existsByIdAndCountryAccountsId: async (
+		id: string,
+		countryAccountsId: string,
+		tx?: Tx,
+	) => {
+		const row = await (tx ?? dr).query.hazardousEventTable.findFirst({
+			columns: { id: true },
+			where: and(
+				eq(hazardousEventTable.id, id),
+				eq(hazardousEventTable.countryAccountsId, countryAccountsId),
+			),
+		});
+		return Boolean(row);
+	},
 	countByCountryAccountsId: (countryAccountsId: string): Promise<number> => {
 		return dr.$count(
 			hazardousEventTable,

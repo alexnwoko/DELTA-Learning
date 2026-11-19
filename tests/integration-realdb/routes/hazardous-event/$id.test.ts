@@ -12,6 +12,7 @@ import {
 import { createTestHazardousEventWithOptions } from "./test-helpers";
 import { loader as viewLoader } from "~/routes/$lang+/hazardous-event+/$id";
 import { getCountryAccountsIdFromSession } from "~/utils/session";
+import { randomUUID } from "crypto";
 
 const testIds = createTestIds();
 testIds.userEmail = testIds.userEmail.replace("@", "-he-view@");
@@ -75,13 +76,19 @@ describe("$id.tsx loader", () => {
 		).rejects.toMatchObject({ status: 403 });
 	});
 
-	it("should return 403 for hazardous event from different tenant", async () => {
+	it("should return 404 for non-existent hazardous event", async () => {
+		await expect(callLoader({ id: randomUUID() })).rejects.toMatchObject({
+			status: 404,
+		});
+	});
+
+	it("should return 404 for hazardous event from different tenant", async () => {
 		const otherTenantId = await createOtherTenant();
 		const otherData = await createTestHazardousEventWithOptions(otherTenantId);
 
 		await expect(
 			callLoader({ id: otherData.hazardousEventId }),
-		).rejects.toMatchObject({ status: 403 });
+		).rejects.toMatchObject({ status: 404 });
 
 		await cleanupOtherTenant();
 	});

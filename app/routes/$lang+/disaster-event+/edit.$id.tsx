@@ -15,6 +15,7 @@ import { route } from "~/frontend/events/disastereventform";
 import { useActionData, useLoaderData } from "react-router";
 
 import { getItem2 } from "~/backend.server/handlers/view";
+import { DisasterEventRepository } from "~/db/queries/disasterEventRepository";
 import { dataForHazardPicker } from "~/backend.server/models/hip_hazard_picker";
 import {
 	authActionGetAuth,
@@ -1850,11 +1851,28 @@ export const loader = authLoaderWithPerm("EditData", async (loaderArgs) => {
 		return disasterEventById(ctx, id);
 	};
 
+	if (!params.id) {
+		throw new Response("Missing item ID", { status: 400 });
+	}
+	if (!countryAccountsId) {
+		throw new Response("Unauthorized access", { status: 403 });
+	}
+	// Another tenant's record answers like a missing one, so the status does
+	// not reveal that the id exists (RFC 9110 section 15.5.4).
+	if (
+		!(await DisasterEventRepository.existsByIdAndCountryAccountsId(
+			params.id,
+			countryAccountsId,
+		))
+	) {
+		throw new Response("Disaster event not found", { status: 404 });
+	}
+
 	let item = null;
 	try {
 		item = await getItem2(ctx, params, getDisasterEvent);
 		if (item.countryAccountsId !== countryAccountsId) {
-			throw new Response("Unauthorized access", { status: 403 });
+			throw new Response("Not Found", { status: 404 });
 		}
 	} catch (error) {
 		// If item not found, return 404
