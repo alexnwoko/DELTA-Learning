@@ -33,6 +33,7 @@ const rec = {
 };
 const div = { d1: randomUUID(), d2: randomUUID(), d3: randomUUID() };
 const dsg = randomUUID();
+const dsgDis = randomUUID();
 
 const ctx = () => ({
 	countryAccountsId: ids.countryAccountId,
@@ -76,6 +77,13 @@ describe("getImpactPanels5to16", () => {
 		await dr.execute(
 			sql`INSERT INTO deaths (dsg_id, deaths) VALUES (${dsg}, 12)`,
 		);
+		// One row split by disability and sex: 3 men with a physical disability died.
+		await dr.execute(
+			sql`INSERT INTO human_dsg (id, record_id, sex, disability) VALUES (${dsgDis}, ${rec.d}, 'm', 'physical_dwarfism')`,
+		);
+		await dr.execute(
+			sql`INSERT INTO deaths (dsg_id, deaths) VALUES (${dsgDis}, 3)`,
+		);
 	});
 
 	afterAll(async () => {
@@ -83,7 +91,7 @@ describe("getImpactPanels5to16", () => {
 			Object.values(rec).map((r) => sql`${r}`),
 			sql`, `,
 		);
-		await dr.execute(sql`DELETE FROM deaths WHERE dsg_id = ${dsg}`);
+		await dr.execute(sql`DELETE FROM deaths WHERE dsg_id IN (${dsg}, ${dsgDis})`);
 		await dr.execute(sql`DELETE FROM human_dsg WHERE record_id IN (${all})`);
 		await dr.execute(sql`DELETE FROM damages WHERE record_id IN (${all})`);
 		await dr.execute(
@@ -143,6 +151,13 @@ describe("getImpactPanels5to16", () => {
 
 	it("offers the tenant's admin levels for Show by", async () => {
 		expect(await showByLevels(ids.countryAccountId)).toEqual([1, 2]);
+	});
+
+	it("gives people with a disability by sex, from rows split by disability and sex only", async () => {
+		const p = await getImpactPanels5to16(DEFAULT_QUERY, ctx());
+		expect(p.disabilityBySex.effect).toBe("deaths");
+		expect(p.disabilityBySex.rows.map((r) => [r.sex, r.cell.value, r.cell.valueState])).toEqual([["Male", 3, "reported"]]);
+		expect(p.disabilityBySex.coverage.recordsWithBreakdown).toBe(1);
 	});
 
 	it("lists the largest record first and splits risk by the GAR rule", async () => {

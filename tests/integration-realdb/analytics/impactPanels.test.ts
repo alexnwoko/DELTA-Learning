@@ -33,16 +33,18 @@ const ctx = () => ({
 describe("getImpactPanels1to4", () => {
 	beforeAll(async () => {
 		await createTestUser(ids);
-		const rows: [string, string, string | null][] = [
-			[rec.a, "2020-03-01", "1042"],
-			[rec.d, "2020-07-01", "1042"],
-			[rec.b, "2021-05-01", "1037"],
-			[rec.c, "2022", null],
+		// Flooding (94492, type 1042) twice; one record coded only to cluster
+		// 1046 (type 1037); one with no hazard code.
+		const rows: [string, string, string | null, string | null, string | null][] = [
+			[rec.a, "2020-03-01", "1042", null, "94492"],
+			[rec.d, "2020-07-01", "1042", null, "94492"],
+			[rec.b, "2021-05-01", "1037", "1046", null],
+			[rec.c, "2022", null, null, null],
 		];
-		for (const [id, start, type] of rows) {
+		for (const [id, start, type, cluster, hazard] of rows) {
 			await dr.execute(sql`
-				INSERT INTO disaster_records (id, country_accounts_id, "approvalStatus", start_date, hip_type_id)
-				VALUES (${id}, ${ids.countryAccountId}, 'published', ${start}, ${type})
+				INSERT INTO disaster_records (id, country_accounts_id, "approvalStatus", start_date, hip_type_id, hip_cluster_id, hip_hazard_id)
+				VALUES (${id}, ${ids.countryAccountId}, 'published', ${start}, ${type}, ${cluster}, ${hazard})
 			`);
 		}
 		await dr.execute(sql`
@@ -74,15 +76,17 @@ describe("getImpactPanels1to4", () => {
 		expect(y22.valueState).not.toBe("reported");
 	});
 
-	it("ranks hazard types by value, with the untyped group last and not as 0", async () => {
+	it("ranks specific hazards by value, a cluster-only row says so, the uncoded group last and not as 0", async () => {
 		const p = await getImpactPanels1to4(DEFAULT_QUERY, ctx());
-		expect(p.hazardRanking.map((r) => r.hipTypeId)).toEqual([
-			"1042",
-			"1037",
-			"none",
+		expect(p.hazardRanking.map((r) => [r.hazardKey, r.level, r.hipTypeId])).toEqual([
+			["94492", "hazard", "1042"],
+			["cluster:1046", "cluster", "1037"],
+			["none", "none", "none"],
 		]);
+		expect(p.hazardRanking[0].label).toBe("Flooding");
 		expect(p.hazardRanking[0].cell.value).toBe(15);
-		expect(p.hazardRanking[2].label).toBe("No HIPs type");
+		expect(p.hazardRanking[1].label).toMatch(/\(specific hazard not recorded\)$/);
+		expect(p.hazardRanking[2].label).toBe("Hazard not coded");
 		expect(p.hazardRanking[2].cell.value).toBeNull();
 	});
 
