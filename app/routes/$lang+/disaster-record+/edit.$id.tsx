@@ -1,3 +1,5 @@
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
 import {
 	authActionGetAuth,
 	authLoaderGetUserForFrontend,
@@ -63,6 +65,16 @@ type NonecoLossRow = {
 	noneccoId: string;
 	noneccoDesc: string;
 	categoryTreeDisplay: string;
+};
+
+// Page title (WCAG 2.4.2; G6-fix, PD-DEC-103).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	const title =
+		params.id === "new"
+			? ctx.t({ code: "disaster_records.add", msg: "Add disaster impact" })
+			: ctx.t({ code: "disaster_records.edit", msg: "Edit disaster impact" });
+	return [{ title: htmlTitle(ctx, title) }];
 };
 
 export const loader = authLoaderWithPerm("EditData", async (loaderArgs) => {

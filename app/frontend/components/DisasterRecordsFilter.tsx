@@ -262,7 +262,7 @@ export function DisasterRecordsFilter(props: Props) {
 				</div>
 
 				<div className="dts-form-component">
-					<div className="dts-form-component__label">
+					<div className="dts-form-component__label" id="recordStatus-label">
 						{ctx.t({
 							code: "record.status",
 							msg: "Record status",
@@ -271,6 +271,7 @@ export function DisasterRecordsFilter(props: Props) {
 					<label>
 						<select
 							id="recordStatus"
+							aria-labelledby="recordStatus-label"
 							name="recordStatus"
 							value={filters.recordStatus}
 							onChange={(e) =>
@@ -293,7 +294,7 @@ export function DisasterRecordsFilter(props: Props) {
 				</div>
 
 				<div className="dts-form-component">
-					<div className="dts-form-component__label">
+					<div className="dts-form-component__label" id="sectorId-label">
 						{ctx.t({
 							code: "sector",
 							msg: "Sector",
@@ -302,6 +303,7 @@ export function DisasterRecordsFilter(props: Props) {
 					<label>
 						<select
 							id="sectorId"
+							aria-labelledby="sectorId-label"
 							name="sectorId"
 							value={filters.sectorId}
 							onChange={handleSectorChange}
@@ -322,7 +324,7 @@ export function DisasterRecordsFilter(props: Props) {
 					</label>
 				</div>
 				<div className="dts-form-component">
-					<div className="dts-form-component__label">
+					<div className="dts-form-component__label" id="subSectorId-label">
 						{ctx.t({
 							code: "sectors.sub_sector",
 							msg: "Sub-sector",
@@ -331,6 +333,7 @@ export function DisasterRecordsFilter(props: Props) {
 					<label>
 						<select
 							id="subSectorId"
+							aria-labelledby="subSectorId-label"
 							name="subSectorId"
 							value={filters.subSectorId}
 							onChange={(e) =>

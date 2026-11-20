@@ -163,7 +163,7 @@ export function DisasterEventsFilter(props: Props) {
 				</div>
 
 				<div className="dts-form-component">
-					<div className="dts-form-component__label">
+					<div className="dts-form-component__label" id="recordStatus-label">
 						<span>
 							{ctx.t({
 								code: "record.status",
@@ -174,6 +174,7 @@ export function DisasterEventsFilter(props: Props) {
 					<label>
 						<select
 							id="recordStatus"
+							aria-labelledby="recordStatus-label"
 							name="recordStatus"
 							defaultValue={props.recordStatus}
 						>

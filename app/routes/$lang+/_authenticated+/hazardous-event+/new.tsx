@@ -1,3 +1,5 @@
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
 import { redirect, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
@@ -175,6 +177,19 @@ export const action = authActionWithPerm("EditData", async (actionArgs) => {
 		redirectTo: (id: string) => `/hazardous-event/${id}`,
 	});
 });
+
+// Page title (WCAG 2.4.2; G6-fix, PD-DEC-103).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	return [
+		{
+			title: htmlTitle(
+				ctx,
+				ctx.t({ code: "hazardous_events.add", msg: "Add hazardous event" }),
+			),
+		},
+	];
+};
 
 export default function Screen() {
 	let ld = useLoaderData<typeof loader>();
