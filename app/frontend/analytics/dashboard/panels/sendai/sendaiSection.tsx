@@ -84,21 +84,27 @@ const td = "border-b border-brand-border px-2 py-1";
 // ---------------------------------------------------------------------------
 // Grouped columns per year (A1, B2): two series side by side, never added.
 
-function PairedColumns({
+export function PairedColumns({
 	ctx,
 	label,
 	rows,
 	series,
 	reference,
+	emptyText,
 }: {
 	ctx: ViewContext;
 	label: string;
+	/** One line shown instead of a bare axis when no year has a reported value (PD-DEC-88). */
+	emptyText: string;
 	rows: { year: number; cells: [PanelCell, PanelCell] }[];
 	series: [{ name: string; fill: string }, { name: string; fill: string }];
 	reference?: { value: number; text: string } | null;
 }) {
 	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
 	const [boxRef, W] = useChartWidth(480);
+	// No year with a reported value is no data, not zero: say so, draw nothing.
+	if (!rows.some((r) => r.cells.some((c) => val(c) !== null)))
+		return <p className="m-0 text-sm text-brand-text-muted">{emptyText}</p>;
 	const H = 190;
 	const top = 18;
 	const base = H - 18;
@@ -425,6 +431,7 @@ export function sendaiSectionPanels(ctx: ViewContext, d: SendaiPayload, opts: Se
 			<Frame common={common(titles.a1)} exp={a1Exp}>
 				<Tags codes={codes(["A-2", "A-3"])} />
 				<PairedColumns ctx={ctx} label={titles.a1}
+					emptyText={tr(t, "dashboard.sfm_a1_empty", "No deaths or missing persons reported by year.")}
 					rows={d.a1.years.map((y) => ({ year: y.year, cells: [y.deaths, y.missing] }))}
 					series={[{ name: L.deaths, fill: people[4] }, { name: L.missing, fill: people[3] }]}
 					reference={d.a1.reference && val(d.a1.reference.deaths) !== null
@@ -443,6 +450,7 @@ export function sendaiSectionPanels(ctx: ViewContext, d: SendaiPayload, opts: Se
 			<Frame common={common(titles.b2)} exp={b2Exp}>
 				<Tags codes={codes(["B-3", "B-4"]).map((c) => tr(t, "dashboard.input_to", "Input to {code}", { code: c }))} />
 				<PairedColumns ctx={ctx} label={titles.b2}
+					emptyText={tr(t, "dashboard.sfm_b2_empty", "No damaged or destroyed dwellings reported by year.")}
 					rows={d.b2.rows.map((r) => ({ year: r.year, cells: [r.destroyed, r.damaged] }))}
 					series={[{ name: L.destroyed, fill: housing[4] }, { name: L.damaged, fill: housing[3] }]} />
 			</Frame>
