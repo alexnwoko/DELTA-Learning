@@ -15,7 +15,6 @@ import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import { cellRow, panelNotes } from "../../panelCell";
 import { RowBars } from "../blocks";
 import { emptyViewPanel } from "../../panelCell";
-import { comingSoonPanels } from "../../comingSoon";
 import { arrangeByLayout } from "../../layout";
 import type { DashboardPanel } from "../../types";
 import { CoverageWaffle, waffleExport } from "./CoverageWaffle";
@@ -32,8 +31,8 @@ import { impactPanels5to16 } from "./panels5to16";
  * Panel 5 (Sendai counts) is not listed: the Sendai section carries it.
  */
 export const IMPACT_LAYOUT: readonly string[] = [
-	"impact-1", "impact-7", // Human effects at a glance | Disaster impact by division
-	"impact-4", "impact-estimated", // Disaster impact by hazard | Estimated sex and age split
+	"impact-1", "impact-7", // Human effects at a glance | Disaster impacts by division
+	"impact-4", "impact-estimated", // Disaster impacts by hazard | Estimated sex and age split
 	"impact-disability", "impact-10", // Disability by sex | Houses destroyed and damaged
 	"impact-9", // People displaced, evacuated and relocated, full width
 	"impact-hazard-month", // Hazard by month, full width (13 columns)
@@ -67,7 +66,7 @@ export function impactDashboardPanels(
 	const t = (code: string, msg: string) => ctx.t({ code, msg });
 	// No record in scope: one frame, never tiles and bars of 0 (Alex, 2026-10-17).
 	if (data.coverage.recordsTotal === 0) {
-		return [emptyViewPanel("impact", t("dashboard.dim_disaster_impact", "Disaster impact"), t("dashboard.impact_empty", "No records in scope for these filters."))];
+		return [emptyViewPanel("impact", t("dashboard.dim_disaster_impact", "Disaster impacts"), t("dashboard.impact_empty", "No records in scope for these filters."))];
 	}
 	const common = { ctx, source, scope: data.scopeText, provisional: data.provisional };
 	const ready: DashboardPanel[] = [
@@ -117,11 +116,11 @@ export function impactDashboardPanels(
 			id: "impact-4",
 			n: 4,
 			exportData: rankingExport(data.hazardRanking, data.meta.hazardRanking),
-			title: t("dashboard.impact_4", "Disaster impact by hazard"),
+			title: t("dashboard.impact_4", "Disaster impacts by hazard"),
 			render: () => (
 				<HazardRanking
 					{...common}
-					title={t("dashboard.impact_4", "Disaster impact by hazard")}
+					title={t("dashboard.impact_4", "Disaster impacts by hazard")}
 					measureLabel={impactMeasureLabel(ctx, data.timeline.measure)}
 					rows={data.hazardRanking}
 					meta={data.meta.hazardRanking}
@@ -138,7 +137,6 @@ export function impactDashboardPanels(
 				subnational: later.subnational,
 			})
 		: [];
-	// Unbuilt features (Alex, 2026-10-19): Features Coming Soon.
 	const sources = later?.sources ? [impactSourcesPanel(ctx, later.sources, common)] : [];
 	const months = later?.hazardMonth ? [{ ...hazardMonthPanel(ctx, later.hazardMonth, "impact-hazard-month", 28, common, later.onMeasure), wide: true }] : [];
 	const estimate = later?.estimated ? [estimatedSplitPanel(ctx, later.estimated)] : [];
@@ -147,7 +145,7 @@ export function impactDashboardPanels(
 		: [];
 	const cost = later?.cost ? [costSectionPanel(ctx, later.cost, later.provisional ?? false)] : [];
 	const built = [...ready, ...rest, ...sources, ...months, ...estimate, ...disability, ...cost];
-	return arrangeImpactPanels([...built, ...comingSoonPanels(ctx, "impact", IMPACT_LAYOUT, built)], keepOffPage);
+	return arrangeImpactPanels(built, keepOffPage);
 }
 
 /** A count as a reported cell, for the bars. */

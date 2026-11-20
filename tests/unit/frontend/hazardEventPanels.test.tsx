@@ -34,7 +34,7 @@ describe("Hazardous events, G-01", () => {
 		const panels = hazardEventDashboardPanels(ctx, empty, { ...opts, signedIn: true });
 		expect(panels).toHaveLength(1);
 		expect(panels[0]).toMatchObject({ id: "hazard-events-empty", wide: true, gap: { code: "G-01" } });
-		const raw = renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />);
+		const raw = renderToString(<PanelGrid ctx={ctx} panels={panels} />);
 		const html = text(raw);
 		expect(html).toContain("No hazardous events recorded. Migrated data holds none");
 		expect(html).not.toContain("(G-01)");
@@ -105,7 +105,7 @@ describe("placeholder description (Alex, 2026-10-19)", () => {
 			{ id: "hazard-events-3", n: 3, title: "Ghost", gap: { text: "What it will show.", ghost: "columns" as const } },
 			{ id: "hazard-events-11", n: 11, title: "Gap", gap: { text: "Being built." } },
 		];
-		const html = renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps={false} />);
+		const html = renderToString(<PanelGrid ctx={ctx} panels={panels} />);
 		expect(html).toMatch(/<p class="m-0 text-xs text-brand-text-muted">What it will show\./);
 		expect(html).toMatch(/<p class="m-0 text-sm text-brand-text-muted">Being built\./);
 	});

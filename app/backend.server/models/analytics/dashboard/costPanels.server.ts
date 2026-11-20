@@ -41,7 +41,7 @@ export const FX_RATE = {
 } as const;
 
 const DISCLAIMER = (code: string, name: string) =>
-	`Source-reported values, taken to be in ${name} (${code}) for every record; DesInventar did not record the currency. Damage and losses are not separated. Converted to US dollars with one rate only: the World Bank official exchange rate (annual average, PA.NUS.FCRF) for the record's year. No parallel, market or central-bank rates are used. Not a Sendai C-1 value.`;
+	`Source-reported values, taken to be in ${name} (${code}) for every record; DesInventar did not record the currency. Losses and damages are not separated. Converted to US dollars with one rate only: the World Bank official exchange rate (annual average, PA.NUS.FCRF) for the record's year. No parallel, market or central-bank rates are used. Not a Sendai C-1 value.`;
 
 const money = (local: unknown, usd: unknown): Money => ({
 	local: local == null ? null : Math.round(Number(local)),

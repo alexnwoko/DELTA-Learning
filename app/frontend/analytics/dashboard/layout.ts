@@ -23,16 +23,11 @@ export function arrangeByLayout(panels: DashboardPanel[], layout: readonly strin
  * event panels mislead. They stay built, off the page.
  */
 export const EVENTS_LAYOUT: readonly string[] = ["events-1"];
-/**
- * "Official warning recorded, by hazard" has no slot: its flag defaults to
- * false and cannot say "not reported" (EWS-01), so it is listed in Features
- * Coming Soon as waiting for warning data.
- */
 
 export const HAZARD_EVENTS_LAYOUT: readonly string[] = [
 	"hazard-events-1", "hazard-events-7", // at a glance | Ranked by divisions
 	"hazard-events-5", "hazard-events-3", // Hazard ranking by hazardous events | by year
-	"hazard-events-8", "hazard-events-9", // Hazard by division | Linked to disaster impact
+	"hazard-events-8", "hazard-events-9", // Hazard by division | Linked to disaster impacts
 	"hazard-events-2", "hazard-events-4", // ongoing or forecasted | by month of onset
 	"hazard-events-6", "hazard-events-12", // classification depth | Reporting completeness
 ];
@@ -46,6 +41,6 @@ export const HAZARD_EVENTS_LAYOUT: readonly string[] = [
 export const SECTORS_LAYOUT: readonly string[] = [
 	"sectors-1", "sectors-divisions", // at a glance | Ranked by divisions (to come)
 	"sectors-2", "sectors-5", // Sector ranking by records reporting damage | Sector damage by year
-	"sectors-3", "sectors-4", // Damage, losses and disruption by sector | Hazard by sector
+	"sectors-3", "sectors-4", // Losses, damages and disruption by sector | Hazard by sector
 	"sectors-completeness", // Sector reporting completeness (Houses stays on Disaster impact only)
 ];

@@ -145,7 +145,7 @@ function SavedViews({ t }: { t: T }) {
 
 function ShortcutsHelp({ t, open, onOpenChange }: { t: T; open: boolean; onOpenChange: (o: boolean) => void }) {
 	const rows: [string, string][] = [
-		["1 – 4", t("dashboard.shortcut_views", "Switch view: Sectors, Hazardous events, Disaster events, Disaster impact")],
+		["1 – 4", t("dashboard.shortcut_views", "Switch view: Sectors, Hazardous events, Disaster events, Disaster impacts")],
 		["/", t("dashboard.shortcut_filters", "Go to the filters")],
 		["?", t("dashboard.shortcut_help", "Show these shortcuts")],
 	];

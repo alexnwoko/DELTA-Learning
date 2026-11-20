@@ -18,7 +18,6 @@ import { RowBars, ShadedTable, shadeFor } from "../blocks";
 import { countCell } from "../events/eventPanels";
 import { YearColumns } from "../impact/ImpactTimeline";
 import { arrangeByLayout, HAZARD_EVENTS_LAYOUT } from "../../layout";
-import { comingSoonPanels } from "../../comingSoon";
 import { rowFilter } from "../blocks";
 
 type T = ViewContext["t"];
@@ -91,7 +90,7 @@ export const HAZARD_EVENT_PANELS: { n: number; title: string; question: string; 
 	{ n: 6, title: "Hazard classification depth", question: "How many events are coded to hazard type, cluster and specific hazard?", ghost: "bars" },
 	{ n: 7, title: "Ranked by divisions", question: "Which places record the most hazardous events?", ghost: "map" },
 	{ n: 8, title: "Hazard by division", question: "Which places are hit by more than one type of hazard?", ghost: "map" },
-	{ n: 9, title: "Hazardous events linked to disaster impact", question: "How many hazardous events led to a recorded disaster event?", ghost: "flow" },
+	{ n: 9, title: "Hazardous events linked to disaster impacts", question: "How many hazardous events led to a recorded disaster event?", ghost: "flow" },
 	{ n: 10, title: "Cascade and multi-hazard links", question: "Which hazards trigger or coincide with others?", ghost: "flow" },
 	{ n: 11, title: "Hazardous event register", question: "Which events are recorded, with their dates, hazard and places?", ghost: "table" },
 	{ n: 12, title: "Reporting completeness of hazardous events", question: "How complete is each field across the recorded events?", ghost: "bars" },
@@ -326,7 +325,5 @@ export function hazardEventDashboardPanels(
 		exportData: exports[k],
 		render: () => views[k](common(titles[k]), exports[k]),
 	}));
-	// Unbuilt features (Alex, 2026-10-19): a grey placeholder in their slot,
-	// the rest in Features Coming Soon.
-	return arrangeByLayout([...drawn, ...comingSoonPanels(ctx, "hazard-events", HAZARD_EVENTS_LAYOUT, drawn)], HAZARD_EVENTS_LAYOUT);
+	return arrangeByLayout(drawn, HAZARD_EVENTS_LAYOUT);
 }

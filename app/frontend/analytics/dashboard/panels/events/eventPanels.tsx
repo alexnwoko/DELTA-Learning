@@ -28,7 +28,6 @@ import type { EventMapPayload } from "~/utils/dashboard/eventMap";
 import type { EventPanels8to16 } from "~/utils/dashboard/eventPanels8to16";
 import type { HazardMonth } from "~/utils/dashboard/hazardMonth";
 import { hazardMonthPanel } from "../hazardMonth";
-import { comingSoonPanels } from "../../comingSoon";
 import { arrangeByLayout, EVENTS_LAYOUT } from "../../layout";
 
 type T = ViewContext["t"];
@@ -442,7 +441,7 @@ export function eventDashboardPanels(
 	const spec: [number, string, PanelExport, (c: Common, e: PanelExport) => React.ReactNode][] = [
 		[1, tr(t, "dashboard.events_1", "Disaster events at a glance"), headlineExport(t, d, m.headline), (c, e) => <HeadlineView common={c} d={d} exp={e} />],
 		[2, tr(t, "dashboard.events_2", "Records grouped into disaster events"), linkageExport(t, d, m.linkage), (c, e) => <LinkageView common={c} d={d} exp={e} />],
-		[3, tr(t, "dashboard.events_3", "Largest disaster events by disaster impact"), largestEventsExport(t, d, m.largest), (c, e) => <LargestView common={c} d={d} exp={e} />],
+		[3, tr(t, "dashboard.events_3", "Largest disaster events by disaster impacts"), largestEventsExport(t, d, m.largest), (c, e) => <LargestView common={c} d={d} exp={e} />],
 		[4, tr(t, "dashboard.events_4", "Disaster events by year"), byYearExport(t, d, m.byYear),
 			(c, e) => (
 				<Frame common={c} exp={e}>
@@ -472,9 +471,7 @@ export function eventDashboardPanels(
 	const divisions = opts.map ? [eventDivisionsPanel(ctx, opts.map, common)] : [];
 	const months = opts.hazardMonth ? [hazardMonthPanel(ctx, opts.hazardMonth, "events-21", 21, opts)] : [];
 	const built = [...drawn, ...divisions, ...(opts.more ? eventPanels8to16(ctx, opts.more, common) : []), ...months];
-	// Unbuilt features (Alex, 2026-10-19): a grey placeholder in their slot,
-	// the rest in Features Coming Soon, official warning included.
-	const all = [...built, ...comingSoonPanels(ctx, "events", EVENTS_LAYOUT, built)];
+	const all = built;
 	const off = opts.keepOffPage ? [] : all.filter((p) => !EVENTS_LAYOUT.includes(p.id)).map((p) => p.id);
 	return arrangeByLayout(all, EVENTS_LAYOUT, off);
 }

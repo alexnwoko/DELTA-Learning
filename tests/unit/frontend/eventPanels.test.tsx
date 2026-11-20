@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { dashboardPanelsCsv } from "~/frontend/analytics/dashboard/DashboardDownload";
 import { PanelGrid } from "~/frontend/analytics/dashboard/PanelGrid";
 import { continuousYears, eventContextNotes, eventDashboardPanels } from "~/frontend/analytics/dashboard/panels/events/eventPanels";
-import { collapsesGaps } from "~/frontend/analytics/dashboard/types";
 import type { ViewContext } from "~/frontend/context";
 import type { PanelCell } from "~/utils/dashboard/impactPanels";
 import type { EventPanels1to7 } from "~/utils/dashboard/eventPanels";
@@ -90,9 +89,8 @@ describe("Disaster events panels 1 to 7", () => {
 		expect(panels.find((p) => p.n === 7)!.exportData!.notes).toContain("The GAR threshold is defined on records; it is applied here to events.");
 	});
 
-	it("fold 8 to 16 into the strip on this view, and export only drawn panels", () => {
-		expect(collapsesGaps("disaster_event")).toBe(true);
-		const grid = text(renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />));
+	it("leave 8 to 16 off the page, with no Features Coming Soon list, and export only drawn panels", () => {
+		const grid = text(renderToString(<PanelGrid ctx={ctx} panels={panels} />));
 		expect(grid).not.toContain("Features Coming Soon");
 		const csv = dashboardPanelsCsv(panels, "Angola", "DELTA Angola", "published", new Date("2026-10-17T00:00:00Z"));
 		expect(csv).toContain("Records grouped into disaster events,Not grouped,,900,reported,records,");

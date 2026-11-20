@@ -15,7 +15,7 @@ import { createMockTranslator } from "~/utils/translator";
 const ctx = { t: createMockTranslator(), lang: "en", url: (p: string) => `/en/${p}` } as unknown as ViewContext;
 const text = (html: string) => html.replace(/<!-- -->/g, "");
 const empty: PanelCell = { value: null, valueState: "not_reported", recordsReported: 0, recordsZeroConfirmed: 0, recordsNotReported: 0, recordsTotal: 0, recordsFlagged: 0 };
-const grid = (panels: ReturnType<typeof eventDashboardPanels>) => text(renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />));
+const grid = (panels: ReturnType<typeof eventDashboardPanels>) => text(renderToString(<PanelGrid ctx={ctx} panels={panels} />));
 
 describe("no data is never shown as 0", () => {
 	it("coverage with no record in scope says so, never '0 of 0'", () => {

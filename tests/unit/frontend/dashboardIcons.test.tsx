@@ -33,15 +33,15 @@ describe("dashboard icons (Alex, 2026-10-18)", () => {
 
 	it("gives every Disaster impact panel an icon left of its title", () => {
 		const panels = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: IMPACT_PANELS_5TO16_FIXTURE, country: "Angola" });
-		const html = renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps={false} />);
+		const html = renderToString(<PanelGrid ctx={ctx} panels={panels} />);
 		for (const p of panels) expect(html, p.id).toContain(`data-icon="${panelIcon(p.id)}"`);
 		// The icon sits inside the title heading, before the words.
 		expect(html).toMatch(/<h3[^>]*><span[^>]*><span aria-hidden="true" data-icon="affected-population"/);
 	});
 
-	it("shows icons in the not-yet-available strip too", () => {
+	it("shows icons on an empty-view frame too", () => {
 		const panels = eventDashboardPanels(ctx, { empty: { reason: "x" } } as never, { source: "s", scope: "s", provisional: false });
-		const html = renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />);
+		const html = renderToString(<PanelGrid ctx={ctx} panels={panels} />);
 		expect(html).toContain('data-icon="alert"');
 	});
 
@@ -56,7 +56,7 @@ describe("dashboard icons (Alex, 2026-10-18)", () => {
 
 	it("draws panel title icons a further 30% larger (35 px in a 64 px box) in the palette icon colour", () => {
 		const panels = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: IMPACT_PANELS_5TO16_FIXTURE, country: "Angola" });
-		const html = renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps={false} />);
+		const html = renderToString(<PanelGrid ctx={ctx} panels={panels} />);
 		expect(html).toMatch(/h-16 w-16[^>]*><span aria-hidden="true" data-icon="affected-population"[^>]*width:35px;height:35px;background-color:var\(--panel-icon, var\(--delta-data-icon\)\)/);
 		// Panel icons are blue; only the hazard rail uses identity colours.
 		expect(html).not.toMatch(/data-icon="[a-z-]+"[^>]*background-color:var\(--delta-(brand|data-hazard)/);

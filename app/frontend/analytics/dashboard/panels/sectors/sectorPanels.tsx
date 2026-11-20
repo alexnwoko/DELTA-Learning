@@ -16,7 +16,6 @@ import { RowBars, ShadedTable, type BarSeries } from "../blocks";
 import { YearColumns } from "../impact/ImpactTimeline";
 import { rankedDivisionsExport, sendaiNotice } from "../impact/panels5to16";
 import { DASHBOARD_RAMP } from "~/frontend/charts/sectionPalette";
-import { comingSoonPanels } from "../../comingSoon";
 import { arrangeByLayout, SECTORS_LAYOUT } from "../../layout";
 import { rowFilter } from "../blocks";
 
@@ -81,7 +80,7 @@ export function sectorDashboardPanels(
 		damaged: tr(t, "dashboard.houses_damaged", "Houses damaged"),
 		destroyed: tr(t, "dashboard.houses_destroyed", "Houses destroyed"),
 		losses: tr(t, "dashboard.sec_losses", "Records reporting losses"),
-		money: tr(t, "dashboard.sec_money", "Damage and losses in money"),
+		money: tr(t, "dashboard.sec_money", "Losses and damages in money"),
 		physical: tr(t, "dashboard.sec_damage_physical", "Damage (physical)"),
 		damageMoney: tr(t, "dashboard.sec_damage_money", "Damage (money)"),
 		lossesCol: tr(t, "dashboard.sec_losses_col", "Losses"),
@@ -111,7 +110,7 @@ export function sectorDashboardPanels(
 				gapRow(L.money, h.money),
 			],
 			method: m.headline.method,
-			notes: panelNotes(m.headline, [tr(t, "dashboard.damage_losses_apart", "Damage and losses are separate figures and never added.")]),
+			notes: panelNotes(m.headline, [tr(t, "dashboard.damage_losses_apart", "Losses and damages are separate figures and never added.")]),
 		},
 		2: {
 			rows: d.reporting.groups.flatMap((g) => g.rows.map((r) => ({ ...cellRow(r.sector.label, r.records, g.level1.label), unit: "records" }))),
@@ -126,7 +125,7 @@ export function sectorDashboardPanels(
 				cellRow(r.sector.label, r.disruption, L.disruption),
 			]),
 			method: m.effectTypes.method,
-			notes: panelNotes(m.effectTypes, [tr(t, "dashboard.damage_losses_apart", "Damage and losses are separate figures and never added.")]),
+			notes: panelNotes(m.effectTypes, [tr(t, "dashboard.damage_losses_apart", "Losses and damages are separate figures and never added.")]),
 		},
 		4: {
 			rows: d.hazardBySector.rows.flatMap((r) => r.cells.map((c, i) => ({ ...cellRow(r.label, c, d.hazardBySector.sectors[i]?.label), unit: "records" }))),
@@ -297,7 +296,7 @@ export function sectorDashboardPanels(
 	const titles: Record<number, string> = {
 		1: tr(t, "dashboard.sectors_1", "Sectors at a glance"),
 		2: tr(t, "dashboard.sectors_2", "Sector ranking by records reporting damage"),
-		3: tr(t, "dashboard.sectors_3", "Damage, losses and disruption by sector"),
+		3: tr(t, "dashboard.sectors_3", "Losses, damages and disruption by sector"),
 		4: tr(t, "dashboard.sectors_4", "Hazard by sector"),
 		5: tr(t, "dashboard.sectors_5", "Sector damage by year"),
 		6: tr(t, "dashboard.sectors_6", "Houses destroyed and damaged"),
@@ -316,9 +315,8 @@ export function sectorDashboardPanels(
 		sectorCompletenessPanel(ctx, d, common),
 		multiSectorPanel(ctx, d, common),
 	];
-	// Unbuilt features (Alex, 2026-10-19): Features Coming Soon; a built one drops out.
 	// Houses destroyed and damaged stays on Disaster impact only (change request tracker, 2026-11-19).
-	return arrangeByLayout([...built, ...comingSoonPanels(ctx, "sectors", SECTORS_LAYOUT, built)], SECTORS_LAYOUT, opts.keepOffPage ? [] : ["sectors-6"]);
+	return arrangeByLayout(built, SECTORS_LAYOUT, opts.keepOffPage ? [] : ["sectors-6"]);
 }
 
 /**

@@ -11,7 +11,7 @@ import { SECONDARY_BUTTON } from "~/frontend/buttonStyles";
 
 export interface DashboardDownloadProps {
 	ctx: ViewContext;
-	/** Already translated, e.g. "Analysis: Disaster impact". */
+	/** Already translated, e.g. "Analysis: Disaster impacts". */
 	title: string;
 	scopeLine: string;
 	source: string;

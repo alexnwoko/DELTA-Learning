@@ -9,7 +9,7 @@ import { cellRow, cellText, coverageText, flaggedText } from "~/frontend/analyti
 import { waffleShares } from "~/frontend/analytics/dashboard/panels/impact/CoverageWaffle";
 import { rankHazards, wrapLabel } from "~/frontend/analytics/dashboard/panels/impact/HazardRanking";
 import { impactDashboardPanels } from "~/frontend/analytics/dashboard/panels/impact/impactDashboardPanels";
-import { collapsesGaps, type DashboardPanel } from "~/frontend/analytics/dashboard/types";
+import type { DashboardPanel } from "~/frontend/analytics/dashboard/types";
 import type { ViewContext } from "~/frontend/context";
 import { IMPACT_PANELS_FIXTURE, type PanelCell } from "~/utils/dashboard/impactPanels";
 import { IMPACT_PANELS_5TO16_FIXTURE } from "~/utils/dashboard/impactPanels5to16";
@@ -118,40 +118,25 @@ describe("panel grid (decision 1)", () => {
 	}));
 
 	it("puts panels 13 to 16 under Show more, opened for print", () => {
-		const html = text(renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps={false} />));
+		const html = text(renderToString(<PanelGrid ctx={ctx} panels={panels} />));
 		expect(html).toContain("Show 4 more panels");
 		expect(html).toContain('data-print="expand"');
 		expect(html).toContain("chart 1");
 	});
 
-	it("lists unbuilt panels in Features Coming Soon on Disaster impact too (Alex, 2026-10-19)", () => {
-		const html = text(renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps={collapsesGaps("disaster_impact")} />));
-		expect(html).toContain("Features Coming Soon");
-		expect(html).not.toContain('data-panel-state="gap"');
-	});
-
-	it("keeps a grey placeholder in its slot, and names the chart type in the strip", () => {
-		const mixed = [
-			{ id: "x-1", n: 1, title: "Ghosted", gap: { text: "Shows a trend.", ghost: "line" as const } },
-			{ id: "x-2", n: 2, title: "Listed", gap: { text: "Shows places.", ghost: "map" as const } },
-		].map((p, i) => (i === 1 ? { ...p, gap: { ...p.gap, ghost: undefined, chartType: "Map" } } : p));
-		const html = text(renderToString(<PanelGrid ctx={ctx} panels={mixed} collapseGaps />));
-		expect(html).toContain('data-panel-state="ghost"');
-		expect(html).toMatch(/Listed<\/span><span[^>]*>Map<\/span>/);
-	});
-
-	it("folds gaps into one strip on the event dimensions, with words and count, no code, never 0", () => {
-		expect(collapsesGaps("hazardous_event")).toBe(true);
-		expect(collapsesGaps("disaster_event")).toBe(true);
-		expect(collapsesGaps("sectors")).toBe(true);
-		const html = text(renderToString(<PanelGrid ctx={ctx} panels={panels} collapseGaps />));
-		expect(html).toContain("Features Coming Soon");
-		expect(html).toContain("Panel 4</span>");
-		expect(html).toContain("No events recorded · 42 draft records");
+	it("keeps each gap in its own frame, with words and count, no code, never 0, and no Features Coming Soon list (Alex, 2026-11-20)", () => {
+		const html = text(renderToString(<PanelGrid ctx={ctx} panels={panels} />));
+		expect(html).not.toContain("Features Coming Soon");
+		expect(html).toContain('data-panel-state="gap"');
+		expect(html).toContain("No events recorded");
+		expect(html).toContain("42 draft records");
 		expect(html).not.toContain("(G-01)");
-		// Panel 2's count is 0: it is left out, not shown as a figure.
-		expect(html).toMatch(/Panel 2<\/span><span[^>]*>No events recorded<\/span>/);
-		expect(html).not.toContain('data-panel-state="gap"');
+	});
+
+	it("keeps a grey placeholder in its slot", () => {
+		const mixed = [{ id: "x-1", n: 1, title: "Ghosted", gap: { text: "Shows a trend.", ghost: "line" as const } }];
+		const html = text(renderToString(<PanelGrid ctx={ctx} panels={mixed} />));
+		expect(html).toContain('data-panel-state="ghost"');
 	});
 });
 
@@ -235,8 +220,8 @@ describe("dashboard shell", () => {
 		const tabs = [...html.matchAll(/role="tab"[^>]*>.*?<\/span><\/span>([^<]+)</g)].map((m) => m[1]);
 		expect(html.match(/role="tab"/g)).toHaveLength(4);
 		for (const icon of ["multi-cluster-sector", "observation-tower", "alert", "affected-population"]) expect(html).toContain(`data-icon="${icon}"`);
-		expect(tabs).toEqual(["Disaster impact", "Hazardous events", "Disaster events", "Sectors"]);
-		expect(html).toMatch(/aria-selected="true"[^>]*role="tab"[^>]*>.*?<\/span><\/span>Disaster impact/);
+		expect(tabs).toEqual(["Disaster impacts", "Hazardous events", "Disaster events", "Sectors"]);
+		expect(html).toMatch(/aria-selected="true"[^>]*role="tab"[^>]*>.*?<\/span><\/span>Disaster impacts/);
 		expect(html).toContain("Print or save as PDF");
 	});
 
@@ -269,7 +254,7 @@ describe("page-level CSV", () => {
 		const lines = csv.replace(/^\ufeff/, "").trim().split("\r\n");
 		const titles = [...new Set(lines.slice(2).map((l) => l.split(",")[0]))];
 		// Page order (Alex, 2026-10-18): the CSV follows the screen.
-		expect(titles).toEqual(["Human effects at a glance", "Disaster impact by hazard"]);
+		expect(titles).toEqual(["Human effects at a glance", "Disaster impacts by hazard"]);
 		expect(csv).toContain("Human effects at a glance,Missing,,,not_reported,");
 		expect(csv).toContain("PROVISIONAL: includes unpublished records; not for publication");
 		expect(csv).not.toContain("Sendai Targets");
@@ -295,8 +280,8 @@ describe("Disaster impact layout (Alex, 2026-10-18)", () => {
 		// The fixture has no estimate, disability or month payload, so those slots are absent here.
 		const shown = all.filter((p) => !p.more && p.id !== "impact-5");
 		expect(shown.map((p) => p.title)).toEqual([
-			"Human effects at a glance", "Disaster impact by division",
-			"Disaster impact by hazard",
+			"Human effects at a glance", "Disaster impacts by division",
+			"Disaster impacts by hazard",
 			"Disability and sex disaggregation", "Houses destroyed and damaged",
 			"People displaced, evacuated and relocated",
 		]);
@@ -313,7 +298,7 @@ describe("Disaster impact layout (Alex, 2026-10-18)", () => {
 	});
 
 	it("draws the grid in that order, with only those before Show more", () => {
-		const html = renderToString(<PanelGrid ctx={ctx} panels={all.filter((p) => p.id !== "impact-5")} collapseGaps />);
+		const html = renderToString(<PanelGrid ctx={ctx} panels={all.filter((p) => p.id !== "impact-5")} />);
 		const ids = [...html.matchAll(/id="(impact-\d+)"/g)].map((m) => m[1]);
 		expect(ids.slice(0, 4)).toEqual(["impact-1", "impact-7", "impact-4", "impact-10"]);
 		expect(html).toContain("Show 3 more panels");

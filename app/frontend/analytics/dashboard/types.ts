@@ -3,7 +3,6 @@
 import type React from "react";
 import type { GhostShape } from "./GhostChart";
 import type { PanelExport } from "./panelCell";
-import type { DashboardView } from "./views";
 
 /** Why a panel has nothing to draw yet (panels paper, section 6). */
 export interface PanelGap {
@@ -18,16 +17,8 @@ export interface PanelGap {
 	count?: number | null;
 	/** Already translated: what the count counts, for example "draft records". */
 	countLabel?: string;
-	/**
-	 * Draw a grey placeholder in the chart's future shape. A panel with a
-	 * ghost keeps its own place in the grid; it never folds into the strip.
-	 */
+	/** Draw a grey placeholder in the chart's shape. */
 	ghost?: GhostShape;
-	/**
-	 * Already translated: the chart or map type it will be, for Features
-	 * Coming Soon. Omitted: derived from the ghost shape.
-	 */
-	chartType?: string;
 }
 
 export interface DashboardPanel {
@@ -62,13 +53,4 @@ export const panelUnderMore = (p: DashboardPanel): boolean => p.more ?? p.n > DE
 /** Panels shown by default; the rest wait under "Show more". */
 export const DEFAULT_PANEL_COUNT = 12;
 
-/**
- * Decision 1 (accepted 2026-10-16): while G-01 holds, empty panels on the
- * two event dimensions fold into one "Not yet available" strip; on Disaster
- * impact each empty panel keeps its own frame with its reason.
- */
-export function collapsesGaps(_view: DashboardView): boolean {
-	// Alex, 2026-10-19: every view lists its unbuilt features in Features
-	// Coming Soon; grey placeholders keep their own place in the grid.
-	return true;
-}
+

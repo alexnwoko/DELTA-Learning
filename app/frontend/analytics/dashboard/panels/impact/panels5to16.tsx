@@ -724,7 +724,7 @@ export function impactPanels5to16(
 						normalise="column" />
 				</Frame>
 			)],
-		[7, tr(t, "dashboard.impact_7", "Disaster impact by division"), rankedDivisionsExport(t, data.rankedDivisions, m.rankedDivisions),
+		[7, tr(t, "dashboard.impact_7", "Disaster impacts by division"), rankedDivisionsExport(t, data.rankedDivisions, m.rankedDivisions),
 			(c, e) => (
 				<Frame common={c} exp={e}>
 					{/* The unit of the panel (tracker B4). */}
@@ -790,7 +790,7 @@ export function impactPanels5to16(
 			(c, e) => <PeriodView common={c} p={data.periodChange} exp={e} />],
 		[15, tr(t, "dashboard.impact_15", "Extensive and intensive risk"), extensiveExport(t, data.extensiveIntensive, m.extensiveIntensive),
 			(c, e) => <ExtensiveView common={c} p={data.extensiveIntensive} exp={e} />],
-		[16, tr(t, "dashboard.impact_16", "Disaster impact by sex and age disaggregation"), disaggregationExport(t, disaggSeries, m.disaggregation),
+		[16, tr(t, "dashboard.impact_16", "Disaster impacts by sex and age disaggregation"), disaggregationExport(t, disaggSeries, m.disaggregation),
 			(c, e) => (
 				<Frame common={c} exp={e}>
 					<span className="text-sm text-brand-text-muted">{effectLabel(t, disaggSeries.effect)}</span>

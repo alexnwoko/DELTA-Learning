@@ -12,7 +12,7 @@ import type { ViewContext } from "~/frontend/context";
 import { PrintButton } from "~/frontend/print/PrintButton";
 import type { QueryDimension } from "~/utils/deltaQuery";
 import { PanelGrid } from "./PanelGrid";
-import { collapsesGaps, type DashboardPanel } from "./types";
+import type { DashboardPanel } from "./types";
 import { DASHBOARD_VIEWS, type DashboardView } from "./views";
 import { ChartNotesOnScreen } from "~/frontend/charts/ChartFrame";
 import { PageBrand } from "~/frontend/PageBrand";
@@ -29,7 +29,7 @@ export function dimensionLabel(ctx: ViewContext, dimension: QueryDimension): str
 		case "disaster_event":
 			return ctx.t({ code: "dashboard.dim_disaster_events", msg: "Disaster events" });
 		case "disaster_impact":
-			return ctx.t({ code: "dashboard.dim_disaster_impact", msg: "Disaster impact" });
+			return ctx.t({ code: "dashboard.dim_disaster_impact", msg: "Disaster impacts" });
 	}
 }
 
@@ -218,7 +218,7 @@ export function DashboardShell({
 						{map && (
 							<div className="delta-layer min-h-[260px] overflow-hidden">{map}</div>
 						)}
-						<PanelGrid ctx={ctx} panels={panels} collapseGaps={collapsesGaps(v)} />
+						<PanelGrid ctx={ctx} panels={panels} />
 					</TabPanel>
 				))}
 				{/* Toggle off: after the view's map and panels. Toggle on: alone, at the top. */}

@@ -531,14 +531,14 @@ async function computeGetSectorPanels1to7(
 		},
 		meta: {
 			headline: meta(
-				`Records in scope reporting damage in any level-2 sector; damage and losses are separate. ${num(scope[0]?.loss_rows)} loss rows are held.`,
+				`Records in scope reporting damage in any level-2 sector; losses and damages are separate. ${num(scope[0]?.loss_rows)} loss rows are held.`,
 				`${linked.length} of ${level2.length} level-2 sectors have records reporting damage`,
 			),
 			reporting: meta(
 				"Records reporting damage per level-2 sector, from the sector flag or a counted damage row in the sector or below it; a record can carry several sectors, so rows do not add up",
 			),
 			effectTypes: meta(
-				"Value state of each effect type per sector; money is not shown (G-06); damage and losses are never merged",
+				"Value state of each effect type per sector; money is not shown (G-06); losses and damages are never merged",
 			),
 			hazardBySector: meta(
 				"Records reporting damage per HIPs type of the record and level-2 sector; columns do not add up",
@@ -561,7 +561,7 @@ async function computeGetSectorPanels1to7(
 				"Among disaster records reporting damage in at least one level-2 sector (or the chosen sectors), how many sectors each reports, and the sector pairs reported together most often; counts of records",
 			),
 			completeness: meta(
-				"Per level-2 sector, records answering yes or an explicit no for damage, losses and disruption, out of all records in scope; counts of records, not figures",
+				"Per level-2 sector, records answering yes or an explicit no for losses, damages and disruption, out of all records in scope; counts of records, not figures",
 			),
 		},
 	};

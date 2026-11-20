@@ -2,7 +2,6 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { dashboardPanelsCsv } from "~/frontend/analytics/dashboard/DashboardDownload";
 import { sectorDashboardPanels } from "~/frontend/analytics/dashboard/panels/sectors/sectorPanels";
-import { collapsesGaps } from "~/frontend/analytics/dashboard/types";
 import type { ViewContext } from "~/frontend/context";
 import type { PanelCell } from "~/utils/dashboard/impactPanels";
 import type { SectorPanels1to7, SectorRef } from "~/utils/dashboard/sectorPanels";
@@ -48,7 +47,6 @@ describe("Sectors view panels 1 to 7", () => {
 		expect(panels.filter((p) => p.gap)).toEqual([]);
 		// Houses destroyed and damaged stays on Disaster impact only.
 		expect(page.find((p) => p.id === "sectors-6")).toBeUndefined();
-		expect(collapsesGaps("sectors")).toBe(true);
 	});
 
 	it("1: keeps losses apart from damage, with no money tile (change request tracker, 2026-11-19)", () => {
@@ -118,7 +116,7 @@ describe("Sectors layout (FE-Proposal-02, Alex 2026-10-18)", () => {
 });
 
 describe("SEC-10 Records with several sectors (Analytics ac42bc55)", () => {
-	it("draws the bins and leaves Features Coming Soon", () => {
+	it("draws the bins", () => {
 		const p = panels.find((x) => x.id === "sectors-10")!;
 		expect(p.gap).toBeUndefined();
 		expect(p.exportData!.notes).toContain("Of 260 records reporting sector damage.");
