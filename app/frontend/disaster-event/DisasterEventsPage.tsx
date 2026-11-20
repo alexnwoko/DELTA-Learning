@@ -973,12 +973,30 @@ export default function DisasterEventsPage({
 							}}
 							template={{
 								layout: "RowsPerPageDropdown CurrentPageReport",
+								// A labelled native select (WCAG 4.1.2, G6-fix): PrimeReact's
+								// dropdown adds a hidden select with no accessible name.
 								RowsPerPageDropdown: (options: any) => (
 									<div className="flex items-center gap-2">
-										<span className="text-sm text-slate-700">
+										<span
+											id="disaster-events-rows-per-page"
+											className="text-sm text-slate-700"
+										>
 											{ctx.t({ code: "rows_per_page", msg: "Rows per page" })}
 										</span>
-										{options.element}
+										<select
+											aria-labelledby="disaster-events-rows-per-page"
+											className="rounded-md border border-control bg-surface px-2 py-1 text-sm text-fg"
+											value={options.value}
+											onChange={(e) =>
+												updatePaginationParams(1, Number(e.target.value))
+											}
+										>
+											{[20, 50, 100].map((n) => (
+												<option key={n} value={n}>
+													{n}
+												</option>
+											))}
+										</select>
 									</div>
 								),
 							}}
