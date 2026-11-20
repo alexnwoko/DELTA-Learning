@@ -89,7 +89,7 @@ function Pyramid({ ctx, model, label }: { ctx: ViewContext; model: Model; label:
 	const capped = (share: number) => (share > max ? " ▸" : "");
 	const axisY = TOP + shares.length * ROW;
 	return (
-		<div ref={boxRef}>
+		<div ref={boxRef} className="w-full min-w-0">
 		<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
 			<defs>
 				{/* Hatching marks every estimated bar (Alex: never read as reported). */}

@@ -57,7 +57,7 @@ export function YearColumns({
 	// A year label at 12 px needs about 40 px, so labels thin out on a narrow card.
 	const tickEvery = Math.max(1, Math.ceil(years.length / Math.max(1, Math.floor(width / 40))));
 	return (
-		<div ref={boxRef}>
+		<div ref={boxRef} className="w-full min-w-0">
 		<svg
 			viewBox={`0 0 ${width} ${height}`}
 			width={width}
@@ -117,7 +117,8 @@ export function YearColumns({
 							</text>
 						)}
 						{i % tickEvery === 0 && (
-							<text x={x + bar / 2} y={height - 4} textAnchor="middle" fill="currentColor">
+							// Kept 16 px from each edge, so a 12 px year label is never clipped.
+							<text x={Math.min(width - 16, Math.max(16, x + bar / 2))} y={height - 4} textAnchor="middle" fill="currentColor">
 								{y.year}
 							</text>
 						)}

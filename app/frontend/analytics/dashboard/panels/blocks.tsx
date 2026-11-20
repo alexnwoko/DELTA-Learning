@@ -210,7 +210,7 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 		return { r, top };
 	});
 	return (
-		<div ref={boxRef} className="relative flex flex-col gap-2">
+		<div ref={boxRef} className="relative flex w-full min-w-0 flex-col gap-2">
 			{series && series.length > 1 && (
 				<ul className="m-0 flex list-none flex-wrap gap-3 p-0 text-sm">
 					{series.map((s) => (

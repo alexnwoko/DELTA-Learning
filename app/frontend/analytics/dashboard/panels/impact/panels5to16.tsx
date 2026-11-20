@@ -574,11 +574,12 @@ function PeriodView({ common, p, exp }: { common: Common; p: PeriodChange; exp: 
 	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
 	const [boxRef, W] = useChartWidth(380);
 	const L = 140;
-	const x = (v: number) => L + (v / max) * Math.max(40, W - L - 60);
+	// Room right of the dots for the "4.8 → 3.2" label at 12 px.
+	const x = (v: number) => L + (v / max) * Math.max(40, W - L - 80);
 	const ink = DASHBOARD_BAR;
 	return (
 		<Frame common={common} exp={exp}>
-			<div ref={boxRef} className="flex flex-col gap-2 text-sm">
+			<div ref={boxRef} className="flex w-full min-w-0 flex-col gap-2 text-sm">
 				<ul className="m-0 flex list-none flex-wrap gap-3 p-0">
 					<li className="flex items-center gap-1">
 						<svg width={12} height={12} aria-hidden="true"><circle cx={6} cy={6} r={4.5} fill="#fff" stroke={ink} strokeWidth={2} /></svg>

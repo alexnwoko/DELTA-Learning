@@ -77,7 +77,7 @@ export function HazardRanking({
 			rows={exportRows}
 			meta={{ source, scope, method: meta.method, basis: provisional ? "provisional" : "published", notes }}
 		>
-			<div ref={boxRef} className="flex flex-col gap-1">
+			<div ref={boxRef} className="flex w-full min-w-0 flex-col gap-1">
 				<span className="text-sm text-brand-text-muted">{measureLabel}</span>
 				{/* One SVG, so the exported picture matches the screen. */}
 				<svg

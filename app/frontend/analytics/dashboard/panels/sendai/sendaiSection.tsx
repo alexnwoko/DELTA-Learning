@@ -109,7 +109,7 @@ function PairedColumns({
 	const y = (v: number) => base - (v / max) * plot;
 	const tickEvery = Math.max(1, Math.ceil(rows.length / Math.max(1, Math.floor(W / 40))));
 	return (
-		<div ref={boxRef} className="flex flex-col gap-1">
+		<div ref={boxRef} className="flex w-full min-w-0 flex-col gap-1">
 			<ul className="m-0 flex list-none flex-wrap gap-3 p-0 text-sm">
 				{series.map((s) => (
 					<li key={s.name} className="flex items-center gap-1">
@@ -148,7 +148,8 @@ function PairedColumns({
 								);
 							})}
 							{i % tickEvery === 0 && (
-								<text x={offset + i * slot + slot / 2} y={H - 4} textAnchor="middle" fill="currentColor">
+								// Kept 16 px from each edge, so a 12 px year label is never clipped.
+								<text x={Math.min(W - 16, Math.max(16, offset + i * slot + slot / 2))} y={H - 4} textAnchor="middle" fill="currentColor">
 									{r.year}
 								</text>
 							)}
@@ -168,8 +169,9 @@ function PairedColumns({
 
 function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; points: { year: number; cell: PanelCell }[] }) {
 	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
-	const [boxRef, outer] = useChartWidth(496);
-	const W = Math.max(60, outer - 16);
+	// 18 px each side, so a 12 px year label centred on the first or last point is not clipped.
+	const [boxRef, outer] = useChartWidth(516);
+	const W = Math.max(60, outer - 36);
 	const H = 170;
 	const top = 12;
 	const base = H - 18;
@@ -190,8 +192,8 @@ function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; poin
 	const ink = SFM_BAR;
 	const tickEvery = Math.max(1, Math.ceil(points.length / Math.max(1, Math.floor(W / 40))));
 	return (
-		<div ref={boxRef}>
-		<svg viewBox={`-8 0 ${W + 16} ${H}`} width={W + 16} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
+		<div ref={boxRef} className="w-full min-w-0">
+		<svg viewBox={`-18 0 ${W + 36} ${H}`} width={W + 36} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
 			<line x1={0} x2={W} y1={base + 0.5} y2={base + 0.5} stroke={dataTokens.chart.axis} />
 			{segments.map((pts, i) => (
 				<polyline key={i} points={pts} fill="none" stroke={ink} strokeWidth={2} />
@@ -228,7 +230,7 @@ function PairedDots({ ctx, rows, names }: { ctx: ViewContext; rows: { key: strin
 	const x = (v: number) => L + (v / max) * (W - L - 16);
 	const ink = SFM_BAR;
 	return (
-		<div ref={boxRef} className="flex flex-col gap-1">
+		<div ref={boxRef} className="flex w-full min-w-0 flex-col gap-1">
 			<ul className="m-0 flex list-none gap-3 p-0 text-sm">
 				<li className="flex items-center gap-1"><svg width={12} height={12} aria-hidden="true"><circle cx={6} cy={6} r={5} fill={ink} /></svg>{names[0]}</li>
 				<li className="flex items-center gap-1"><svg width={12} height={12} aria-hidden="true"><circle cx={6} cy={6} r={4.5} fill="#fff" stroke={ink} strokeWidth={2} /></svg>{names[1]}</li>
