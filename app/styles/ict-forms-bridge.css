@@ -1,0 +1,359 @@
+/* ICT design guardrails step G5 (unisdr/delta-design@a86cc3a; PD-DEC-86):
+ * the data-entry forms used at BTF take ICT's input, button, checkbox,
+ * dialog and toast specifications (DESIGN.md "Components").
+ *
+ * A style bridge, not a rebuild: these forms still run on PrimeReact and the
+ * legacy dts-form markup, and stay page-based (PD-DEC-86 D29). Rebuilding
+ * them on React Aria (GR-004) remains a gap for after BTF.
+ *
+ * Loaded after the Lara theme (root.tsx links) and scoped to the data-entry
+ * routes by html[data-ict-forms], set in root.tsx, so admin pages wait until
+ * after BTF (D26). The attribute sits on <html> so PrimeReact overlays
+ * rendered into <body> (dropdown panels, dialogs, toasts) are covered.
+ * ICT tokens only. */
+
+/* ---------- Legacy dts-form fields ---------- */
+[data-ict-forms] .dts-form-component__label,
+[data-ict-forms] .dts-form-component label {
+	font-size: 14px;
+	font-weight: var(--fw-regular);
+	color: var(--fg);
+}
+[data-ict-forms]
+	.dts-form-component
+	input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[data-ict-forms] .dts-form-component select {
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 14px;
+	color: var(--fg);
+	background-color: var(--surface);
+	border: 1px solid var(--control-border);
+	border-radius: var(--radius-md);
+}
+[data-ict-forms] .dts-form-component textarea {
+	min-height: 80px;
+	padding: 8px 12px;
+	font-size: 14px;
+	color: var(--fg);
+	background-color: var(--surface);
+	border: 1px solid var(--control-border);
+	border-radius: var(--radius-md);
+	resize: vertical;
+}
+[data-ict-forms] .dts-form-component input:hover:not(:disabled):not([readonly]),
+[data-ict-forms]
+	.dts-form-component
+	textarea:hover:not(:disabled):not([readonly]),
+[data-ict-forms]
+	.dts-form-component
+	select:hover:not(:disabled):not([readonly]) {
+	border-color: var(--fg-2);
+}
+/* Focus: accent border plus inset 1px ring, no offset ring. */
+[data-ict-forms] .dts-form-component input:focus-visible:not(:read-only),
+[data-ict-forms] .dts-form-component textarea:focus-visible:not(:read-only),
+[data-ict-forms] .dts-form-component select:focus-visible:not(:read-only) {
+	border-color: var(--accent);
+	box-shadow: inset 0 0 0 1px var(--accent);
+	outline: none;
+}
+[data-ict-forms] .dts-form-component label[aria-invalid="true"] input,
+[data-ict-forms] .dts-form-component label[aria-invalid="true"] textarea,
+[data-ict-forms] .dts-form-component label[aria-invalid="true"] select {
+	border-color: var(--crit);
+}
+[data-ict-forms] .dts-form-component input:disabled,
+[data-ict-forms] .dts-form-component textarea:disabled,
+[data-ict-forms] .dts-form-component select:disabled {
+	background-color: var(--inset);
+	color: var(--fg-2);
+}
+/* Help text 12px fg-2; error 12px crit. */
+[data-ict-forms] .dts-form-component__hint {
+	font-size: 12px;
+	color: var(--fg-2);
+}
+[data-ict-forms] .dts-form-component__hint--error {
+	font-size: 12px;
+	color: var(--crit);
+}
+
+/* ---------- Legacy mg-button ---------- */
+[data-ict-forms] .mg-button {
+	height: 32px;
+	padding: 0 12px 2px;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: var(--fw-regular);
+	line-height: var(--lh-tight);
+	border-radius: var(--radius-md);
+	transition: none;
+}
+[data-ict-forms] .mg-button.mg-button-primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--fg-inverse);
+}
+[data-ict-forms] .mg-button.mg-button-primary:hover {
+	background: var(--accent-hover);
+	border-color: var(--accent-hover);
+}
+[data-ict-forms] .mg-button.mg-button-secondary,
+[data-ict-forms] .mg-button.mg-button-outline {
+	background: var(--surface);
+	border-color: var(--control-border);
+	color: var(--fg);
+}
+[data-ict-forms] .mg-button.mg-button-secondary:hover,
+[data-ict-forms] .mg-button.mg-button-outline:hover {
+	background: var(--inset);
+}
+[data-ict-forms] .mg-button:focus-visible {
+	outline: 2px solid var(--ict-focus-ring);
+	outline-offset: 2px;
+}
+[data-ict-forms] .mg-button:disabled {
+	background: var(--accent-disabled);
+	border-color: var(--accent-disabled);
+	color: var(--fg-inverse);
+}
+
+/* ---------- PrimeReact (Lara) ---------- */
+[data-ict-forms] .p-component {
+	font-family: var(--font);
+}
+/* Button: 32px, 0 12px padding (+2px bottom), radius-md, 14/400. */
+[data-ict-forms] .p-button {
+	height: 32px;
+	padding: 0 12px 2px;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: var(--fw-regular);
+	color: var(--fg-inverse);
+	background: var(--accent);
+	border: 1px solid var(--accent);
+	border-radius: var(--radius-md);
+	transition: none;
+}
+[data-ict-forms] .p-button .p-button-label {
+	font-weight: var(--fw-regular);
+}
+[data-ict-forms] .p-button:not(:disabled):hover {
+	background: var(--accent-hover);
+	border-color: var(--accent-hover);
+}
+[data-ict-forms] .p-button:not(:disabled):active {
+	background: var(--accent-active);
+	border-color: var(--accent-active);
+}
+[data-ict-forms] .p-button.p-button-outlined,
+[data-ict-forms] .p-button.p-button-secondary,
+[data-ict-forms] .p-button.p-button-outlined.p-button-secondary {
+	background: var(--surface);
+	border-color: var(--control-border);
+	color: var(--fg);
+}
+[data-ict-forms] .p-button.p-button-outlined:not(:disabled):hover,
+[data-ict-forms] .p-button.p-button-secondary:not(:disabled):hover {
+	background: var(--inset);
+	border-color: var(--control-border);
+	color: var(--fg);
+}
+[data-ict-forms] .p-button.p-button-text {
+	background: none;
+	border-color: transparent;
+	color: var(--fg-2);
+}
+[data-ict-forms] .p-button.p-button-text:not(:disabled):hover {
+	background: var(--inset);
+	border-color: transparent;
+	color: var(--fg);
+}
+[data-ict-forms] .p-button.p-button-danger {
+	background: var(--crit);
+	border-color: var(--crit);
+	color: var(--fg-inverse);
+}
+[data-ict-forms] .p-button.p-button-danger:not(:disabled):hover {
+	background: var(--crit-hover);
+	border-color: var(--crit-hover);
+}
+[data-ict-forms] .p-button.p-button-icon-only {
+	width: 32px;
+	padding: 0;
+}
+[data-ict-forms] .p-button:focus,
+[data-ict-forms] .p-button:focus-visible {
+	box-shadow: none;
+}
+[data-ict-forms] .p-button:focus-visible {
+	outline: 2px solid var(--ict-focus-ring);
+	outline-offset: 2px;
+}
+
+/* Input and field: 32px, radius-md, control-border; focus accent border
+ * plus inset 1px ring; disabled inset fill. */
+[data-ict-forms] .p-inputtext:not(textarea) {
+	height: 32px;
+	padding: 0 12px;
+}
+[data-ict-forms] .p-inputtext,
+[data-ict-forms] .p-inputtextarea {
+	font-size: 14px;
+	color: var(--fg);
+	background: var(--surface);
+	border: 1px solid var(--control-border);
+	border-radius: var(--radius-md);
+	transition: none;
+}
+[data-ict-forms] textarea.p-inputtext,
+[data-ict-forms] .p-inputtextarea {
+	min-height: 80px;
+	padding: 8px 12px;
+	resize: vertical;
+}
+[data-ict-forms] .p-dropdown,
+[data-ict-forms] .p-multiselect,
+[data-ict-forms] .p-treeselect,
+[data-ict-forms] .p-calendar .p-inputtext {
+	min-height: 32px;
+	background: var(--surface);
+	border: 1px solid var(--control-border);
+	border-radius: var(--radius-md);
+	transition: none;
+}
+[data-ict-forms] .p-dropdown .p-dropdown-label,
+[data-ict-forms] .p-multiselect .p-multiselect-label,
+[data-ict-forms] .p-treeselect .p-treeselect-label {
+	padding: 5px 12px;
+	font-size: 14px;
+	color: var(--fg);
+}
+[data-ict-forms] .p-inputtext:enabled:hover,
+[data-ict-forms] .p-dropdown:not(.p-disabled):hover,
+[data-ict-forms] .p-multiselect:not(.p-disabled):hover,
+[data-ict-forms] .p-treeselect:not(.p-disabled):hover {
+	border-color: var(--fg-2);
+}
+[data-ict-forms] .p-inputtext:enabled:focus,
+[data-ict-forms] .p-dropdown:not(.p-disabled).p-focus,
+[data-ict-forms] .p-multiselect:not(.p-disabled).p-focus,
+[data-ict-forms] .p-treeselect:not(.p-disabled).p-focus {
+	border-color: var(--accent);
+	box-shadow: inset 0 0 0 1px var(--accent);
+	outline: none;
+}
+[data-ict-forms] .p-inputtext.p-invalid,
+[data-ict-forms] .p-dropdown.p-invalid,
+[data-ict-forms] .p-invalid .p-inputtext {
+	border-color: var(--crit);
+}
+[data-ict-forms] .p-inputtext:disabled,
+[data-ict-forms] .p-disabled.p-dropdown,
+[data-ict-forms] .p-disabled.p-multiselect {
+	background: var(--inset);
+	opacity: 1;
+}
+
+/* Menu / popover panels: surface, 1px border, radius-xl, 8px padding,
+ * shadow-md, items 32px, hover inset, selected with no fill. */
+[data-ict-forms] .p-dropdown-panel,
+[data-ict-forms] .p-multiselect-panel,
+[data-ict-forms] .p-treeselect-panel,
+[data-ict-forms] .p-datepicker:not(.p-datepicker-inline) {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-md);
+}
+[data-ict-forms] .p-dropdown-panel .p-dropdown-items {
+	padding: 8px;
+}
+[data-ict-forms] .p-dropdown-panel .p-dropdown-items .p-dropdown-item {
+	min-height: 32px;
+	padding: 6px 12px;
+	font-size: 14px;
+	color: var(--fg);
+	border-radius: var(--radius-md);
+}
+[data-ict-forms]
+	.p-dropdown-panel
+	.p-dropdown-items
+	.p-dropdown-item:not(.p-highlight):not(.p-disabled):hover,
+[data-ict-forms] .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-focus {
+	background: var(--inset);
+	color: var(--fg);
+}
+[data-ict-forms]
+	.p-dropdown-panel
+	.p-dropdown-items
+	.p-dropdown-item.p-highlight {
+	background: none;
+	color: var(--fg);
+	font-weight: var(--fw-medium);
+}
+
+/* Checkbox 16px, radius 4; checked accent. */
+[data-ict-forms] .p-checkbox,
+[data-ict-forms] .p-checkbox .p-checkbox-box {
+	width: 16px;
+	height: 16px;
+}
+[data-ict-forms] .p-checkbox .p-checkbox-box {
+	border: 1px solid var(--control-border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+}
+[data-ict-forms] .p-checkbox.p-highlight .p-checkbox-box {
+	border-color: var(--accent);
+	background: var(--accent);
+}
+
+/* Dialog: radius-xl, shadow-lg, scrim overlay, 24px padding, section-title header. */
+[data-ict-forms] .p-dialog {
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-lg);
+}
+[data-ict-forms] .p-dialog .p-dialog-header {
+	padding: 24px 24px 8px;
+	border-top-left-radius: var(--radius-xl);
+	border-top-right-radius: var(--radius-xl);
+}
+[data-ict-forms] .p-dialog .p-dialog-header .p-dialog-title {
+	font-size: 16px;
+	font-weight: var(--fw-medium);
+	color: var(--fg);
+}
+[data-ict-forms] .p-dialog .p-dialog-content {
+	padding: 0 24px;
+	color: var(--fg);
+}
+[data-ict-forms] .p-dialog .p-dialog-footer {
+	padding: 24px;
+	gap: 8px;
+	border-bottom-left-radius: var(--radius-xl);
+	border-bottom-right-radius: var(--radius-xl);
+}
+[data-ict-forms] .p-dialog-mask.p-component-overlay {
+	background: var(--overlay);
+}
+
+/* Toast: 320px, toast-bg with white text, radius-lg. */
+[data-ict-forms] .p-toast {
+	width: 320px;
+}
+[data-ict-forms] .p-toast .p-toast-message {
+	background: var(--toast-bg);
+	color: var(--fg-inverse);
+	border: 0;
+	border-radius: var(--radius-lg);
+}
+[data-ict-forms] .p-toast .p-toast-message .p-toast-message-content {
+	border: 0;
+}
+[data-ict-forms] .p-toast .p-toast-message .p-toast-summary,
+[data-ict-forms] .p-toast .p-toast-message .p-toast-detail,
+[data-ict-forms] .p-toast .p-toast-message .p-toast-icon-close {
+	color: var(--fg-inverse);
+}

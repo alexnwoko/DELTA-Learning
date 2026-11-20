@@ -25,6 +25,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { I18nContext } from "react-i18next";
 
 import allStylesHref from "./styles/all.css?url";
+import ictFormsBridgeHref from "./styles/ict-forms-bridge.css?url";
 
 import { configAuthSupportedForm } from "~/utils/config";
 
@@ -63,10 +64,15 @@ import { i18nextMiddleware } from "~/middleware/i18next.server";
 // i18nextMiddleware appended after requestContextMiddleware for future step-2 (user.preferredLocale) use; no current dependency.
 export const middleware = [requestContextMiddleware, i18nextMiddleware];
 
+/** Data-entry routes that take the ICT form bridge (step G5; PD-DEC-86). */
+const ICT_FORM_ROUTES = /^\/[a-z]{2}\/(disaster-record|disaster-event|hazardous-event)(\/|$)/;
+
 export const links: LinksFunction = () => [
 	{ rel: "stylesheet", href: "/assets/css/style-dts.css?asof=20250630" },
 	{ rel: "stylesheet", href: allStylesHref },
 	{ rel: "stylesheet", href: "/assets/themes/lara-light-blue/theme.css" },
+	// ICT design guardrails step G5: after Lara, so the form bridge wins.
+	{ rel: "stylesheet", href: ictFormsBridgeHref },
 ];
 
 export const loader = async (
@@ -272,6 +278,9 @@ export default function Screen() {
 		<html
 			lang={loaderData.common.lang}
 			dir={loaderData.common.lang === "ar" ? "rtl" : "ltr"}
+			// ICT design guardrails step G5: the form bridge applies to the
+			// data-entry routes only (app/styles/ict-forms-bridge.css).
+			data-ict-forms={ICT_FORM_ROUTES.test(location.pathname) ? "" : undefined}
 			suppressHydrationWarning
 		>
 			<head>
