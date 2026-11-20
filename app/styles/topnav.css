@@ -73,7 +73,7 @@
 }
 .delta-nav-trigger[data-focus-visible],
 .delta-nav-trigger:focus-visible {
-	outline: 2px solid var(--focus-ring);
+	outline: 2px solid var(--ict-focus-ring);
 	outline-offset: 2px;
 }
 .delta-nav-trigger .delta-i {
@@ -102,7 +102,7 @@
 	border-color: var(--fg-2);
 }
 .delta-site-btn[data-focus-visible] {
-	outline: 2px solid var(--focus-ring);
+	outline: 2px solid var(--ict-focus-ring);
 	outline-offset: 2px;
 }
 .delta-site-static {
@@ -136,7 +136,7 @@
 	background: var(--border);
 }
 .delta-avatar[data-focus-visible] {
-	outline: 2px solid var(--focus-ring);
+	outline: 2px solid var(--ict-focus-ring);
 	outline-offset: 2px;
 }
 
@@ -164,7 +164,7 @@
 	}
 }
 .delta-icon-btn[data-focus-visible] {
-	outline: 2px solid var(--focus-ring);
+	outline: 2px solid var(--ict-focus-ring);
 	outline-offset: 2px;
 }
 
@@ -209,7 +209,7 @@
 	color: var(--fg);
 }
 .delta-mnav-link:focus-visible {
-	outline: 2px solid var(--focus-ring);
+	outline: 2px solid var(--ict-focus-ring);
 	outline-offset: -2px;
 }
 
@@ -251,7 +251,7 @@
 	background: var(--inset);
 }
 .delta-menu-item[data-focus-visible] {
-	outline: 2px solid var(--focus-ring);
+	outline: 2px solid var(--ict-focus-ring);
 	outline-offset: -2px;
 }
 .delta-menu-sep {

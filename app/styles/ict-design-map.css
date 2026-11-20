@@ -10,6 +10,16 @@
  * colours and the dashboard icon colour. They keep DELTA's values until
  * the owner rules.
  */
+/* ICT's focus-ring colour under a name the PrimeReact Lara theme does not use
+ * (PD-DEC-101). Lara redefines --focus-ring on :root as a box-shadow
+ * (0 0 0 0.2rem ...) and loads after this file, so an outline that read
+ * ICT's focus-ring name was invalid and drew no ring (WCAG 2.4.7). The value is
+ * ICT's --focus-ring from _docs/design/tokens.css; a unit test keeps the two
+ * equal (tests/unit/frontend/ictFocusRing.test.ts). */
+:root {
+	--ict-focus-ring: #2d6fa3;
+}
+
 :root,
 :root[data-brand],
 [data-brand="delta"] {
@@ -24,7 +34,7 @@
 	--delta-brand-surface-card: var(--surface);
 	--delta-brand-border: var(--border);
 	--delta-brand-border-control: var(--control-border);
-	--delta-brand-focus-ring: var(--focus-ring);
+	--delta-brand-focus-ring: var(--ict-focus-ring);
 	--delta-brand-danger: var(--crit);
 	--delta-brand-text-on-interactive: var(--fg-inverse);
 	--delta-brand-warning-border: var(--warn-border);

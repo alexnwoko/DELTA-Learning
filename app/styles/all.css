@@ -73,7 +73,7 @@
 
 @layer base {
 	*:focus-visible {
-		outline: 2px solid var(--focus-ring);
+		outline: 2px solid var(--ict-focus-ring);
 		outline-offset: 2px;
 	}
 }
