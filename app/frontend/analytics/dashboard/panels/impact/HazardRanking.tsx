@@ -88,6 +88,8 @@ export function HazardRanking({
 					role="img"
 					aria-label={ranked.map((r) => `${r.label}: ${cellText(ctx, r.cell)}`).join("; ")}
 					fontSize={CHART_TEXT_PX}
+				// Chart geometry runs left to right in every language, so labels at x = 0 stay inside in Arabic (G4b right-to-left check).
+				direction="ltr"
 					className="block max-w-full"
 				>
 					{ranked.map((r, i) => {

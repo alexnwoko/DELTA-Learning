@@ -67,6 +67,8 @@ export function YearColumns({
 			aria-label={label}
 			className={`block max-w-full${UX[8] ? " delta-anim" : ""}`}
 			fontSize={CHART_TEXT_PX}
+				// Chart geometry runs left to right in every language, so labels at x = 0 stay inside in Arabic (G4b right-to-left check).
+				direction="ltr"
 		>
 			<line x1={0} x2={width} y1={base + 0.5} y2={base + 0.5} stroke={dataTokens.chart.axis} />
 			{years.map((y, i) => {

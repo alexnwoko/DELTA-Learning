@@ -5,6 +5,7 @@
 // overlap are never added (O-2, TR-216); dwelling counts are inputs to B-3
 // and B-4 and carry no indicator code; hazard types are labelled, never a
 // series colour (NFR-094); money is absent with its refusal (G-06).
+import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
 import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import type React from "react";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
@@ -383,7 +384,7 @@ export function SendaiView({
 				</p>
 			)}
 			{subnational && <p className="m-0 mb-2 text-sm font-semibold">{subnationalNote(t)}</p>}
-			<div className="max-w-full overflow-x-auto">
+			<div role="region" aria-label={common.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 				<table className="w-full border-collapse text-sm">
 					<caption className="sr-only">{common.title}</caption>
 					<thead>
@@ -429,7 +430,7 @@ function SeasonView({ common, p, exp }: { common: Common; p: SeasonGrid; exp: Pa
 	return (
 		<Frame common={common} exp={exp} pictures={false}>
 			<span className="text-sm text-brand-text-muted">{effectLabel(ctx.t, p.measure)}</span>
-			<div className="max-w-full overflow-x-auto">
+			<div role="region" aria-label={common.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 				<table className="border-collapse text-xs">
 					<caption className="sr-only">{common.title}</caption>
 					<thead>
@@ -476,7 +477,7 @@ function LargestView({ common, p, exp }: { common: Common; p: LargestRecords; ex
 	const t = ctx.t;
 	return (
 		<Frame common={common} exp={exp} pictures={false}>
-			<div className="max-w-full overflow-x-auto">
+			<div role="region" aria-label={common.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 				<table className="w-full border-collapse text-sm">
 					<caption className="sr-only">{common.title}</caption>
 					<thead>
@@ -520,7 +521,7 @@ function CompletenessView({ common, p, exp }: { common: Common; p: CompletenessM
 	const t = ctx.t;
 	return (
 		<Frame common={common} exp={exp} pictures={false}>
-			<div className="max-w-full overflow-x-auto">
+			<div role="region" aria-label={common.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 				<table className="w-full border-collapse text-sm">
 					<caption className="sr-only">{common.title}</caption>
 					<thead>
@@ -599,6 +600,8 @@ function PeriodView({ common, p, exp }: { common: Common; p: PeriodChange; exp: 
 						role="img"
 						aria-label={drawn.map((r) => `${r.name}: ${cellText(ctx, r.averageA)} then ${cellText(ctx, r.averageB)}`).join("; ")}
 						fontSize={CHART_TEXT_PX}
+				// Chart geometry runs left to right in every language, so labels at x = 0 stay inside in Arabic (G4b right-to-left check).
+				direction="ltr"
 						className="block max-w-full"
 					>
 						{drawn.map((r, i) => {

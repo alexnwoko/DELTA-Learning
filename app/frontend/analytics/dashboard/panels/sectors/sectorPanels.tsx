@@ -4,6 +4,7 @@
 // convention (D-04). An unlinked sector reads "No records linked", never a
 // zero bar. Sendai Targets C and D codes appear only on the national view
 // (TR-060), and every figure is a count DELTA holds, not an indicator value.
+import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
 import type React from "react";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import type { ChartExportRow } from "~/frontend/charts/chartExport";
@@ -197,7 +198,7 @@ export function sectorDashboardPanels(
 		),
 		3: (c, e) => (
 			<Frame common={c} exp={e} pictures={false}>
-				<div className="max-w-full overflow-x-auto">
+				<div role="region" aria-label={c.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 					<table className="w-full border-collapse text-sm">
 						<caption className="sr-only">{c.title}</caption>
 						<thead>
@@ -260,7 +261,7 @@ export function sectorDashboardPanels(
 				<p role="note" className="m-0 mb-2 border-s-4 border-brand-warning-border bg-brand-warning-background px-3 py-2 text-sm">
 					{sendaiNotice(t, opts.country)}
 				</p>
-				<div className="max-w-full overflow-x-auto">
+				<div role="region" aria-label={c.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 					<table className="w-full border-collapse text-sm">
 						<caption className="sr-only">{c.title}</caption>
 						<thead>
@@ -389,7 +390,7 @@ function sectorCompletenessPanel(ctx: ViewContext, d: SectorPanels1to7, common: 
 		exportData: exp,
 		render: () => (
 			<Frame common={common(title)} exp={exp} pictures={false}>
-				<div className="max-w-full overflow-x-auto">
+				<div role="region" aria-label={title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 					<table className="w-full border-collapse text-sm">
 						<caption className="sr-only">{title}</caption>
 						<thead>

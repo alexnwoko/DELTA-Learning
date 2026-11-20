@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { RowBars } from "~/frontend/analytics/dashboard/panels/blocks";
+import { RowBars, ShadedTable } from "~/frontend/analytics/dashboard/panels/blocks";
 import { HazardRanking } from "~/frontend/analytics/dashboard/panels/impact/HazardRanking";
 import { CHART_TEXT_PX } from "~/frontend/charts/useChartWidth";
 import type { ViewContext } from "~/frontend/context";
@@ -33,3 +33,20 @@ describe("scale-aware charts", () => {
 		expect(svg[0]).toContain('font-size="12"');
 	});
 });
+
+// PD-DEC-103 (WCAG 2.1.1, axe scrollable-region-focusable): a table that
+// scrolls sideways sits in a region keyboard users can reach, named by its title.
+describe("scroll regions", () => {
+	it("give a wide table a focusable region named by the chart title", () => {
+		const html = renderToString(
+			<ShadedTable ctx={ctx} caption="Hazard by sector" rowHeader="Hazard" columns={["Housing"]} normalise="table"
+				rows={[{ key: "a", label: "Flooding", cells: [cell] }]} />,
+		);
+		const region = html.match(/<div[^>]*role="region"[^>]*>/)![0];
+		expect(region).toContain('aria-label="Hazard by sector"');
+		expect(region).toContain('tabindex="0"');
+		expect(region).toContain("overflow-x-auto");
+		expect(region).toContain("focus-visible:outline");
+	});
+});
+

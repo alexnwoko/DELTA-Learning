@@ -4,6 +4,7 @@
 // (TR-076). Every panel prints the grouping rule of the events and the
 // share of records not grouped into any event (ruling RV-1), because an
 // event count means little without them. Events are never records (SFM).
+import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
 import type React from "react";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import type { ChartExportRow } from "~/frontend/charts/chartExport";
@@ -325,7 +326,7 @@ function LargestView({ common, d, exp }: { common: Common; d: EventPanels1to7; e
 	const t = ctx.t;
 	return (
 		<Frame common={common} exp={exp} pictures={false}>
-			<div className="max-w-full overflow-x-auto">
+			<div role="region" aria-label={common.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 				<table className="w-full border-collapse text-sm">
 					<caption className="sr-only">{common.title}</caption>
 					<thead>

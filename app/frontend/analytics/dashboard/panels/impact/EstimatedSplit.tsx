@@ -90,7 +90,9 @@ function Pyramid({ ctx, model, label }: { ctx: ViewContext; model: Model; label:
 	const axisY = TOP + shares.length * ROW;
 	return (
 		<div ref={boxRef} className="w-full min-w-0">
-		<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
+		<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX}
+				// Chart geometry runs left to right in every language, so labels at x = 0 stay inside in Arabic (G4b right-to-left check).
+				direction="ltr" className="block max-w-full">
 			<defs>
 				{/* Hatching marks every estimated bar (Alex: never read as reported). */}
 				<pattern id="est-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">

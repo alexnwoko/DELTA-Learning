@@ -2,6 +2,7 @@
 // and grids) and horizontal bars (rankings and grouped bars). Both draw a
 // figure only when a record reported it; every other state shows its word
 // in place, never a 0 or an empty bar (TR-076).
+import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
 import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import type { ViewContext } from "~/frontend/context";
 import { roundedBarPath } from "~/frontend/charts/roundedBar";
@@ -80,7 +81,7 @@ export function ShadedTable({ ctx, caption, rowHeader, columns, rows: given, nor
 	const tableMax = Math.max(0, ...columnMax);
 	const th = "border-b border-brand-border bg-brand-surface-subtle px-2 py-1 font-semibold";
 	return (
-		<div className="max-w-full overflow-x-auto">
+		<div role="region" aria-label={caption} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 			<table className="w-full border-collapse text-sm text-brand-text">
 				<caption className="sr-only">{caption}</caption>
 				<thead>
@@ -229,6 +230,8 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 				role="img"
 				aria-label={label}
 				fontSize={CHART_TEXT_PX}
+				// Chart geometry runs left to right in every language, so labels at x = 0 stay inside in Arabic (G4b right-to-left check).
+				direction="ltr"
 				// UX-8: bars glide to new values (the delta-anim class, dashboard.css).
 				className={`block max-w-full${UX[8] ? " delta-anim" : ""}`}
 				onMouseLeave={() => setCard(null)}

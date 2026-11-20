@@ -7,6 +7,7 @@
 // switch. Rare severe months (server rule, meta.method) are ringed. An empty
 // month is blank, never 0. Only hazards with a reported number of people
 // affected, the top 20 by it (Alex, 2026-10-19).
+import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
 import { useState } from "react";
 import { Button, Label, ListBox, ListBoxItem, Popover, Select, SelectValue, ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { IMPACT_HEADLINE_MEASURES, type ImpactHeadlineMeasure } from "~/utils/dashboard/impactPanels";
@@ -182,7 +183,7 @@ function HazardMonthView({ ctx, d, title, exp, common, onMeasure }: { ctx: ViewC
 					</Popover>
 				</Select>
 			)}
-			<div className="max-w-full overflow-x-auto">
+			<div role="region" aria-label={`${title}: ${mode === "count" ? occLabel : pLabel}`} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 				<table className="w-full border-collapse text-xs">
 					<caption className="sr-only">{`${title}: ${mode === "count" ? occLabel : pLabel}`}</caption>
 					<thead>

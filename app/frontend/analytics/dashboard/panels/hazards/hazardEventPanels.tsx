@@ -4,6 +4,7 @@
 // panels of zeros. DELTA issues no warnings: the status column reads
 // "Recorded status", and a forecasted status shows to signed-in users only,
 // labelled as a recorded status, not a forecast (EWS reserved words).
+import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
 import type React from "react";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import type { ChartExportRow } from "~/frontend/charts/chartExport";
@@ -226,7 +227,7 @@ export function hazardEventDashboardPanels(
 						{tr(t, "dashboard.no_ongoing", "No ongoing or forecast hazardous events recorded.")}
 					</p>
 				) : (
-					<div className="max-w-full overflow-x-auto">
+					<div role="region" aria-label={c.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 						<table className="w-full border-collapse text-sm">
 							<caption className="sr-only">{c.title}</caption>
 							<thead>
@@ -264,7 +265,7 @@ export function hazardEventDashboardPanels(
 		),
 		4: (c, e) => (
 			<Frame common={c} exp={e} pictures={false}>
-				<div className="max-w-full overflow-x-auto">
+				<div role="region" aria-label={c.title} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 					<table className="border-collapse text-xs">
 						<caption className="sr-only">{c.title}</caption>
 						<thead>

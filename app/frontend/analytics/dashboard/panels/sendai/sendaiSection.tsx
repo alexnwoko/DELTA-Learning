@@ -6,6 +6,7 @@
 // FR-AN-031). Under a place filter no figure carries an indicator code
 // (TR-060, FR-AN-009). Figures are Sendai-aligned counts from national
 // records, never the country's official SFM submission (FR-AN-026).
+import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
 import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -124,7 +125,9 @@ function PairedColumns({
 					</li>
 				)}
 			</ul>
-			<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
+			<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label} fontSize={CHART_TEXT_PX}
+				// Chart geometry runs left to right in every language, so labels at x = 0 stay inside in Arabic (G4b right-to-left check).
+				direction="ltr" className="block max-w-full">
 				<line x1={0} x2={W} y1={base + 0.5} y2={base + 0.5} stroke={dataTokens.chart.axis} />
 				{rows.map((r, i) => {
 					const x0 = offset + i * slot + slot * 0.1;
@@ -193,7 +196,9 @@ function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; poin
 	const tickEvery = Math.max(1, Math.ceil(points.length / Math.max(1, Math.floor(W / 40))));
 	return (
 		<div ref={boxRef} className="w-full min-w-0">
-		<svg viewBox={`-18 0 ${W + 36} ${H}`} width={W + 36} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
+		<svg viewBox={`-18 0 ${W + 36} ${H}`} width={W + 36} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX}
+				// Chart geometry runs left to right in every language, so labels at x = 0 stay inside in Arabic (G4b right-to-left check).
+				direction="ltr" className="block max-w-full">
 			<line x1={0} x2={W} y1={base + 0.5} y2={base + 0.5} stroke={dataTokens.chart.axis} />
 			{segments.map((pts, i) => (
 				<polyline key={i} points={pts} fill="none" stroke={ink} strokeWidth={2} />
@@ -236,7 +241,9 @@ function PairedDots({ ctx, rows, names }: { ctx: ViewContext; rows: { key: strin
 				<li className="flex items-center gap-1"><svg width={12} height={12} aria-hidden="true"><circle cx={6} cy={6} r={4.5} fill="#fff" stroke={ink} strokeWidth={2} /></svg>{names[1]}</li>
 			</ul>
 			<svg viewBox={`0 0 ${W} ${rows.length * ROW + 4}`} width={W} height={rows.length * ROW + 4} preserveAspectRatio="xMinYMin meet" role="img"
-				aria-label={rows.map((r) => `${r.label}: ${names[0]} ${cellText(ctx, r.a)}, ${names[1]} ${cellText(ctx, r.b)}`).join("; ")} fontSize={CHART_TEXT_PX} className="block max-w-full">
+				aria-label={rows.map((r) => `${r.label}: ${names[0]} ${cellText(ctx, r.a)}, ${names[1]} ${cellText(ctx, r.b)}`).join("; ")} fontSize={CHART_TEXT_PX}
+				// Chart geometry runs left to right in every language, so labels at x = 0 stay inside in Arabic (G4b right-to-left check).
+				direction="ltr" className="block max-w-full">
 				{rows.map((r, i) => {
 					const cy = i * ROW + 14;
 					const a = val(r.a);
@@ -378,7 +385,7 @@ export function sendaiSectionPanels(ctx: ViewContext, d: SendaiPayload, opts: Se
 		s0: () => (
 			<Frame common={common(titles.s0)} exp={s0Exp} pictures={false}>
 				<Tags codes={codes(["A-2", "A-3", "B-2"])} />
-				<div className="max-w-full overflow-x-auto">
+				<div role="region" aria-label={titles.s0} tabIndex={0} className={`max-w-full overflow-x-auto ${SCROLL_REGION_FOCUS}`}>
 					<table className="w-full border-collapse text-sm">
 						<caption className="sr-only">{titles.s0}</caption>
 						<thead>
