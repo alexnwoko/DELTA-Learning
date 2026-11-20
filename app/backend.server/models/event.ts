@@ -674,6 +674,43 @@ export async function hazardousEventCreate(
 			})
 			.returning();
 
+		// Temporal validation - ensure parent starts before or at same time as child.
+		// Runs after the insert because validateTemporalCausality reads both rows;
+		// on failure the rows just inserted are removed so nothing is persisted.
+		if (fields.parent) {
+			const temporalCheck = await validateTemporalCausality(
+				ctx,
+				tx,
+				eventId,
+				fields.parent,
+			);
+			if (!temporalCheck.isValid) {
+				await tx
+					.delete(hazardousEventTable)
+					.where(eq(hazardousEventTable.id, eventId));
+				await tx.delete(eventTable).where(eq(eventTable.id, eventId));
+				return {
+					ok: false,
+					errors: {
+						fields: {
+							parent: [
+								{
+									code: "ErrTemporalCausality",
+									message:
+										temporalCheck.errorMessage ||
+										ctx.t({
+											code: "events.invalid_temporal_relationship",
+											msg: "Invalid temporal relationship between events",
+										}),
+								},
+							],
+						},
+						form: [],
+					},
+				};
+			}
+		}
+
 		await syncHazardousEventSpatialFootprint(
 			tx,
 			insertedHazardousEvent.id,

@@ -168,4 +168,69 @@ describe("cycles.ts + temporal.ts — via hazardousEventCreate's parent path", (
 		);
 		expect(result.ok).toBe(true);
 	});
+
+	it("accepts creating an event whose parent starts earlier", async () => {
+		const countryAccountsId = await seedCountryAccount();
+		const parent = await seedHazardousEvent({ countryAccountsId });
+		await setStartDate(parent.id, "2020-06-01");
+		const fields = await baseFields({
+			countryAccountsId,
+			parent: parent.id,
+			startDate: "2020-06-15",
+			endDate: "2020-06-20",
+		});
+
+		const result = await dr.transaction(async (tx) =>
+			hazardousEventCreate(ctx, tx, fields),
+		);
+		expect(result.ok).toBe(true);
+	});
+
+	it("accepts creating an event whose parent starts on the same date", async () => {
+		const countryAccountsId = await seedCountryAccount();
+		const parent = await seedHazardousEvent({ countryAccountsId });
+		await setStartDate(parent.id, "2020-06-15");
+		const fields = await baseFields({
+			countryAccountsId,
+			parent: parent.id,
+			startDate: "2020-06-15",
+			endDate: "2020-06-20",
+		});
+
+		const result = await dr.transaction(async (tx) =>
+			hazardousEventCreate(ctx, tx, fields),
+		);
+		expect(result.ok).toBe(true);
+	});
+
+	it("rejects creating an event whose parent starts later, with the timeline error, and persists nothing", async () => {
+		const countryAccountsId = await seedCountryAccount();
+		const parent = await seedHazardousEvent({ countryAccountsId });
+		await setStartDate(parent.id, "2020-12-01");
+		const fields = await baseFields({
+			countryAccountsId,
+			parent: parent.id,
+			startDate: "2020-06-15",
+			endDate: "2020-06-20",
+		});
+
+		const result = await dr.transaction(async (tx) =>
+			hazardousEventCreate(ctx, tx, fields),
+		);
+		expect(result.ok).toBe(false);
+		const err = result.ok ? undefined : (result.errors.fields?.parent?.[0] as any);
+		expect(err?.code).toBe("ErrTemporalCausality");
+		expect(err?.message).toContain("Timeline conflict");
+
+		const rows = await dr
+			.select()
+			.from(hazardousEventTable)
+			.where(eq(hazardousEventTable.countryAccountsId, countryAccountsId));
+		expect(rows).toHaveLength(1); // only the seeded parent
+		const rel = await dr
+			.select()
+			.from(eventRelationshipTable)
+			.where(eq(eventRelationshipTable.parentId, parent.id));
+		expect(rel).toHaveLength(0);
+	});
 });
