@@ -5,6 +5,7 @@
 // overlap are never added (O-2, TR-216); dwelling counts are inputs to B-3
 // and B-4 and carry no indicator code; hazard types are labelled, never a
 // series colour (NFR-094); money is absent with its refusal (G-06).
+import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import type React from "react";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import { roundedBarPath } from "~/frontend/charts/roundedBar";
@@ -570,13 +571,14 @@ function PeriodView({ common, p, exp }: { common: Common; p: PeriodChange; exp: 
 		.sort((a, b) => val(b.averageB)! - val(a.averageB)! || val(b.averageA)! - val(a.averageA)!);
 	const listed = p.rows.filter((r) => !drawn.includes(r));
 	const max = Math.max(1, ...drawn.flatMap((r) => [val(r.averageA)!, val(r.averageB)!]));
-	const W = 380;
-	const L = 130;
-	const x = (v: number) => L + (v / max) * (W - L - 50);
+	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
+	const [boxRef, W] = useChartWidth(380);
+	const L = 140;
+	const x = (v: number) => L + (v / max) * Math.max(40, W - L - 60);
 	const ink = DASHBOARD_BAR;
 	return (
 		<Frame common={common} exp={exp}>
-			<div className="flex flex-col gap-2 text-sm">
+			<div ref={boxRef} className="flex flex-col gap-2 text-sm">
 				<ul className="m-0 flex list-none flex-wrap gap-3 p-0">
 					<li className="flex items-center gap-1">
 						<svg width={12} height={12} aria-hidden="true"><circle cx={6} cy={6} r={4.5} fill="#fff" stroke={ink} strokeWidth={2} /></svg>
@@ -590,12 +592,12 @@ function PeriodView({ common, p, exp }: { common: Common; p: PeriodChange; exp: 
 				{drawn.length > 0 && (
 					<svg
 						viewBox={`0 0 ${W} ${drawn.length * 26 + 4}`}
-						width="100%"
+						width={W}
 						height={drawn.length * 26 + 4}
 						preserveAspectRatio="xMinYMin meet"
 						role="img"
 						aria-label={drawn.map((r) => `${r.name}: ${cellText(ctx, r.averageA)} then ${cellText(ctx, r.averageB)}`).join("; ")}
-						fontSize={11}
+						fontSize={CHART_TEXT_PX}
 						className="block max-w-full"
 					>
 						{drawn.map((r, i) => {
@@ -608,7 +610,7 @@ function PeriodView({ common, p, exp }: { common: Common; p: PeriodChange; exp: 
 									<line x1={a} x2={b} y1={y} y2={y} stroke={ink} strokeWidth={2} />
 									<circle cx={a} cy={y} r={5} fill="#fff" stroke={ink} strokeWidth={2} />
 									<circle cx={b} cy={y} r={5} fill={ink} />
-									<text x={Math.max(a, b) + 9} y={y + 4} fill="currentColor" fontSize={10}>
+									<text x={Math.max(a, b) + 9} y={y + 4} fill="currentColor">
 										{cellText(ctx, r.averageA)} → {cellText(ctx, r.averageB)}
 									</text>
 								</g>

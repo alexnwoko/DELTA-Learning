@@ -4,6 +4,7 @@
 // a confirmed zero is a mark on the baseline. Up to three annotations name
 // peak years in words. Hazards are labelled, and their small multiples
 // share one neutral ink: a hazard type is never a series colour (NFR-094).
+import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import React, { useState } from "react";
 import { ToggleButton } from "react-aria-components";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
@@ -27,7 +28,7 @@ export function YearColumns({
 	years,
 	annotations = [],
 	height,
-	width,
+	width: designWidth,
 	label,
 	noDataText,
 	fill = DASHBOARD_BAR,
@@ -37,11 +38,12 @@ export function YearColumns({
 	years: YearCell[];
 	annotations?: { year: number; label: string }[];
 	height: number;
-	/** viewBox width; the columns share it, at most 48 units each, centred. */
+	/** Width before the card is measured; the chart then draws at the card's width (G4b). Columns take at most 48 px each, centred. */
 	width: number;
 	label: string;
 	noDataText: string;
 }) {
+	const [boxRef, width] = useChartWidth(designWidth);
 	const slot = Math.min(48, width / Math.max(1, years.length));
 	const offset = (width - slot * years.length) / 2;
 	const plot = height - PAD_TOP - PAD_BOTTOM;
@@ -52,17 +54,19 @@ export function YearColumns({
 	const bar = Math.max(3, slot * 0.7);
 	const base = PAD_TOP + plot;
 	const zero = STATE_ENCODING.zero_confirmed;
-	const tickEvery = years.length > 12 ? Math.ceil(years.length / 8) : 1;
+	// A year label at 12 px needs about 40 px, so labels thin out on a narrow card.
+	const tickEvery = Math.max(1, Math.ceil(years.length / Math.max(1, Math.floor(width / 40))));
 	return (
+		<div ref={boxRef}>
 		<svg
 			viewBox={`0 0 ${width} ${height}`}
-			width="100%"
+			width={width}
 			height={height}
 			preserveAspectRatio="xMidYMid meet"
 			role="img"
 			aria-label={label}
 			className={`block max-w-full${UX[8] ? " delta-anim" : ""}`}
-			fontSize={10}
+			fontSize={CHART_TEXT_PX}
 		>
 			<line x1={0} x2={width} y1={base + 0.5} y2={base + 0.5} stroke={dataTokens.chart.axis} />
 			{years.map((y, i) => {
@@ -106,7 +110,7 @@ export function YearColumns({
 								x={x + bar / 2}
 								y={Math.max(10, top - 4)}
 								textAnchor={x < width * 0.25 ? "start" : x > width * 0.75 ? "end" : "middle"}
-								fontWeight={600}
+								fontWeight={500}
 								fill="currentColor"
 							>
 								{ann.label}
@@ -121,6 +125,7 @@ export function YearColumns({
 				);
 			})}
 		</svg>
+		</div>
 	);
 }
 

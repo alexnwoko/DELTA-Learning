@@ -6,6 +6,7 @@
 // FR-AN-031). Under a place filter no figure carries an indicator code
 // (TR-060, FR-AN-009). Figures are Sendai-aligned counts from national
 // records, never the country's official SFM submission (FR-AN-026).
+import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { ToggleButton } from "react-aria-components";
@@ -21,7 +22,7 @@ import { dataTokens } from "~/utils/designTokens.generated";
 import { STATE_ENCODING } from "~/utils/mapState";
 import { cellRow, cellText, noRecordsText, panelNotes, type PanelExport } from "../../panelCell";
 import type { DashboardPanel } from "../../types";
-import { ShadedTable } from "../blocks";
+import { wrapRowLabel, ShadedTable } from "../blocks";
 import { RAIL_ITEM_BASE } from "../../HazardRail";
 import { sendaiNotice, subnationalNote } from "../impact/panels5to16";
 import { SFM_BAR, SFM_RAMP } from "~/frontend/charts/sectionPalette";
@@ -95,7 +96,8 @@ function PairedColumns({
 	series: [{ name: string; fill: string }, { name: string; fill: string }];
 	reference?: { value: number; text: string } | null;
 }) {
-	const W = 480;
+	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
+	const [boxRef, W] = useChartWidth(480);
 	const H = 190;
 	const top = 18;
 	const base = H - 18;
@@ -105,9 +107,9 @@ function PairedColumns({
 	const offset = (W - slot * rows.length) / 2;
 	const bar = Math.max(2, (slot * 0.8) / 2);
 	const y = (v: number) => base - (v / max) * plot;
-	const tickEvery = rows.length > 12 ? Math.ceil(rows.length / 8) : 1;
+	const tickEvery = Math.max(1, Math.ceil(rows.length / Math.max(1, Math.floor(W / 40))));
 	return (
-		<div className="flex flex-col gap-1">
+		<div ref={boxRef} className="flex flex-col gap-1">
 			<ul className="m-0 flex list-none flex-wrap gap-3 p-0 text-sm">
 				{series.map((s) => (
 					<li key={s.name} className="flex items-center gap-1">
@@ -122,7 +124,7 @@ function PairedColumns({
 					</li>
 				)}
 			</ul>
-			<svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label} fontSize={10} className="block max-w-full">
+			<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
 				<line x1={0} x2={W} y1={base + 0.5} y2={base + 0.5} stroke={dataTokens.chart.axis} />
 				{rows.map((r, i) => {
 					const x0 = offset + i * slot + slot * 0.1;
@@ -165,7 +167,9 @@ function PairedColumns({
 // Line with gaps (B1): the line breaks at a year no record reported.
 
 function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; points: { year: number; cell: PanelCell }[] }) {
-	const W = 480;
+	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
+	const [boxRef, outer] = useChartWidth(496);
+	const W = Math.max(60, outer - 16);
 	const H = 170;
 	const top = 12;
 	const base = H - 18;
@@ -184,9 +188,10 @@ function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; poin
 	});
 	if (current.length) segments.push(current.join(" "));
 	const ink = SFM_BAR;
-	const tickEvery = points.length > 12 ? Math.ceil(points.length / 8) : 1;
+	const tickEvery = Math.max(1, Math.ceil(points.length / Math.max(1, Math.floor(W / 40))));
 	return (
-		<svg viewBox={`-8 0 ${W + 16} ${H}`} width="100%" height={H} role="img" aria-label={label} fontSize={10} className="block max-w-full">
+		<div ref={boxRef}>
+		<svg viewBox={`-8 0 ${W + 16} ${H}`} width={W + 16} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
 			<line x1={0} x2={W} y1={base + 0.5} y2={base + 0.5} stroke={dataTokens.chart.axis} />
 			{segments.map((pts, i) => (
 				<polyline key={i} points={pts} fill="none" stroke={ink} strokeWidth={2} />
@@ -207,6 +212,7 @@ function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; poin
 				);
 			})}
 		</svg>
+		</div>
 	);
 }
 
@@ -214,31 +220,32 @@ function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; poin
 // Paired dots per hazard type (A2): deaths filled, missing hollow, one axis.
 
 function PairedDots({ ctx, rows, names }: { ctx: ViewContext; rows: { key: string; label: string; a: PanelCell; b: PanelCell }[]; names: [string, string] }) {
-	const W = 380;
+	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
+	const [boxRef, W] = useChartWidth(380);
 	const L = 150;
-	const ROW = 26;
+	const ROW = 34;
 	const max = Math.max(1, ...rows.flatMap((r) => [val(r.a) ?? 0, val(r.b) ?? 0]));
 	const x = (v: number) => L + (v / max) * (W - L - 16);
 	const ink = SFM_BAR;
 	return (
-		<div className="flex flex-col gap-1">
+		<div ref={boxRef} className="flex flex-col gap-1">
 			<ul className="m-0 flex list-none gap-3 p-0 text-sm">
 				<li className="flex items-center gap-1"><svg width={12} height={12} aria-hidden="true"><circle cx={6} cy={6} r={5} fill={ink} /></svg>{names[0]}</li>
 				<li className="flex items-center gap-1"><svg width={12} height={12} aria-hidden="true"><circle cx={6} cy={6} r={4.5} fill="#fff" stroke={ink} strokeWidth={2} /></svg>{names[1]}</li>
 			</ul>
-			<svg viewBox={`0 0 ${W} ${rows.length * ROW + 4}`} width="100%" height={rows.length * ROW + 4} preserveAspectRatio="xMinYMin meet" role="img"
-				aria-label={rows.map((r) => `${r.label}: ${names[0]} ${cellText(ctx, r.a)}, ${names[1]} ${cellText(ctx, r.b)}`).join("; ")} fontSize={11} className="block max-w-full">
+			<svg viewBox={`0 0 ${W} ${rows.length * ROW + 4}`} width={W} height={rows.length * ROW + 4} preserveAspectRatio="xMinYMin meet" role="img"
+				aria-label={rows.map((r) => `${r.label}: ${names[0]} ${cellText(ctx, r.a)}, ${names[1]} ${cellText(ctx, r.b)}`).join("; ")} fontSize={CHART_TEXT_PX} className="block max-w-full">
 				{rows.map((r, i) => {
 					const cy = i * ROW + 14;
 					const a = val(r.a);
 					const b = val(r.b);
 					return (
 						<g key={r.key}>
-							<text x={0} y={cy + 4} fill="currentColor">{r.label.length > 24 ? `${r.label.slice(0, 23)}…` : r.label}<title>{r.label}</title></text>
+							<text x={0} y={cy + 4} fill="currentColor">{wrapRowLabel(r.label, 20).map((line, n) => <tspan key={n} x={0} dy={n === 0 ? 0 : 14}>{line}</tspan>)}<title>{r.label}</title></text>
 							<line x1={L} x2={W - 16} y1={cy} y2={cy} stroke={dataTokens.chart.axis} strokeOpacity={0.25} />
 							{a !== null && <circle cx={x(a)} cy={cy} r={5} fill={ink}><title>{`${names[0]}: ${cellText(ctx, r.a)}`}</title></circle>}
 							{b !== null && <circle cx={x(b)} cy={cy} r={4.5} fill="#fff" stroke={ink} strokeWidth={2}><title>{`${names[1]}: ${cellText(ctx, r.b)}`}</title></circle>}
-							{a === null && b === null && <text x={L} y={cy + 4} fill="currentColor" fontStyle="italic" fontSize={10}>{cellText(ctx, r.a)}</text>}
+							{a === null && b === null && <text x={L} y={cy + 4} fill="currentColor" fontStyle="italic">{cellText(ctx, r.a)}</text>}
 						</g>
 					);
 				})}

@@ -9,6 +9,7 @@
 // with the reason.
 // Four named models (Alex, 2026-10-22; Analytics edaa715b): DELTA (the
 // default), SFM, UN five-year groups and life-stage, picked on the panel.
+import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import { useState } from "react";
 import { Button, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { saveBlob } from "~/frontend/charts/ChartFrame";
@@ -73,21 +74,23 @@ function Pyramid({ ctx, model, label }: { ctx: ViewContext; model: Model; label:
 	const shares = pyramidShares(model).reverse(); // oldest on top
 	const max = PYRAMID_AXIS_MAX[model.id];
 	const ticks = [max / 4, max / 2, (max * 3) / 4];
-	const W = 420;
+	// Drawn at the card's pixel width, so 12 means 12 px (G4b); 420 before it is measured.
+	const [boxRef, W] = useChartWidth(420);
 	const MID = W / 2;
-	const LABEL = 44; // the age label sits in the middle
+	const LABEL = 52; // the age label sits in the middle
 	// Few wide bands get taller rows, so every model fills a similar height.
-	const ROW = Math.max(13, Math.min(40, Math.round(273 / Math.max(1, shares.length))));
+	const ROW = Math.max(16, Math.min(40, Math.round(300 / Math.max(1, shares.length))));
 	// Side room so the outer axis label ("40%") is never clipped (tracker B6).
-	const half = MID - LABEL / 2 - 20;
-	const TOP = 14;
+	const half = Math.max(40, MID - LABEL / 2 - 22);
+	const TOP = 16;
 	const H = TOP + shares.length * ROW + 20;
 	const w = (share: number) => (Math.min(share, max) / max) * half;
 	const t = (code: string, msg: string) => ctx.t({ code, msg });
 	const capped = (share: number) => (share > max ? " ▸" : "");
 	const axisY = TOP + shares.length * ROW;
 	return (
-		<svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={label} fontSize={9} className="block max-w-full">
+		<div ref={boxRef}>
+		<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label} fontSize={CHART_TEXT_PX} className="block max-w-full">
 			<defs>
 				{/* Hatching marks every estimated bar (Alex: never read as reported). */}
 				<pattern id="est-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
@@ -104,8 +107,8 @@ function Pyramid({ ctx, model, label }: { ctx: ViewContext; model: Model; label:
 					<text x={MID + LABEL / 2 + w(tick)} y={axisY + 14} textAnchor="middle" fill="currentColor" fontSize={12}>{pct(tick)}</text>
 				</g>
 			))}
-			<text x={MID - LABEL / 2 - 4} y={9} textAnchor="end" fill="currentColor" fontWeight={700}>{t("dashboard.female", "Female")}</text>
-			<text x={MID + LABEL / 2 + 4} y={9} fill="currentColor" fontWeight={700}>{t("dashboard.male", "Male")}</text>
+			<text x={MID - LABEL / 2 - 4} y={12} textAnchor="end" fill="currentColor" fontWeight={500}>{t("dashboard.female", "Female")}</text>
+			<text x={MID + LABEL / 2 + 4} y={12} fill="currentColor" fontWeight={500}>{t("dashboard.male", "Male")}</text>
 			{shares.map((g, i) => {
 				const y = TOP + i * ROW;
 				const bar = ROW - 3;
@@ -126,15 +129,16 @@ function Pyramid({ ctx, model, label }: { ctx: ViewContext; model: Model; label:
 						)}
 						{/* A bar past the axis edge is clamped and says its value at the edge (Analytics, 2026-10-22). */}
 						{g.female !== null && g.female > max && (
-							<text x={MID - LABEL / 2 - half + 3} y={y + bar / 2 + 4} fill="white" fontWeight={700} stroke={DASHBOARD_RAMP[4]} strokeWidth={2.5} paintOrder="stroke">{`◂ ${pct(g.female)}`}</text>
+							<text x={MID - LABEL / 2 - half + 3} y={y + bar / 2 + 4} fill="white" fontWeight={500} stroke={DASHBOARD_RAMP[4]} strokeWidth={2.5} paintOrder="stroke">{`◂ ${pct(g.female)}`}</text>
 						)}
 						{g.male !== null && g.male > max && (
-							<text x={MID + LABEL / 2 + half - 3} y={y + bar / 2 + 4} textAnchor="end" fill="white" fontWeight={700} stroke={DASHBOARD_RAMP[4]} strokeWidth={2.5} paintOrder="stroke">{`${pct(g.male)} ▸`}</text>
+							<text x={MID + LABEL / 2 + half - 3} y={y + bar / 2 + 4} textAnchor="end" fill="white" fontWeight={500} stroke={DASHBOARD_RAMP[4]} strokeWidth={2.5} paintOrder="stroke">{`${pct(g.male)} ▸`}</text>
 						)}
 					</g>
 				);
 			})}
 		</svg>
+		</div>
 	);
 }
 

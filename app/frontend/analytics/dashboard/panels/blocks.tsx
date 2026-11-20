@@ -2,6 +2,7 @@
 // and grids) and horizontal bars (rankings and grouped bars). Both draw a
 // figure only when a record reported it; every other state shows its word
 // in place, never a 0 or an empty bar (TR-076).
+import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import type { ViewContext } from "~/frontend/context";
 import { roundedBarPath } from "~/frontend/charts/roundedBar";
 import type { PanelCell } from "~/utils/dashboard/impactPanels";
@@ -169,8 +170,12 @@ export function wrapRowLabel(label: string, max = 22): string[] {
 
 const BAR_H = 14; // ICT: bars 14 px (DESIGN.md Charts; step G4)
 const BAR_GAP = 3;
-const LABEL_W = 140;
+const LABEL_W = 150;
+/** Design width before the card is measured; the chart then draws at the card's width (G4b). */
 const WIDTH = 380;
+/** Room right of the longest bar for its value label. */
+const VALUE_ROOM = 80;
+const LINE = CHART_TEXT_PX + 3;
 
 /**
  * Horizontal bars, one group per row and one bar per series. A figure no
@@ -190,12 +195,14 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 		...(r.filter && UX[3] ? [ctx.t({ code: "dashboard.click_to_filter", msg: "Click to filter the page" })] : []),
 	];
 	const max = Math.max(1, ...rows.flatMap((r) => r.bars.map((b) => reportedValue(b.cell) ?? 0)));
-	const track = WIDTH - LABEL_W - 70;
+	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
+	const [boxRef, width] = useChartWidth(WIDTH);
+	const track = Math.max(40, width - LABEL_W - VALUE_ROOM);
 	// Rows sit close (Alex, 2026-10-20): a single bar takes 18 px, a 6 px gap.
 	// A long label wraps to a second line instead of being cut (tracker B3).
-	const lines = (label: string) => wrapRowLabel(label);
+	const lines = (label: string) => wrapRowLabel(label, 20);
 	const groupH = (r: RowBarsProps["rows"][number]) =>
-		Math.max(18 + (lines(r.label).length > 1 ? 13 : 0), r.bars.length * (BAR_H + BAR_GAP) + (r.note ? 14 : 0) + 6);
+		Math.max(20 + (lines(r.label).length > 1 ? LINE : 0) + (r.note ? LINE : 0), r.bars.length * (BAR_H + BAR_GAP) + 6);
 	let y = 2;
 	const placed = rows.map((r) => {
 		const top = y;
@@ -203,7 +210,7 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 		return { r, top };
 	});
 	return (
-		<div className="relative flex flex-col gap-2">
+		<div ref={boxRef} className="relative flex flex-col gap-2">
 			{series && series.length > 1 && (
 				<ul className="m-0 flex list-none flex-wrap gap-3 p-0 text-sm">
 					{series.map((s) => (
@@ -215,13 +222,13 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 				</ul>
 			)}
 			<svg
-				viewBox={`0 0 ${WIDTH} ${y + 2}`}
-				width="100%"
+				viewBox={`0 0 ${width} ${y + 2}`}
+				width={width}
 				height={y + 2}
 				preserveAspectRatio="xMinYMin meet"
 				role="img"
 				aria-label={label}
-				fontSize={11}
+				fontSize={CHART_TEXT_PX}
 				// UX-8: bars glide to new values (the delta-anim class, dashboard.css).
 				className={`block max-w-full${UX[8] ? " delta-anim" : ""}`}
 				onMouseLeave={() => setCard(null)}
@@ -242,14 +249,14 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 								: undefined
 						}
 					>
-						<text x={0} y={top + 11} fill="currentColor" fontWeight={600}>
+						<text x={0} y={top + 12} fill="currentColor" fontWeight={500}>
 							{lines(r.label).map((line, i) => (
-								<tspan key={i} x={0} dy={i === 0 ? 0 : 13}>{line}</tspan>
+								<tspan key={i} x={0} dy={i === 0 ? 0 : LINE}>{line}</tspan>
 							))}
 							<title>{r.label}</title>
 						</text>
 						{r.note && (
-							<text x={0} y={top + 24 + (lines(r.label).length > 1 ? 13 : 0)} fill="currentColor" opacity={0.75} fontSize={10}>
+							<text x={0} y={top + 12 + LINE * lines(r.label).length} fill="currentColor" opacity={0.75}>
 								{r.note}
 							</text>
 						)}
@@ -259,7 +266,7 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 							const prefix = b.series && series && series.length > 1 ? `${b.series.name}: ` : "";
 							if (value === null) {
 								return (
-									<text key={i} x={LABEL_W} y={by + 10} fill="currentColor" fontStyle="italic" fontSize={10}>
+									<text key={i} x={LABEL_W} y={by + 11} fill="currentColor" fontStyle="italic">
 										{prefix}
 										{notReportedText && b.cell.valueState === "not_reported" ? notReportedText : cellText(ctx, b.cell)}
 									</text>
@@ -272,7 +279,7 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 										d={roundedBarPath(LABEL_W, by, w, BAR_H, "right")}
 										fill={b.series?.fill ?? DASHBOARD_BAR}
 									/>
-									<text x={LABEL_W + w + 4} y={by + 10} fill="currentColor" fontSize={10}>
+									<text x={LABEL_W + w + 4} y={by + 11} fill="currentColor">
 										{cellText(ctx, b.cell)}
 									</text>
 								</g>

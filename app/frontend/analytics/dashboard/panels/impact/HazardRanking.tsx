@@ -2,6 +2,7 @@
 // per HIPs type. A type with no reported figure is listed with its state
 // word and has no stem, never a zero stem. Each hazard carries its name and
 // its identity colour on the dot; the stems share one neutral ink (NFR-094).
+import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import type { ViewContext } from "~/frontend/context";
 import type { HazardRankingRow, PanelMeta } from "~/utils/dashboard/impactPanels";
@@ -22,6 +23,7 @@ export function wrapLabel(label: string, max = 22): [string, string?] {
 
 const ROW = 46;
 const LABEL_W = 150;
+/** Design width before the card is measured; the chart then draws at the card's width (G4b). */
 const WIDTH = 360;
 
 /** Reported figures first, largest first; every other state after them. */
@@ -66,6 +68,7 @@ export function HazardRanking({
 		...ranked.map((r) => (r.cell.valueState === "reported" && r.cell.value ? r.cell.value : 0)),
 	);
 	const { rows: exportRows, notes } = rankingExport(rows, meta);
+	const [boxRef, width] = useChartWidth(WIDTH);
 
 	return (
 		<ChartFrame
@@ -74,24 +77,24 @@ export function HazardRanking({
 			rows={exportRows}
 			meta={{ source, scope, method: meta.method, basis: provisional ? "provisional" : "published", notes }}
 		>
-			<div className="flex flex-col gap-1">
+			<div ref={boxRef} className="flex flex-col gap-1">
 				<span className="text-sm text-brand-text-muted">{measureLabel}</span>
 				{/* One SVG, so the exported picture matches the screen. */}
 				<svg
-					viewBox={`0 0 ${WIDTH} ${ranked.length * ROW + 4}`}
-					width="100%"
+					viewBox={`0 0 ${width} ${ranked.length * ROW + 4}`}
+					width={width}
 					height={ranked.length * ROW + 4}
 					preserveAspectRatio="xMinYMin meet"
 					role="img"
 					aria-label={ranked.map((r) => `${r.label}: ${cellText(ctx, r.cell)}`).join("; ")}
-					fontSize={12}
+					fontSize={CHART_TEXT_PX}
 					className="block max-w-full"
 				>
 					{ranked.map((r, i) => {
 						const y = i * ROW + 4;
 						const value = r.cell.valueState === "reported" ? r.cell.value : null;
 						const [line1, line2] = wrapLabel(r.label);
-						const stemEnd = LABEL_W + 4 + (value ? (value / max) * (WIDTH - LABEL_W - 70) : 0);
+						const stemEnd = LABEL_W + 4 + (value ? (value / max) * Math.max(40, width - LABEL_W - 80) : 0);
 						return (
 							<g
 								key={r.hazardKey}
@@ -100,7 +103,7 @@ export function HazardRanking({
 								data-filter-id={UX[3] && rowFilter("hazard", r.hipTypeId) ? r.hipTypeId : undefined}
 								style={UX[3] && rowFilter("hazard", r.hipTypeId) ? { cursor: "pointer" } : undefined}
 							>
-								<text x={0} y={y + 12} fill="currentColor" fontWeight={600}>
+								<text x={0} y={y + 12} fill="currentColor" fontWeight={500}>
 									<tspan x={0}>{line1}</tspan>
 									{line2 && (
 										<tspan x={0} dy={14}>
