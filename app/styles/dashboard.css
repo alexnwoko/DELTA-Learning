@@ -20,11 +20,11 @@ main:has(.delta-dashboard-canvas) {
 }
 
 /* A white layer on the canvas: view bar, rail, filter row, cards, map. */
+/* ICT card (DESIGN.md "Card"; step G4): surface, 1px border-subtle, radius-lg, no shadow. */
 .delta-layer {
-	background-color: var(--delta-data-dashboard-surface);
-	border: 1px solid var(--panel-border);
-	border-radius: 0.857rem;
-	box-shadow: var(--panel-shadow);
+	background-color: var(--surface);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-lg);
 }
 .delta-sfm {
 	--panel-ink: var(--delta-data-sfm-ink);
@@ -40,9 +40,10 @@ main:has(.delta-dashboard-canvas) {
 }
 
 /* Chart titles and subtitles: bold, in the palette's blue ink. */
+/* ICT section-title role (16/500, step G4). */
 .delta-panel-title {
-	color: var(--panel-ink);
-	font-weight: 700;
+	color: var(--fg);
+	font-weight: var(--fw-medium);
 }
 .delta-panel-card {
 	border-color: var(--panel-border);
@@ -93,15 +94,11 @@ main:has(.delta-dashboard-canvas) {
 
 /* UX-8 (Alex, 2026-10-22): bars glide to their new length when a filter
    changes; none under reduced motion. */
+/* Step G4: ICT charts have no animation (DESIGN.md "Charts"), so the bars
+   no longer glide; the class stays for the markup. */
 .delta-anim path,
 .delta-anim rect {
-	transition: d 300ms ease, width 300ms ease, x 300ms ease;
-}
-@media (prefers-reduced-motion: reduce) {
-	.delta-anim path,
-	.delta-anim rect {
-		transition: none;
-	}
+	transition: none;
 }
 
 /* UX-1 (Alex, 2026-10-22): while a filter change loads, each card shows a
@@ -115,7 +112,7 @@ main[data-dashboard-refreshing] .delta-layer::after {
 	inset: 0;
 	border-radius: inherit;
 	pointer-events: none;
-	background: linear-gradient(100deg, rgb(240 246 255 / 70%) 30%, rgb(255 255 255 / 90%) 50%, rgb(240 246 255 / 70%) 70%);
+	background: linear-gradient(100deg, color-mix(in srgb, var(--inset) 70%, transparent) 30%, color-mix(in srgb, var(--surface) 90%, transparent) 50%, color-mix(in srgb, var(--inset) 70%, transparent) 70%);
 	background-size: 200% 100%;
 	animation: delta-sheen 1.2s linear infinite;
 }

@@ -101,8 +101,11 @@ export function DashboardShell({
 	// disabled states; the selected one is filled in the dashboard ink. 32 px
 	// side padding makes each 30% wider than at first (Alex, 2026-10-20: 113-137 px
 	// measured, +36 px each).
+	// ICT design guardrails step G4 (DESIGN.md "Tabs"; PD-DEC-86): pill tabs
+	// matching the nav triggers, 32 px, 12 px side padding, hover inset at 55%,
+	// selected inset. Replaces the 44 px filled tabs of 20 Oct.
 	const tabClass =
-		"group inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg px-[32px] text-[1.0625rem] font-bold leading-tight text-data-dashboard-ink outline-none transition-[background-color,color,box-shadow] duration-150 motion-reduce:transition-none data-[hovered]:bg-data-dashboard-border data-[pressed]:bg-data-dashboard-accent data-[selected]:bg-data-dashboard-ink data-[selected]:text-brand-text-on-interactive data-[selected]:shadow-[inset_0_-3px_0_var(--delta-data-dashboard-accent)] data-[selected]:data-[hovered]:bg-data-dashboard-ink data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50";
+		"group inline-flex h-[32px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 pb-[2px] text-[14px] font-normal text-fg-2 outline-none data-[hovered]:bg-inset/55 data-[hovered]:text-fg data-[selected]:bg-inset data-[selected]:text-fg data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50";
 	// The scope line as chips: querySummary joins its parts with " · ".
 	const chips = summary.split(" · ").filter(Boolean);
 
@@ -185,7 +188,7 @@ export function DashboardShell({
 				>
 					{DASHBOARD_VIEWS.map((v) => (
 						<Tab key={v} id={v} className={tabClass}>
-							<span className="inline-flex text-data-dashboard-icon group-data-[hovered]:text-data-dashboard-ink group-data-[selected]:text-brand-text-on-interactive">
+							<span className="inline-flex text-data-dashboard-icon group-data-[hovered]:text-data-dashboard-ink group-data-[selected]:text-fg">
 								<PanelIcon name={VIEW_ICONS[v]} size={22} colour="currentColor" />
 							</span>
 							{viewLabel(ctx, v)}

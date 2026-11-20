@@ -167,7 +167,7 @@ export function wrapRowLabel(label: string, max = 22): string[] {
 	return [first, rest.length > max ? `${rest.slice(0, max - 1)}…` : rest];
 }
 
-const BAR_H = 12;
+const BAR_H = 14; // ICT: bars 14 px (DESIGN.md Charts; step G4)
 const BAR_GAP = 3;
 const LABEL_W = 140;
 const WIDTH = 380;

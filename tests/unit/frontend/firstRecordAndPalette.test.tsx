@@ -65,11 +65,11 @@ describe("a year with no record is vacant", () => {
 });
 
 describe("section palettes", () => {
-	it("draws dashboard bars in the dashboard blue, and Sendai in its own ink", () => {
+	it("draws dashboard and Sendai bars in ICT's accent and magnitude ramp (step G4)", () => {
 		const cols = renderToString(<YearColumns years={years} height={120} width={300} label="x" noDataText="No data" />);
 		expect(cols).toContain(`fill="${DASHBOARD_BAR}"`);
-		expect(DASHBOARD_RAMP).toEqual(["#f0f6ff", "#cfe3ff", "#9dc3ff", "#6a8bdc", "#2d3355"]);
-		expect(SFM_RAMP).toEqual(["#f7fbff", "#d6eaf7", "#a8cfe3", "#76a6c1", "#2f4f5f"]);
-		expect(SFM_BAR).toBe("#2f4f5f");
+		expect(DASHBOARD_RAMP).toEqual(["#cde2fb", "#86b6ef", "#3987e5", "#256abf", "#104281"]);
+		expect(SFM_RAMP).toEqual(["#cde2fb", "#86b6ef", "#3987e5", "#256abf", "#104281"]);
+		expect(SFM_BAR).toBe("#2D6FA3");
 	});
 });

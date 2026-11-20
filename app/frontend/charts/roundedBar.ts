@@ -4,7 +4,7 @@
 // Pure module, for hand-drawn SVG bars; Recharts bars use `radius`.
 
 /** The radius used across the dashboard, as on the Analytics charts. */
-export const BAR_RADIUS = 6;
+export const BAR_RADIUS = 4; // ICT: 4 px rounded data end (DESIGN.md Charts; step G4)
 
 /**
  * An SVG path for a bar with its far end rounded: the top for a column

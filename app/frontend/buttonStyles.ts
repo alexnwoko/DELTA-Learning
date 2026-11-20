@@ -5,11 +5,14 @@
 export const FOCUS_RING =
 	"outline-none data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus-ring";
 
+// ICT design guardrails step G4 (DESIGN.md "Button"; PD-DEC-86): secondary
+// button 32 px high (28 compact), 0 12 px padding with 2 px extra at the
+// bottom, radius-md, 14/400, surface fill, control-border edge, inset on hover.
 const SECONDARY_BASE =
-	"inline-flex items-center gap-1.5 rounded-lg border border-brand-border-control bg-data-dashboard-surface px-3.5 text-sm font-bold text-brand-interactive no-underline transition-colors duration-150 motion-reduce:transition-none data-[hovered]:border-data-dashboard-hover data-[hovered]:bg-data-dashboard-tint hover:border-data-dashboard-hover hover:bg-data-dashboard-tint data-[pressed]:bg-data-dashboard-border";
+	"inline-flex items-center justify-center gap-2 rounded-md border border-control bg-surface px-3 pb-[2px] text-[14px] font-normal text-fg no-underline data-[hovered]:bg-inset hover:bg-inset data-[pressed]:bg-inset";
 
-/** Header and panel buttons: 40 px high. */
-export const SECONDARY_BUTTON = `${SECONDARY_BASE} min-h-[40px] ${FOCUS_RING}`;
+/** Header and panel buttons: 32 px high. */
+export const SECONDARY_BUTTON = `${SECONDARY_BASE} h-[32px] ${FOCUS_RING}`;
 
-/** Compact buttons inside cards (Download): 32 px high, still past WCAG 2.5.8. */
-export const SECONDARY_BUTTON_SM = `${SECONDARY_BASE} min-h-[32px] ${FOCUS_RING}`;
+/** Compact buttons inside cards (Download): 28 px high, past WCAG 2.5.8. */
+export const SECONDARY_BUTTON_SM = `${SECONDARY_BASE} h-[28px] ${FOCUS_RING}`;

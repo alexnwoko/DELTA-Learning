@@ -21,7 +21,9 @@ export function BasisSwitch({
 	onChange: (basis: QueryBasis) => void;
 }) {
 	const t = ctx.t;
-	const option = `inline-flex min-h-[40px] cursor-pointer items-center px-3.5 text-sm font-bold text-brand-interactive transition-colors duration-150 motion-reduce:transition-none data-[hovered]:bg-data-dashboard-tint data-[pressed]:bg-data-dashboard-border data-[selected]:bg-brand-interactive data-[selected]:text-brand-text-on-interactive ${focus}`;
+	// ICT segmented button (DESIGN.md; step G4): 32 px segments, 12 px padding,
+	// selected inset, hover inset at 55%, one control-border container.
+	const option = `inline-flex h-[32px] cursor-pointer items-center px-3 pb-[2px] text-[14px] font-normal text-fg data-[hovered]:bg-inset/55 data-[selected]:bg-inset ${focus}`;
 	return (
 		<RadioGroup
 			value={basis}
@@ -31,11 +33,11 @@ export function BasisSwitch({
 			className="flex items-center gap-2"
 		>
 			<Label className="text-sm text-brand-text-muted">{t({ code: "dashboard.basis", msg: "Basis" })}</Label>
-			<div className="flex overflow-hidden rounded-lg border border-brand-border-control bg-data-dashboard-surface">
+			<div className="flex overflow-hidden rounded-md border border-control bg-surface">
 				<Radio value="published" className={option}>
 					{t({ code: "dashboard.basis_published_option", msg: "Published" })}
 				</Radio>
-				<Radio value="provisional" className={`${option} border-s border-brand-border-control`}>
+				<Radio value="provisional" className={`${option} border-s border-control`}>
 					{t({ code: "dashboard.basis_provisional_option", msg: "Include unpublished (reviewers)" })}
 				</Radio>
 			</div>

@@ -56,7 +56,7 @@ export function costExport(d: CostPanels, cur: Currency): { label: string; serie
 	];
 }
 
-const BAR = 12;
+const BAR = 14; // ICT: bars 14 px (DESIGN.md Charts; step G4)
 const GAP = 5;
 const LABEL_W = 150;
 const W = 380;
