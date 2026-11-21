@@ -174,7 +174,7 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 					{title}
 				</h3>
 				{!d.refused && (
-					<Button data-print="hide" className={SECONDARY_BUTTON_SM}
+					<Button data-print="hide" className={`${SECONDARY_BUTTON_SM} shrink-0 whitespace-nowrap`}
 						onPress={() => saveBlob(new Blob([estimatedSplitCsv(d, title)], { type: "text/csv;charset=utf-8" }), "delta-sex-age-split.csv")}>
 						{t("dashboard.download_split", "Download (CSV)")}
 					</Button>

@@ -760,12 +760,14 @@ export function GeoMap({
 		// and an image role may not contain controls (axe nested-interactive).
 		// The table named by aria-describedby carries the figures.
 		// Map buttons are 28 px square: WCAG 2.2 target size is 24 px or more.
+		// The credits stop 160 px short of the left edge, so the UN disclaimer
+		// never runs over the scale bar (G8, PD-DEC-135).
 		<div
 			ref={target}
 			role="group"
 			aria-label={label}
 			aria-describedby={describedBy}
-			className={`${padRight > 0 ? "[&_.ol-attribution]:!right-[400px] [&_.ol-attribution]:!max-w-[calc(100%-416px)] " : ""}geo-map [&_.ol-zoom_button]:!w-7 [&_.ol-zoom_button]:!h-7 [&_.ol-attribution_button]:!w-7 [&_.ol-attribution_button]:!h-7 print:[&_.ol-zoom]:hidden print:[&_.ol-rotate]:hidden`}
+			className={`${padRight > 0 ? "[&_.ol-attribution]:!right-[400px] [&_.ol-attribution]:!max-w-[calc(100%-576px)] " : "[&_.ol-attribution]:!max-w-[calc(100%-176px)] "}geo-map [&_.ol-zoom_button]:!w-7 [&_.ol-zoom_button]:!h-7 [&_.ol-attribution_button]:!w-7 [&_.ol-attribution_button]:!h-7 print:[&_.ol-zoom]:hidden print:[&_.ol-rotate]:hidden`}
 			style={{
 				width: "100%",
 				height,

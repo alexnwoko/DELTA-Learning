@@ -22,6 +22,7 @@ import { SECONDARY_BUTTON } from "~/frontend/buttonStyles";
 import { DashboardTools, FILTERS_ID, WhatChanged } from "./DashboardTools";
 import { UX } from "~/frontend/uxFeatures";
 
+import { NoticeBanner } from "~/frontend/components/NoticeBanner";
 export function dimensionLabel(ctx: ViewContext, dimension: QueryDimension): string {
 	switch (dimension) {
 		case "hazardous_event":
@@ -155,15 +156,12 @@ export function DashboardShell({
 			<WhatChanged ctx={ctx} summary={summary} />
 
 			{provisional && (
-				<p
-					role="note"
-					className="m-0 border-s-4 border-data-notice-provisional-border bg-data-notice-provisional-background px-3 py-2 text-sm"
-				>
+				<NoticeBanner tone="warning" role="note">
 					{t({
 						code: "dashboard.provisional_banner",
 						msg: "Provisional: includes records not yet validated or published. Not for publication.",
 					})}
-				</p>
+				</NoticeBanner>
 			)}
 
 			{notice}

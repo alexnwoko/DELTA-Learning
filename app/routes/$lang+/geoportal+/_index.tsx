@@ -100,6 +100,7 @@ import { PageBrand } from "~/frontend/PageBrand";
 import { ensureFreshReadModel } from "~/backend.server/models/geo/freshness";
 import { showByLabel } from "~/frontend/geoportal/GeoFilterBar";
 
+import { NoticeBanner } from "~/frontend/components/NoticeBanner";
 // OpenLayers loads with the map, not with the page (NFR-130).
 const GeoMap = lazy(() =>
 	import("~/frontend/geoportal/GeoMap").then((m) => ({ default: m.GeoMap })),
@@ -794,13 +795,12 @@ export default function GeoportalPage() {
 				</div>
 
 				{refusal && (
-					<div
-						role="alert"
-						className="border-l-4 border-brand-warning-border bg-brand-warning-background p-3 my-2"
-					>
-						<p className="font-semibold">{refusal.title}</p>
-						<p className="text-sm">{refusal.next}</p>
-					</div>
+					<NoticeBanner tone="warning" role="alert" className="my-2">
+						<div>
+							<p className="m-0 font-medium">{refusal.title}</p>
+							<p className="m-0 text-fg-2">{refusal.next}</p>
+						</div>
+					</NoticeBanner>
 				)}
 
 				{choropleth && mapState && (
@@ -809,34 +809,28 @@ export default function GeoportalPage() {
 							{mapState.scope.text}
 						</p>
 						{mapState.notApplied.map((n) => (
-							<p
-								key={n.filter}
-								className="text-sm border-l-4 border-data-map-not-applied-note-border bg-data-map-not-applied-note-background px-2 py-1 my-1"
-							>
+							<NoticeBanner key={n.filter} tone="info" className="my-1">
 								{n.text}
-							</p>
+							</NoticeBanner>
 						))}
 						{data.freshness === "updating" && (
-							<p
-								role="status"
-								className="text-sm border-l-4 border-brand-border-control bg-brand-surface-subtle px-2 py-1 my-1"
-							>
+							<NoticeBanner tone="info" role="status" className="my-1">
 								{t({
 									code: "geoportal.freshness.updating",
 									msg: "The map data is being updated with recent changes to records. Reload in a few minutes for the latest figures.",
 								})}
-							</p>
+							</NoticeBanner>
 						)}
 						{choropleth.meta.provisional && (
-							<p className="text-sm border-l-4 border-data-notice-provisional-border bg-data-notice-provisional-background px-2 py-1 my-1">
+							<NoticeBanner tone="warning" className="my-1">
 								{t({
 									code: "geoportal.provisional",
 									msg: "Provisional: these figures include data that is not yet published.",
 								})}
-							</p>
+							</NoticeBanner>
 						)}
 						{emptyPublished && (
-							<div className="text-sm border-l-4 border-brand-border-control bg-brand-surface-subtle px-2 py-1 my-1 flex flex-wrap items-center gap-2">
+							<NoticeBanner tone="info" className="my-1">
 								<span>
 									{query.scope.basis === "provisional"
 										? t({
@@ -867,17 +861,14 @@ export default function GeoportalPage() {
 										})}
 									</Button>
 								)}
-							</div>
+							</NoticeBanner>
 						)}
 
 						{/* Placement disclosure (gap review step 2, OD-3 a): at a finer
 						    Analysis level, records held only at a coarser level are not
 						    on the map. Say how many, never share them out (TR-077). */}
 						{coarserCount > 0 && (
-							<div
-								role="status"
-								className="text-sm border-l-4 border-data-map-not-applied-note-border bg-data-map-not-applied-note-background px-2 py-1 my-1 flex flex-wrap items-center gap-2"
-							>
+							<NoticeBanner tone="info" role="status" className="my-1">
 								<span>
 									{t(
 										{
@@ -906,7 +897,7 @@ export default function GeoportalPage() {
 										{ level: showByLabel(coarsestLevel, t) },
 									)}
 								</Button>
-							</div>
+							</NoticeBanner>
 						)}
 
 						{/* The Place panel floats over the map's right side on wide
@@ -967,7 +958,7 @@ export default function GeoportalPage() {
 									)}
 								</ClientOnly>
 								<div
-									className="absolute right-2 lg:right-[400px] bottom-8 z-10 flex flex-col items-end gap-1"
+									className="absolute right-2 lg:right-[400px] bottom-16 z-10 flex flex-col items-end gap-1"
 									data-print="hide"
 								>
 									<ToggleButtonGroup
@@ -982,7 +973,7 @@ export default function GeoportalPage() {
 											const [k] = Array.from(keys);
 											if (k) setSymbol(k as MapSymbol);
 										}}
-										className="flex rounded border border-brand-border-control overflow-hidden text-xs shadow-sm"
+										className="flex overflow-hidden rounded-md border border-control bg-surface text-[14px] shadow-sm"
 									>
 										{(
 											[
@@ -1001,7 +992,7 @@ export default function GeoportalPage() {
 												key={id}
 												id={id}
 												isDisabled={id === "bars" && isEventDim}
-												className="px-2 py-1 bg-brand-surface data-[selected]:bg-brand-interactive data-[selected]:text-brand-text-on-interactive data-[disabled]:opacity-50 data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-brand-focus-ring"
+												className="inline-flex h-[32px] items-center px-3 text-fg data-[hovered]:bg-inset/55 data-[selected]:bg-inset data-[disabled]:opacity-50 data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-brand-focus-ring"
 											>
 												{t(label)}
 											</ToggleButton>
@@ -1009,14 +1000,14 @@ export default function GeoportalPage() {
 									</ToggleButtonGroup>
 									<Button
 										onPress={() => setHomeSignal((n) => n + 1)}
-										className="border border-brand-border-control rounded px-2 py-1 text-xs bg-brand-surface shadow-sm data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring"
+										className="inline-flex h-[32px] items-center rounded-md border border-control bg-surface px-3 text-[14px] text-fg shadow-sm data-[hovered]:bg-inset/55 data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring"
 									>
 										{t({ code: "geoportal.map.home", msg: "Full extent" })}
 									</Button>
 									<ToggleButton
 										isSelected={showLabels}
 										onChange={setShowLabels}
-										className="border border-brand-border-control rounded px-2 py-1 text-xs bg-brand-surface shadow-sm data-[selected]:bg-brand-interactive data-[selected]:text-brand-text-on-interactive data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring"
+										className="inline-flex h-[32px] items-center rounded-md border border-control bg-surface px-3 text-[14px] text-fg shadow-sm data-[hovered]:bg-inset/55 data-[selected]:bg-inset data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring"
 									>
 										{t({
 											code: "geoportal.map.labels",
@@ -1167,19 +1158,19 @@ export default function GeoportalPage() {
 										>
 											<Tab
 												id="place"
-												className="px-3 py-1 cursor-pointer data-[selected]:border-b-2 data-[selected]:border-brand-interactive data-[selected]:font-semibold data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring"
+												className="group inline-flex h-[32px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 pb-[2px] text-[14px] font-normal text-fg-2 outline-none data-[hovered]:bg-inset/55 data-[hovered]:text-fg data-[selected]:bg-inset data-[selected]:text-fg data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
 											>
 												{t({ code: "geoportal.tab.place", msg: "Place" })}
 											</Tab>
 											<Tab
 												id="areas"
-												className="px-3 py-1 cursor-pointer data-[selected]:border-b-2 data-[selected]:border-brand-interactive data-[selected]:font-semibold data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring"
+												className="group inline-flex h-[32px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 pb-[2px] text-[14px] font-normal text-fg-2 outline-none data-[hovered]:bg-inset/55 data-[hovered]:text-fg data-[selected]:bg-inset data-[selected]:text-fg data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
 											>
 												{t({ code: "geoportal.tab.areas", msg: "Areas" })}
 											</Tab>
 											<Tab
 												id="legend"
-												className="md:hidden px-3 py-1 cursor-pointer data-[selected]:border-b-2 data-[selected]:border-brand-interactive data-[selected]:font-semibold"
+												className="md:hidden group inline-flex h-[32px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 pb-[2px] text-[14px] font-normal text-fg-2 outline-none data-[hovered]:bg-inset/55 data-[hovered]:text-fg data-[selected]:bg-inset data-[selected]:text-fg data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
 											>
 												{t({ code: "geoportal.tab.legend", msg: "Legend" })}
 											</Tab>

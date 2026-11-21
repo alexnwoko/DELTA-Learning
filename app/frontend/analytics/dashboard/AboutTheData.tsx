@@ -10,6 +10,7 @@ import { PanelIcon } from "~/frontend/charts/PanelIcon";
 import type { ViewContext } from "~/frontend/context";
 import type { QueryDimension } from "~/utils/deltaQuery";
 
+import { NoticeBanner } from "~/frontend/components/NoticeBanner";
 export interface FocalPoint {
 	institution: string;
 	unit?: string;
@@ -81,15 +82,12 @@ export function AboutTheData({
 				{t({ code: "dashboard.about_the_data", msg: "About the data" })}
 			</h2>
 			{provisional && (
-				<p
-					role="note"
-					className="m-0 border-s-4 border-data-notice-provisional-border bg-data-notice-provisional-background px-3 py-2"
-				>
+				<NoticeBanner tone="warning" role="note">
 					{t({
 						code: "dashboard.disclaimer_provisional",
 						msg: "Provisional: includes records not yet validated or published. Not for publication.",
 					})}
-				</p>
+				</NoticeBanner>
 			)}
 			{dimension === "hazardous_event" && (
 				<p className="m-0">

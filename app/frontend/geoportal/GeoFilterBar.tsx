@@ -386,11 +386,11 @@ export function showByLabel(level: number, t: GeoT): string {
 
 /**
  * The Dimension buttons in the Analysis view-button style (DashboardShell
- * tabClass; Alex, 2026-10-20): bold, 44px tall, 32px side padding; the
- * selected one in dashboard ink with the accent bar under it.
+ * tabClass; Alex, 2026-10-20), which G4 moved to ICT's pill tabs (GR-078):
+ * 32px, 12px side padding, inset when selected. G8, PD-DEC-129.
  */
 const DIMENSION_BUTTON =
-	"inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg px-[32px] text-[1.0625rem] font-bold leading-tight text-data-dashboard-ink outline-none transition-[background-color,color,box-shadow] duration-150 motion-reduce:transition-none data-[hovered]:bg-data-dashboard-border data-[pressed]:bg-data-dashboard-accent data-[selected]:bg-data-dashboard-ink data-[selected]:text-brand-text-on-interactive data-[selected]:shadow-[inset_0_-3px_0_var(--delta-data-dashboard-accent)] data-[selected]:data-[hovered]:bg-data-dashboard-ink data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50";
+	"group inline-flex h-[32px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 pb-[2px] text-[14px] font-normal text-fg-2 outline-none data-[hovered]:bg-inset/55 data-[hovered]:text-fg data-[selected]:bg-inset data-[selected]:text-fg data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50";
 
 function Group(props: { label: string; children: React.ReactNode }) {
 	return (
