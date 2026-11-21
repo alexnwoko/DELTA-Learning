@@ -5,6 +5,7 @@
 // zero bar. Sendai Targets C and D codes appear only on the national view
 // (TR-060), and every figure is a count DELTA holds, not an indicator value.
 import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
+import { withoutGapCodes } from "~/frontend/analytics/dashboard/plainWords";
 import type React from "react";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
 import type { ChartExportRow } from "~/frontend/charts/chartExport";
@@ -185,13 +186,26 @@ export function sectorDashboardPanels(
 		2: (c, e) => (
 			<Frame common={c} exp={e}>
 				<div className="flex flex-col gap-3">
-					{d.reporting.groups.map((g) => (
-						<section key={g.level1.sectorId} aria-label={g.level1.label}>
-							<h4 className="m-0 mb-1 text-sm font-semibold">{g.level1.label}</h4>
-							<RowBars ctx={ctx} label={g.level1.label} notReportedText={noLinked}
-								rows={g.rows.map((r) => ({ key: r.sector.sectorId, label: r.sector.label, bars: [{ cell: r.records }] }))} />
-						</section>
-					))}
+					{d.reporting.groups.map((g) => {
+						// Sectors with no linked record share one line instead of a long list of
+						// empty rows (change request tracker SEC-02, SEC-06); the download keeps every row.
+						const linked = g.rows.filter((r) => (r.records.value ?? 0) > 0);
+						const empty = g.rows.filter((r) => !((r.records.value ?? 0) > 0));
+						return (
+							<section key={g.level1.sectorId} aria-label={g.level1.label}>
+								<h4 className="m-0 mb-1 text-sm font-semibold">{g.level1.label}</h4>
+								{linked.length > 0 && (
+									<RowBars ctx={ctx} label={g.level1.label} notReportedText={noLinked}
+										rows={linked.map((r) => ({ key: r.sector.sectorId, label: r.sector.label, bars: [{ cell: r.records }] }))} />
+								)}
+								{empty.length > 0 && (
+									<p className="m-0 text-sm text-brand-text-muted">
+										{tr(t, "dashboard.no_records_linked_list", "No records linked: {names}", { names: empty.map((r) => r.sector.label).join(", ") })}
+									</p>
+								)}
+							</section>
+						);
+					})}
 				</div>
 			</Frame>
 		),
@@ -281,7 +295,7 @@ export function sectorDashboardPanels(
 										{r.held ? (
 											<span className="tabular-nums">{cellText(ctx, r.held)}</span>
 										) : (
-											<span className="text-brand-text-muted">{r.gap ? gapText(r.gap) : statusText(r.status)}</span>
+											<span className="text-brand-text-muted">{r.gap ? withoutGapCodes(gapText(r.gap)) : statusText(r.status)}</span>
 										)}
 									</td>
 								</tr>
@@ -380,6 +394,9 @@ function sectorCompletenessPanel(ctx: ViewContext, d: SectorPanels1to7, common: 
 		]),
 	};
 	const share = (x: number) => (c.recordsTotal > 0 ? x / c.recordsTotal : 0);
+	// Sectors no record answers share one line under the table (change request tracker SEC-05).
+	const answeredRows = c.rows.filter((r) => QUESTIONS.some((q) => answered(r[q]) > 0));
+	const silent = c.rows.filter((r) => !QUESTIONS.some((q) => answered(r[q]) > 0));
 	const th = "border-b border-brand-border px-2 py-1 font-semibold";
 	return {
 		id: "sectors-completeness",
@@ -400,7 +417,7 @@ function sectorCompletenessPanel(ctx: ViewContext, d: SectorPanels1to7, common: 
 							</tr>
 						</thead>
 						<tbody>
-							{c.rows.map((r) => (
+							{answeredRows.map((r) => (
 								<tr key={r.sector.sectorId}>
 									<th scope="row" className="border-b border-brand-border px-2 py-1 text-start font-normal">{r.sector.label}</th>
 									{QUESTIONS.map((q) => {
@@ -421,6 +438,11 @@ function sectorCompletenessPanel(ctx: ViewContext, d: SectorPanels1to7, common: 
 						</tbody>
 					</table>
 				</div>
+				{silent.length > 0 && (
+					<p className="m-0 text-sm text-brand-text-muted">
+						{tr(t, "dashboard.no_answers_list", "No record answers for: {names}", { names: silent.map((r) => r.sector.label).join(", ") })}
+					</p>
+				)}
 			</Frame>
 		),
 	};

@@ -220,3 +220,18 @@ describe("Sendai toggle (FR-AN-020 to 023)", () => {
 		expect(html.match(/aria-disabled="true"/g)?.length ?? 0).toBeGreaterThanOrEqual(4);
 	});
 });
+
+// Colleagues' feedback for the BTF (PD-DEC-117): change request tracker SFM-02, DI-02.
+describe("Sendai section after the colleagues' feedback", () => {
+	it("writes the values of each hazard under its dots", () => {
+		expect(section(D)).toMatch(/Deaths 560, Missing persons [^<]+</);
+	});
+
+	it("shows gap reasons without internal codes", () => {
+		const coded = { ...D, d2: { ...D.d2, gap: { ...D.d2.gap, reason: "Not yet available: no disruption records (G-08)." } } };
+		const h = section(coded);
+		// The gap box shows plain words; the data table and downloads keep the code.
+		expect(h).toContain('<p class="m-0">Not yet available: no disruption records.</p>');
+		expect(h).not.toContain('<p class="m-0">Not yet available: no disruption records (G-08).</p>');
+	});
+});

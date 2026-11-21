@@ -81,8 +81,7 @@ export function PublishedBasisNotice({
 				{t(
 					{ code: "dashboard.all_unpublished", msg: "All {n} records in scope are unpublished." },
 					{ n: counts.unpublished.toLocaleString(ctx.lang) },
-				)}{" "}
-				<span className="text-xs">(G-00)</span>
+				)}
 			</span>
 			{canReview ? (
 				<Button

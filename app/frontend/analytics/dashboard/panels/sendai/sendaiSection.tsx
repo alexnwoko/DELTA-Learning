@@ -6,6 +6,7 @@
 // FR-AN-031). Under a place filter no figure carries an indicator code
 // (TR-060, FR-AN-009). Figures are Sendai-aligned counts from national
 // records, never the country's official SFM submission (FR-AN-026).
+import { withoutGapCodes } from "../../plainWords";
 import { SCROLL_REGION_FOCUS } from "~/frontend/analytics/dashboard/scrollRegion";
 import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import type React from "react";
@@ -236,7 +237,8 @@ function PairedDots({ ctx, rows, names }: { ctx: ViewContext; rows: { key: strin
 	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
 	const [boxRef, W] = useChartWidth(380);
 	const L = 150;
-	const ROW = 34;
+	// A row: the label (up to two lines) and the track, then the values on a line of their own.
+	const ROW = 50;
 	const max = Math.max(1, ...rows.flatMap((r) => [val(r.a) ?? 0, val(r.b) ?? 0]));
 	const x = (v: number) => L + (v / max) * (W - L - 16);
 	const ink = SFM_BAR;
@@ -261,6 +263,10 @@ function PairedDots({ ctx, rows, names }: { ctx: ViewContext; rows: { key: strin
 							{a !== null && <circle cx={x(a)} cy={cy} r={5} fill={ink}><title>{`${names[0]}: ${cellText(ctx, r.a)}`}</title></circle>}
 							{b !== null && <circle cx={x(b)} cy={cy} r={4.5} fill="#fff" stroke={ink} strokeWidth={2}><title>{`${names[1]}: ${cellText(ctx, r.b)}`}</title></circle>}
 							{a === null && b === null && <text x={L} y={cy + 4} fill="currentColor" fontStyle="italic">{cellText(ctx, r.a)}</text>}
+							{/* The values in words under the track (change request tracker SFM-02). */}
+							{(a !== null || b !== null) && (
+								<text x={0} y={cy + 34} fill="currentColor" className="text-brand-text-muted">{`${names[0]} ${cellText(ctx, r.a)}, ${names[1]} ${cellText(ctx, r.b)}`}</text>
+							)}
 						</g>
 					);
 				})}
@@ -382,7 +388,7 @@ export function sendaiSectionPanels(ctx: ViewContext, d: SendaiPayload, opts: Se
 
 	const GapBody = ({ gap, children }: { gap: SendaiGap; children?: React.ReactNode }) => (
 		<div className="flex flex-col gap-2 rounded border border-dashed border-brand-border-control bg-brand-surface-subtle p-3 text-sm">
-			<p className="m-0">{gap.reason}</p>
+			<p className="m-0">{withoutGapCodes(gap.reason)}</p>
 			{children}
 		</div>
 	);
@@ -419,7 +425,7 @@ export function sendaiSectionPanels(ctx: ViewContext, d: SendaiPayload, opts: Se
 								<tr key={r.reason}>
 									{national && <th scope="row" className={`${td} text-start font-semibold`}>{r.code ?? ""}</th>}
 									<td className={`${td} text-brand-text-muted`} colSpan={3}>{tr(t, "dashboard.sfm_refused", "Not computed")}</td>
-									<td className={`${td} italic text-brand-text-muted`}>{r.reason}</td>
+									<td className={`${td} italic text-brand-text-muted`}>{withoutGapCodes(r.reason)}</td>
 								</tr>
 							))}
 						</tbody>

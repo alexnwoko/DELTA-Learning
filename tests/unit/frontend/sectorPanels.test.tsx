@@ -122,3 +122,31 @@ describe("SEC-10 Records with several sectors (Analytics ac42bc55)", () => {
 		expect(p.exportData!.notes).toContain("Of 260 records reporting sector damage.");
 	});
 });
+
+// Colleagues' feedback for the BTF (PD-DEC-117): change request tracker SEC-02, SEC-04, SEC-05.
+describe("Sectors view after the colleagues' feedback", () => {
+	it("lists sectors with no linked record on one line, and keeps every row in the download", () => {
+		const h = html(2);
+		expect(h).toContain("No records linked: Fisheries");
+		expect(h).toContain("Agriculture");
+		const csv = dashboardPanelsCsv(panels, "Angola", "DELTA Angola", "published", new Date("2026-11-21T00:00:00Z"));
+		expect(csv).toContain("Fisheries");
+	});
+
+	it("lists sectors no record answers on one line under the completeness table", () => {
+		const silent = { ...D, completeness: { ...D.completeness, rows: [...D.completeness.rows, { sector: sec("s9", "Fisheries"), damage: { yes: 0, no: 0 }, losses: { yes: 0, no: 0 }, disruption: { yes: 0, no: 0 } }] } };
+		const c = sectorDashboardPanels(ctx, silent, { ...opts, keepOffPage: true }).find((p) => p.id === "sectors-completeness")!;
+		const h = text(renderToString(<>{c.render!()}</>));
+		expect(h).toContain("No record answers for: Fisheries");
+		// The first table is the panel; the data table under it keeps every row, as the download does.
+		expect(h.split("</table>")[0]).not.toContain(">Fisheries</th>");
+	});
+
+	it("shows gap reasons without internal codes on screen", () => {
+		const coded = { ...D, sendai: { ...D.sendai, rows: D.sendai.rows.map((r) => (r.gap ? { ...r, gap: { ...r.gap, reason: `${r.gap.reason} (${r.gap.code}).` } } : r)) } };
+		const p = sectorDashboardPanels(ctx, coded, { ...opts, keepOffPage: true }).find((x) => x.id === "sectors-7")!;
+		const h = text(renderToString(<>{p.render!()}</>));
+		expect(h).toContain("No disruption rows.");
+		expect(h).not.toMatch(/\(G-\d+\)/);
+	});
+});
