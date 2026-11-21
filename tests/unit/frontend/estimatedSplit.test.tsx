@@ -4,7 +4,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { dashboardPanelsCsv } from "~/frontend/analytics/dashboard/DashboardDownload";
-import { estimatedSplitCsv, estimatedSplitPanel, pickModel, pyramidShares, PYRAMID_AXIS_MAX } from "~/frontend/analytics/dashboard/panels/impact/EstimatedSplit";
+import { estimatedSplitCsv, estimatedSplitPanel, MODEL_EXPLAIN, pickModel, pyramidShares, PYRAMID_AXIS_MAX } from "~/frontend/analytics/dashboard/panels/impact/EstimatedSplit";
 import type { ViewContext } from "~/frontend/context";
 import type { EstimatedDisaggregation } from "~/utils/dashboard/estimatedDisaggregation";
 import { createMockTranslator } from "~/utils/translator";
@@ -137,5 +137,24 @@ describe("a bar past its model's axis", () => {
 		const h = renderToString(<>{estimatedSplitPanel(ctx, un).render!()}</>).replace(/<!-- -->/g, "");
 		expect(h).toContain("◂ 48.2%");
 		expect(h).toContain("49.4% ▸");
+	});
+});
+
+// Colleagues' feedback for the BTF (PD-DEC-117): change request tracker DI-03, UI item 4.
+describe("model buttons explained", () => {
+	it("says in one line what the selected model's age groups are", () => {
+		const h = renderToString(<>{estimatedSplitPanel(ctx, D).render!()}</>).replace(/<!-- -->/g, "");
+		expect(h).toContain("Four age groups used across DELTA Resilience: 0-4, 5-17, 18-64 and 65+.");
+	});
+
+	it("matches each explanation to its model's bands", async () => {
+		const { DISAGGREGATION_MODELS } = await import("~/utils/disaggregationModels");
+		for (const m of DISAGGREGATION_MODELS) {
+			const line = MODEL_EXPLAIN[m.id][1];
+			const first = m.ageBands[0].key;
+			const last = m.ageBands[m.ageBands.length - 1].key;
+			expect(line).toContain(first);
+			expect(line).toContain(last);
+		}
 	});
 });

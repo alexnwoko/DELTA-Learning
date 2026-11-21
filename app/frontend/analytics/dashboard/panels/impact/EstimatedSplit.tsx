@@ -47,6 +47,18 @@ export const MODEL_SHORT: Record<DisaggregationModelId, [string, string]> = {
 };
 
 /**
+ * What each model button means, in one line under the picker (change
+ * request tracker DI-03, UI item 4; PD-DEC-117). The bands match
+ * DISAGGREGATION_MODELS.
+ */
+export const MODEL_EXPLAIN: Record<DisaggregationModelId, [string, string]> = {
+	delta: ["dashboard.model_delta_explain", "Four age groups used across DELTA Resilience: 0-4, 5-17, 18-64 and 65+."],
+	sfm: ["dashboard.model_sfm_explain", "The three age groups of Sendai Framework Monitor reporting: 0-14, 15-64 and 65+."],
+	un: ["dashboard.model_un_explain", "Five-year age groups, as in UN population data, from 0-4 to 100+."],
+	life_stage: ["dashboard.model_life_stage_explain", "Six life stages: 0-4, 5-14, 15-24, 25-64, 65-79 and 80+."],
+};
+
+/**
  * One fixed axis per model, the same for every country (Alex, 2026-10-22):
  * each bar is its share of the country's estimated total, so pyramids from
  * different countries compare by shape. Wide bands need a wider axis than
@@ -201,7 +213,8 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 								{t("dashboard.model_named_measure", "{name}: the estimated sex and age split of {measure}.", {
 									name: model.name,
 									measure: d.measure === "affected_direct" ? t("dashboard.people_directly_affected", "people directly affected") : t("dashboard.people_indirectly_affected", "people indirectly affected"),
-								})}
+								})}{" "}
+								{t(...MODEL_EXPLAIN[model.id])}
 							</p>
 							<Pyramid ctx={ctx} model={model} label={t("dashboard.pyramid_label", "{title}, {model}", { title, model: model.name })} />
 							{/* Counts per band, for the models with a few wide bands. */}
