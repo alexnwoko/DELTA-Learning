@@ -15,6 +15,22 @@ import { useActionData } from "react-router";
 
 import { csvImportScreen } from "~/frontend/csv_import";
 
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
+
+// Page title (WCAG 2.4.2; G7 data-entry guardrails).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	return [
+		{
+			title: htmlTitle(
+				ctx,
+				`${ctx.t({ code: "common.csv_import", msg: "CSV import" })} - ${ctx.t({ code: "disaster_events", msg: "Disaster events" })}`,
+			),
+		},
+	];
+};
+
 export const loader = authLoaderWithPerm("EditData", async () => {
 	return {};
 });

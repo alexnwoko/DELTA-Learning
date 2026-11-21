@@ -21,6 +21,22 @@ import { processApprovalStatusActionService } from "~/services/approvalStatusWor
 import { getReturnAssigneeUsers } from "~/db/queries/userCountryAccountsRepository";
 import { HazardousEventRepository } from "~/db/queries/hazardousEventRepository";
 
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
+
+// Page title (WCAG 2.4.2; G7 data-entry guardrails).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	return [
+		{
+			title: htmlTitle(
+				ctx,
+				ctx.t({ code: "hazardous_event", msg: "Hazardous event" }),
+			),
+		},
+	];
+};
+
 interface LoaderData {
 	item: any;
 	isPublic: boolean;

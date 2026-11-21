@@ -972,7 +972,7 @@ function StepperValidation({
 			<>
 				<div className="col-span-12 md:col-span-4">
 					<label
-						htmlFor={`${prefix}Format`}
+						htmlFor={`${prefix}FormatInput`}
 						className="mb-1 inline-flex items-center gap-2"
 					>
 						{ctx.t(
@@ -985,6 +985,10 @@ function StepperValidation({
 					</label>
 					<Dropdown
 						id={`${prefix}Format`}
+						inputId={`${prefix}FormatInput`}
+						// The hidden native select only feeds the form; the focus input above
+						// carries the label (WCAG 4.1.2; G7).
+						pt={{ select: { "aria-hidden": true } }}
 						value={state.precision || null}
 						options={datePrecisionOptions}
 						optionLabel="label"
@@ -3788,11 +3792,19 @@ function StepperValidation({
 							activeStep={activeStep}
 							onChangeStep={() => undefined}
 							headerPosition="bottom"
+							// PrimeReact marks the steps as tabs, but only the current panel
+							// exists, so the tab roles and aria-controls are invalid. The step
+							// bar is a plain row of buttons; aria-current marks the step
+							// (WCAG 4.1.2; G7).
 							pt={{
+								root: { role: undefined },
+								nav: { role: "none" },
 								stepperpanel: {
 									action: ({ context }: { context: { index: number } }) => ({
 										disabled: context.index > 0 && !isStep1Complete,
 										"aria-disabled": context.index > 0 && !isStep1Complete,
+										role: undefined,
+										"aria-controls": undefined,
 									}),
 								},
 							}}
@@ -3940,7 +3952,7 @@ function StepperValidation({
 											</label>
 											<div className="flex items-center gap-2">
 												<InputText
-													id="id"
+													id="disasterEventId"
 													name="id"
 													defaultValue={shortUuid(form.id.toString())}
 													readOnly
@@ -4013,7 +4025,7 @@ function StepperValidation({
 									<div className="col-span-12 grid grid-cols-12 gap-4">
 										<div className="col-span-12 md:col-span-4">
 											<label
-												htmlFor="hazardTypeObserved"
+												htmlFor="hazardTypeObservedInput"
 												className="mb-1 inline-flex items-center gap-2"
 											>
 												{ctx.t({
@@ -4027,6 +4039,10 @@ function StepperValidation({
 											</label>
 											<Dropdown
 												id="hazardTypeObserved"
+												inputId="hazardTypeObservedInput"
+												// The hidden native select only feeds the form; the focus input above
+												// carries the label (WCAG 4.1.2; G7).
+												pt={{ select: { "aria-hidden": true } }}
 												value={selectedHipTypeId || null}
 												options={hazardTypeOptions}
 												onChange={(event) =>
@@ -4052,7 +4068,7 @@ function StepperValidation({
 
 										<div className="col-span-12 md:col-span-4">
 											<label
-												htmlFor="hazardClusterObserved"
+												htmlFor="hazardClusterObservedInput"
 												className="mb-1 inline-flex items-center gap-2"
 											>
 												{ctx.t({
@@ -4066,6 +4082,10 @@ function StepperValidation({
 											</label>
 											<Dropdown
 												id="hazardClusterObserved"
+												inputId="hazardClusterObservedInput"
+												// The hidden native select only feeds the form; the focus input above
+												// carries the label (WCAG 4.1.2; G7).
+												pt={{ select: { "aria-hidden": true } }}
 												value={selectedHipClusterId || null}
 												options={hazardClusterOptions}
 												onChange={(event) =>
@@ -4091,7 +4111,7 @@ function StepperValidation({
 
 										<div className="col-span-12 md:col-span-4">
 											<label
-												htmlFor="specificHazardObserved"
+												htmlFor="specificHazardObservedInput"
 												className="mb-1 inline-flex items-center gap-2"
 											>
 												{ctx.t({
@@ -4105,6 +4125,10 @@ function StepperValidation({
 											</label>
 											<Dropdown
 												id="specificHazardObserved"
+												inputId="specificHazardObservedInput"
+												// The hidden native select only feeds the form; the focus input above
+												// carries the label (WCAG 4.1.2; G7).
+												pt={{ select: { "aria-hidden": true } }}
 												value={selectedHipHazardId || null}
 												options={specificHazardOptions}
 												onChange={(event) => {

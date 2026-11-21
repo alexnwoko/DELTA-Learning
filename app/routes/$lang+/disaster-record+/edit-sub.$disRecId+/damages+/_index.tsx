@@ -27,6 +27,22 @@ import { BackendContext } from "~/backend.server/context";
 import { sectorTable } from "~/drizzle/schema/sectorTable";
 import { assetTable } from "~/drizzle/schema/assetTable";
 
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
+
+// Page title (WCAG 2.4.2; G7 data-entry guardrails).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	return [
+		{
+			title: htmlTitle(
+				ctx,
+				`${ctx.t({ code: "common.damages", msg: "Damages" })} - ${ctx.t({ code: "disaster_records", msg: "Disaster impacts" })}`,
+			),
+		},
+	];
+};
+
 export const loader = authLoaderWithPerm("ViewData", async (loaderArgs) => {
 	let ctx = new BackendContext(loaderArgs);
 

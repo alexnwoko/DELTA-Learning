@@ -46,6 +46,22 @@ import { DamagesRepository } from "~/db/queries/damagesRepository";
 import { DamagesGeomRepository } from "~/db/queries/damagesGeomRepository";
 import { DamagesDivisionRepository } from "~/db/queries/damagesDivisionRepository";
 
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
+
+// Page title (WCAG 2.4.2; G7 data-entry guardrails).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	return [
+		{
+			title: htmlTitle(
+				ctx,
+				ctx.t({ code: "disaster_record", msg: "Disaster impact" }),
+			),
+		},
+	];
+};
+
 const HUMAN_EFFECT_TABLE_IDS = [
 	"Deaths",
 	"Injured",

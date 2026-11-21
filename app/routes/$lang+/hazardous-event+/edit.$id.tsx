@@ -45,6 +45,22 @@ import { handleApprovalWorkflowService } from "~/backend.server/services/approva
 import { canEditDataCollectionRecord } from "~/frontend/user/roles";
 import { HazardousEventRepository } from "~/db/queries/hazardousEventRepository";
 
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
+
+// Page title (WCAG 2.4.2; G7 data-entry guardrails).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	return [
+		{
+			title: htmlTitle(
+				ctx,
+				ctx.t({ code: "hazardous_events.edit", msg: "Edit hazardous event" }),
+			),
+		},
+	];
+};
+
 export const loader = authLoaderWithPerm("EditData", async (loaderArgs) => {
 	const { params, request } = loaderArgs;
 	const ctx = new BackendContext(loaderArgs);

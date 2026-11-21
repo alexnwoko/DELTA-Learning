@@ -27,6 +27,22 @@ import { disasterRecordsById } from "~/backend.server/models/disaster_record";
 import { BackendContext } from "~/backend.server/context";
 import { Toast } from "primereact/toast";
 
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
+
+// Page title (WCAG 2.4.2; G7 data-entry guardrails).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	return [
+		{
+			title: htmlTitle(
+				ctx,
+				`${ctx.t({ code: "human_effects", msg: "Human effects" })} - ${ctx.t({ code: "disaster_records", msg: "Disaster impacts" })}`,
+			),
+		},
+	];
+};
+
 export const loader = authLoaderWithPerm("EditData", async (args) => {
 	const ctx = new BackendContext(args);
 	const { request, params } = args;
@@ -110,7 +126,7 @@ export default function Screen() {
 			<LangLink
 				lang={ctx.lang}
 				to={"/disaster-record/edit/" + ld.recordId}
-				className="text-[#00afae] hover:text-blue-800 underline mb-4 inline-block"
+				className="text-accent hover:text-accent-hover underline mb-4 inline-block"
 			>
 				{ctx.t({
 					code: "common.back_to_disaster_record",
@@ -121,6 +137,7 @@ export default function Screen() {
 			<Form>
 				<select
 					name="tbl"
+					aria-label={ctx.t({ code: "human_effects", msg: "Human effects" })}
 					className="border border-gray-300 rounded-md px-3 py-2 mb-2 inline-block"
 					value={data.tblId}
 					onChange={(e) => {

@@ -493,6 +493,16 @@ export default function DisasterEventAttachment({
 			>
 				<FileUpload
 					ref={fileUploadRef}
+					// While the choose button is hidden, it leaves the tab order, so
+					// nothing focusable sits inside aria-hidden (WCAG 4.1.2; G7).
+					pt={
+						showChooseButton
+							? undefined
+							: {
+									chooseButton: { tabIndex: -1 },
+									input: { tabIndex: -1 },
+								}
+					}
 					name="disasterEventAttachments"
 					multiple
 					accept={ACCEPT_ATTRIBUTE}

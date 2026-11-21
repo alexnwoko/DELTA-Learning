@@ -17,34 +17,34 @@ interface ActionLinksProps {
 	approvalStatus?: string | undefined;
 }
 
+// Each action is one link styled as an icon button, not a button inside a
+// link (WCAG 4.1.2 nested interactive; 2.5.8 target size; G7).
 export function ActionLinks(props: ActionLinksProps) {
 	const ctx = props.ctx;
 	return (
 		<div style={{ display: "flex", justifyContent: "space-evenly" }}>
 			{!props.hideEditButton && (
-				<LangLink lang={ctx.lang} to={`${props.route}/edit/${props.id}`}>
-					<button
-						type="button"
-						className="mg-button mg-button-table"
-						aria-label={ctx.t({ code: "common.edit", msg: "Edit" })}
-					>
-						<svg aria-hidden="true" focusable="false" role="img">
-							<use href="/assets/icons/edit.svg#edit" />
-						</svg>
-					</button>
+				<LangLink
+					lang={ctx.lang}
+					to={`${props.route}/edit/${props.id}`}
+					className="mg-button mg-button-table"
+					aria-label={ctx.t({ code: "common.edit", msg: "Edit" })}
+				>
+					<svg aria-hidden="true" focusable="false" role="img">
+						<use href="/assets/icons/edit.svg#edit" />
+					</svg>
 				</LangLink>
 			)}
 			{!props.hideViewButton && (
-				<LangLink lang={ctx.lang} to={`${props.route}/${props.id}`}>
-					<button
-						type="button"
-						className="mg-button mg-button-table"
-						aria-label={ctx.t({ code: "common.view", msg: "View" })}
-					>
-						<svg aria-hidden="true" focusable="false" role="img">
-							<use href="/assets/icons/eye-show-password.svg#eye-show" />
-						</svg>
-					</button>
+				<LangLink
+					lang={ctx.lang}
+					to={`${props.route}/${props.id}`}
+					className="mg-button mg-button-table"
+					aria-label={ctx.t({ code: "common.view", msg: "View" })}
+				>
+					<svg aria-hidden="true" focusable="false" role="img">
+						<use href="/assets/icons/eye-show-password.svg#eye-show" />
+					</svg>
 				</LangLink>
 			)}
 			{!props.hideDeleteButton && canDelete(props.approvalStatus, ctx.user) && (

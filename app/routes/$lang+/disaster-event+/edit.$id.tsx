@@ -70,6 +70,24 @@ import { ContentRepeaterUploadFile } from "~/components/ContentRepeater/UploadFi
 import { TEMP_UPLOAD_PATH } from "~/utils/paths";
 import { sectorTable } from "~/drizzle/schema/sectorTable";
 
+import { htmlTitle } from "~/utils/htmlmeta";
+import type { MetaFunction } from "react-router";
+
+// Page title (WCAG 2.4.2; G7 data-entry guardrails).
+export const meta: MetaFunction = ({ params }) => {
+	const ctx = new ViewContext({ lang: params.lang || "en" });
+	return [
+		{
+			title: htmlTitle(
+				ctx,
+				params.id === "new"
+					? ctx.t({ code: "disaster_event.add", msg: "Add disaster event" })
+					: ctx.t({ code: "disaster_event.edit", msg: "Edit disaster event" }),
+			),
+		},
+	];
+};
+
 export const handle = {
 	hideMainNavigation: true,
 };
