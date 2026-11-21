@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { ShowByLevel } from "~/utils/deltaQuery";
+import { periodEnd, periodStart, type ShowByLevel } from "~/utils/deltaQuery";
 import { and, eq, gte, lte, SQL, sql } from "drizzle-orm";
 import {
 	displacedHeadlineFromParts,
@@ -627,8 +627,9 @@ export function humanEffectsFilteredRecords(
 		whereConditions.push(sql`dr."hip_hazard_id" = ${specificHazardId}`);
 
 	if (fromDate || toDate) {
-		const from = fromDate || "0001-01-01";
-		const to = toDate || "9999-12-31";
+		// A bare year or month cannot be cast to date: widen it to the whole period.
+		const from = periodStart(fromDate) ?? "0001-01-01";
+		const to = periodEnd(toDate) ?? "9999-12-31";
 		whereConditions.push(sql`
         (
           CASE 
@@ -1146,8 +1147,9 @@ export async function getFilteredDisasterRecords(filters: HazardFilters) {
 	}
 
 	if (fromDate || toDate) {
-		const from = fromDate || "0001-01-01";
-		const to = toDate || "9999-12-31";
+		// A bare year or month cannot be cast to date: widen it to the whole period.
+		const from = periodStart(fromDate) ?? "0001-01-01";
+		const to = periodEnd(toDate) ?? "9999-12-31";
 		whereConditions.push(sql`
 			(
 				CASE 
@@ -1918,8 +1920,9 @@ export async function getTotalDeathsByDivision(
 		)`);
 	}
 	if (fromDate || toDate) {
-		const from = fromDate || "0001-01-01";
-		const to = toDate || "9999-12-31";
+		// A bare year or month cannot be cast to date: widen it to the whole period.
+		const from = periodStart(fromDate) ?? "0001-01-01";
+		const to = periodEnd(toDate) ?? "9999-12-31";
 		whereConditions.push(sql`
 		(
 		  CASE 
@@ -2113,8 +2116,9 @@ export async function getTotalAffectedPeopleByDivision(
 		)`);
 	}
 	if (fromDate || toDate) {
-		const from = fromDate || "0001-01-01";
-		const to = toDate || "9999-12-31";
+		// A bare year or month cannot be cast to date: widen it to the whole period.
+		const from = periodStart(fromDate) ?? "0001-01-01";
+		const to = periodEnd(toDate) ?? "9999-12-31";
 		whereConditions.push(sql`
 		(
 		  CASE 
@@ -2325,8 +2329,9 @@ export async function getDisasterEventCountByDivision(
 		)`);
 	}
 	if (fromDate || toDate) {
-		const from = fromDate || "0001-01-01";
-		const to = toDate || "9999-12-31";
+		// A bare year or month cannot be cast to date: widen it to the whole period.
+		const from = periodStart(fromDate) ?? "0001-01-01";
+		const to = periodEnd(toDate) ?? "9999-12-31";
 		whereConditions.push(sql`
 		(
 		  CASE 
@@ -2468,8 +2473,9 @@ export async function getDisasterSummary(
 		)`);
 	}
 	if (fromDate || toDate) {
-		const from = fromDate || "0001-01-01";
-		const to = toDate || "9999-12-31";
+		// A bare year or month cannot be cast to date: widen it to the whole period.
+		const from = periodStart(fromDate) ?? "0001-01-01";
+		const to = periodEnd(toDate) ?? "9999-12-31";
 		whereConditions.push(sql`
 			(
 				CASE 

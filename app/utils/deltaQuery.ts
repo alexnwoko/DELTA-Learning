@@ -159,7 +159,32 @@ export function isUuid(v: unknown): v is string {
 }
 
 function isPartialDate(v: unknown): v is string {
-	return typeof v === "string" && PARTIAL_DATE.test(v);
+	return typeof v === "string" && PARTIAL_DATE.test(v) && periodStart(v) !== null;
+}
+
+/**
+ * The first day of a YYYY, YYYY-MM or YYYY-MM-DD period, as YYYY-MM-DD; null
+ * for anything that is not a real calendar date (month 13, 30 February). SQL
+ * casts a full date only: "1900"::date is an error (PMO, 2026-11-21).
+ */
+export function periodStart(v: string | null | undefined): string | null {
+	if (!v || !PARTIAL_DATE.test(v)) return null;
+	const [y, m = "01", d = "01"] = v.split("-");
+	const t = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+	if (t.getUTCFullYear() !== Number(y) || t.getUTCMonth() !== Number(m) - 1 || t.getUTCDate() !== Number(d)) return null;
+	return `${y}-${m}-${d}`;
+}
+
+/** The last day of a YYYY, YYYY-MM or YYYY-MM-DD period, as YYYY-MM-DD; null when not a real date. */
+export function periodEnd(v: string | null | undefined): string | null {
+	const start = periodStart(v);
+	if (!start || !v) return null;
+	const parts = v.split("-");
+	if (parts.length === 3) return start;
+	const y = Number(parts[0]);
+	if (parts.length === 1) return `${parts[0]}-12-31`;
+	const last = new Date(Date.UTC(y, Number(parts[1]), 0)).getUTCDate();
+	return `${parts[0]}-${parts[1]}-${String(last).padStart(2, "0")}`;
 }
 
 /** One rejected input, so the caller can report it in meta.notApplied. */
