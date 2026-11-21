@@ -56,6 +56,7 @@ import { Footer } from "./frontend/footer/footer";
 
 import { getUserRoleFromSession } from "~/utils/session";
 import { UserCountryAccountRepository } from "~/db/queries/userCountryAccountsRepository";
+import { CountryAccountsRepository } from "~/db/queries/countryAccountsRepository";
 import { requestContextMiddleware } from "~/middleware/requestContext.server";
 import { i18nextMiddleware } from "~/middleware/i18next.server";
 
@@ -162,6 +163,18 @@ export const loader = async (
 			((settings?.countryName as string | undefined) || (accountId ? (await getTenantOutline(accountId)).name : null)) ?? null;
 	}
 
+	// The instance a signed-in user is in always shows in the top menu
+	// (PD-DEC-133): the website name, else the country account's country.
+	let siteName: string | undefined = websiteName || undefined;
+	if (!siteName && !onAdminRoute && userForRoute) {
+		const accountId = await getCountryAccountsIdFromSession(request);
+		if (accountId) {
+			siteName =
+				(await CountryAccountsRepository.getCountryName(accountId)) ??
+				undefined;
+		}
+	}
+
 	return Response.json(
 		{
 			common: {
@@ -177,7 +190,7 @@ export const loader = async (
 			isSuperAdmin: isSuperAdmin,
 			isFormAuthSupported: isFormAuthSupported,
 			flashMessage: message,
-			confSiteName: websiteName,
+			confSiteName: siteName,
 			confSiteLogo: websiteLogo,
 			confFooterURLPrivPolicy: footerUrlPrivacyPolicy,
 			confFooterURLTermsConds: footerUrlTermsConditions,

@@ -3,6 +3,7 @@ import {
 	countryAccountsTable,
 	type InsertCountryAccounts,
 } from "~/drizzle/schema/countryAccountsTable";
+import { countriesTable } from "~/drizzle/schema/countriesTable";
 import { and, eq, sql } from "drizzle-orm";
 import { dr, Tx } from "~/db.server";
 
@@ -14,6 +15,21 @@ export const CountryAccountsRepository = {
 			.from(countryAccountsTable)
 			.where(eq(countryAccountsTable.id, id));
 		return countryAccount || null;
+	},
+
+	/** The name of the country (or fictional country) a country account is for. */
+	async getCountryName(id: string): Promise<string | null> {
+		if (!id) return null;
+		const [row] = await dr
+			.select({ name: countriesTable.name })
+			.from(countryAccountsTable)
+			.innerJoin(
+				countriesTable,
+				eq(countriesTable.id, countryAccountsTable.countryId),
+			)
+			.where(eq(countryAccountsTable.id, id))
+			.limit(1);
+		return row?.name ?? null;
 	},
 
 	async getAllWithUserCountryAccountsAndUser() {
