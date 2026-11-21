@@ -790,13 +790,21 @@ export function impactPanels5to16(
 			(c, e) => <PeriodView common={c} p={data.periodChange} exp={e} />],
 		[15, tr(t, "dashboard.impact_15", "Extensive and intensive risk"), extensiveExport(t, data.extensiveIntensive, m.extensiveIntensive),
 			(c, e) => <ExtensiveView common={c} p={data.extensiveIntensive} exp={e} />],
-		[16, tr(t, "dashboard.impact_16", "Disaster impacts by sex and age disaggregation"), disaggregationExport(t, disaggSeries, m.disaggregation),
+		// Reported figures, back beside the calculated split (PD-DEC-128, D46 a).
+		[16, tr(t, "dashboard.impact_16_reported", "Reported sex and age disaggregation"), disaggregationExport(t, disaggSeries, m.disaggregation),
 			(c, e) => (
 				<Frame common={c} exp={e}>
 					<span className="text-sm text-brand-text-muted">{effectLabel(t, disaggSeries.effect)}</span>
-					{/* Sex and age groups are ordered categories: they keep their order. */}
-					<RowBars ctx={ctx} label={c.title} order="given"
-						rows={disaggSeries.rows.map((r, i) => ({ key: `${r.dimension}-${i}`, label: r.category, note: dimensionName(t, r.dimension), bars: [{ cell: r.cell }] }))} />
+					<p className="m-0 text-xs text-brand-text-muted">{tr(t, "dashboard.measure_switches", "The Measure select above switches the human effect shown.")}</p>
+					{disaggSeries.coverage.recordsWithBreakdown === 0 ? (
+						<p role="status" className="m-0 text-sm">
+							{tr(t, "dashboard.no_breakdown", "No record in scope reports {measure} by sex, age or disability.", { measure: effectLabel(t, disaggSeries.effect).toLowerCase() })}
+						</p>
+					) : (
+						// Sex and age groups are ordered categories: they keep their order.
+						<RowBars ctx={ctx} label={c.title} order="given"
+							rows={disaggSeries.rows.map((r, i) => ({ key: `${r.dimension}-${i}`, label: r.category, note: dimensionName(t, r.dimension), bars: [{ cell: r.cell }] }))} />
+					)}
 					<p className="m-0 text-sm">
 						{tr(t, "dashboard.not_disaggregated_count", "Not disaggregated: {n} of {total} records", {
 							n: (disaggSeries.coverage.recordsTotal - disaggSeries.coverage.recordsWithBreakdown).toLocaleString(ctx.lang),

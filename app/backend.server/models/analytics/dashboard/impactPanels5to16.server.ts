@@ -247,7 +247,6 @@ const DSG_SOURCE: Record<QueryHumanEffect, { table: string; col: string }> = {
 	affected_indirect: { table: "affected", col: "indirect" },
 };
 
-const DSG_DIMS = ["sex", "age", "disability"] as const;
 const ALL_DSG_DIMS = [
 	"sex",
 	"age",
@@ -255,6 +254,40 @@ const ALL_DSG_DIMS = [
 	"global_poverty_line",
 	"national_poverty_line",
 ];
+
+/**
+ * The breakdown rows of the chosen effect with each row's split pattern, and
+ * a CTE per figure that keeps, for every record, the one split holding the
+ * required dimensions with the fewest others (PD-DEC-128 counting rule).
+ */
+export function dsgSplitCtes(srcTable: SQL, srcCol: SQL, relocatedOut: SQL) {
+	const dims = ALL_DSG_DIMS.map((d) => sql.raw(`hd."${d}"`));
+	const patternParts = ALL_DSG_DIMS.map((d) => sql.raw(`CASE WHEN hd."${d}" IS NOT NULL THEN '${d}' END`));
+	const base = sql`dsg_pat AS (
+		SELECT hd."record_id", hd."sex"::text AS sex, hd."age"::text AS age, hd."disability"::text AS disability, ${srcCol} AS val,
+			(${sql.join(dims.map((c) => sql`(${c} IS NOT NULL)::int`), sql` + `)}) AS k,
+			concat_ws(',', ${sql.join(patternParts, sql`, `)}) AS pattern
+		FROM filtered_records fr
+		JOIN "human_dsg" hd ON hd."record_id" = fr.record_id
+		JOIN ${srcTable} t ON t."dsg_id" = hd."id"
+		WHERE ${srcCol} IS NOT NULL
+			${relocatedOut}
+			AND (hd."custom" IS NULL OR hd."custom" = '{}'::jsonb OR (
+				SELECT COUNT(*) FROM jsonb_each(hd."custom") WHERE jsonb_typeof(value) != 'null'
+			) = 0)
+	)`;
+	const chosen = (name: string, required: readonly ("sex" | "age" | "disability")[]) => {
+		const need = sql.join(required.map((d) => sql.raw(`${d} IS NOT NULL`)), sql` AND `);
+		return sql`${sql.raw(name)} AS (
+			SELECT p.* FROM dsg_pat p
+			JOIN (
+				SELECT DISTINCT ON ("record_id") "record_id", pattern FROM dsg_pat
+				WHERE ${need} ORDER BY "record_id", k, pattern
+			) c ON c."record_id" = p."record_id" AND c.pattern = p.pattern
+		)`;
+	};
+	return { base, chosen };
+}
 
 export async function computeGetImpactPanels5to16(
 	query: DeltaQuery,
@@ -731,37 +764,37 @@ export async function computeGetImpactPanels5to16(
 		src.table === "displaced"
 			? sql`AND t."duration" IS DISTINCT FROM 'permanent'`
 			: sql``;
-	const branches = DSG_DIMS.map((d) => {
-		const others = ALL_DSG_DIMS.filter((o) => o !== d).map((o) =>
-			sql.raw(`hd."${o}" IS NULL`),
-		);
-		return sql`
-			SELECT hd."record_id", ${d}::text AS dimension, ${sql.raw(`hd."${d}"`)}::text AS category, ${srcCol} AS val
-			FROM filtered_records fr
-			JOIN "human_dsg" hd ON hd."record_id" = fr.record_id
-			JOIN ${srcTable} t ON t."dsg_id" = hd."id"
-			WHERE ${sql.raw(`hd."${d}"`)} IS NOT NULL
-				AND ${sql.join(others, sql` AND `)}
-				AND ${srcCol} IS NOT NULL
-				${relocatedOut}
-				AND (hd."custom" IS NULL OR hd."custom" = '{}'::jsonb OR (
-					SELECT COUNT(*) FROM jsonb_each(hd."custom") WHERE jsonb_typeof(value) != 'null'
-				) = 0)`;
-	});
+	// Counting rule (PD-DEC-128): a record's breakdown rows may cross sex, age
+	// and disability (a sex-and-age split) or carry one dimension (a sex-only
+	// split). For each figure, every record contributes one split only: the one
+	// that holds the dimensions needed with the fewest others, summed over the
+	// rest. A record holding two splits is never counted twice.
+	const dsgCtes = dsgSplitCtes(srcTable, srcCol, relocatedOut);
 	const dsg = await rows(sql`
 		WITH RECURSIVE ${fr},
-		dim_rows AS (${sql.join(branches, sql` UNION ALL `)}),
+		${dsgCtes.base},
+		${dsgCtes.chosen("s_sex", ["sex"])},
+		${dsgCtes.chosen("s_age", ["age"])},
+		${dsgCtes.chosen("s_dis", ["disability"])},
+		dim_rows AS (
+			SELECT "record_id", 'sex' AS dimension, sex AS category, val FROM s_sex
+			UNION ALL SELECT "record_id", 'age', age, val FROM s_age
+			UNION ALL SELECT "record_id", 'disability', disability, val FROM s_dis
+		),
+		dim_rec AS (
+			SELECT "record_id", dimension, category, SUM(val) AS val FROM dim_rows GROUP BY 1, 2, 3
+		),
 		dim_records AS (
-			SELECT dimension, COUNT(DISTINCT "record_id") AS n FROM dim_rows GROUP BY 1
+			SELECT dimension, COUNT(DISTINCT "record_id") AS n FROM dim_rec GROUP BY 1
 		)
 		SELECT r.dimension, r.category,
 			SUM(r.val) FILTER (WHERE r.val > 0) AS sum,
-			COUNT(DISTINCT r."record_id") FILTER (WHERE r.val > 0) AS reported,
-			COUNT(DISTINCT r."record_id") FILTER (WHERE r.val = 0) AS zero,
+			COUNT(*) FILTER (WHERE r.val > 0) AS reported,
+			COUNT(*) FILTER (WHERE r.val = 0) AS zero,
 			MAX(dr2.n) AS dim_total,
-			(SELECT COUNT(DISTINCT "record_id") FROM dim_rows) AS any_total,
+			(SELECT COUNT(DISTINCT "record_id") FROM dim_rec) AS any_total,
 			(SELECT COUNT(*) FROM filtered_records) AS records_total
-		FROM dim_rows r
+		FROM dim_rec r
 		JOIN dim_records dr2 ON dr2.dimension = r.dimension
 		GROUP BY 1, 2
 		ORDER BY 1, 2`);
@@ -786,50 +819,53 @@ export async function computeGetImpactPanels5to16(
 		},
 	};
 
-	// People with a disability, by sex: rows that carry a disability other
-	// than "none" and a sex, and no other breakdown.
-	const otherDims = ALL_DSG_DIMS.filter((o) => o !== "sex" && o !== "disability").map((o) =>
-		sql.raw(`hd."${o}" IS NULL`),
-	);
+	// People with a disability (any type other than "none"), by sex and by
+	// age, under the same counting rule (PD-DEC-128 item 4).
 	const dis = await rows(sql`
 		WITH RECURSIVE ${fr},
+		${dsgCtes.base},
+		${dsgCtes.chosen("s_ds", ["disability", "sex"])},
+		${dsgCtes.chosen("s_da", ["disability", "age"])},
 		dis_rows AS (
-			SELECT hd."record_id", hd."sex"::text AS sex, ${srcCol} AS val
-			FROM filtered_records fr
-			JOIN "human_dsg" hd ON hd."record_id" = fr.record_id
-			JOIN ${srcTable} t ON t."dsg_id" = hd."id"
-			WHERE hd."disability" IS NOT NULL AND hd."disability"::text <> 'none'
-				AND hd."sex" IS NOT NULL
-				AND ${sql.join(otherDims, sql` AND `)}
-				AND ${srcCol} IS NOT NULL
-				${relocatedOut}
-				AND (hd."custom" IS NULL OR hd."custom" = '{}'::jsonb OR (
-					SELECT COUNT(*) FROM jsonb_each(hd."custom") WHERE jsonb_typeof(value) != 'null'
-				) = 0)
+			SELECT "record_id", 'sex' AS dimension, sex AS category, val FROM s_ds WHERE disability <> 'none'
+			UNION ALL SELECT "record_id", 'age', age, val FROM s_da WHERE disability <> 'none'
+		),
+		dis_rec AS (
+			SELECT "record_id", dimension, category, SUM(val) AS val FROM dis_rows GROUP BY 1, 2, 3
+		),
+		dis_records AS (
+			SELECT dimension, COUNT(DISTINCT "record_id") AS n FROM dis_rec GROUP BY 1
 		)
-		SELECT sex,
-			SUM(val) FILTER (WHERE val > 0) AS sum,
-			COUNT(DISTINCT "record_id") FILTER (WHERE val > 0) AS reported,
-			COUNT(DISTINCT "record_id") FILTER (WHERE val = 0) AS zero,
-			(SELECT COUNT(DISTINCT "record_id") FROM dis_rows) AS with_breakdown,
+		SELECT r.dimension, r.category,
+			SUM(r.val) FILTER (WHERE r.val > 0) AS sum,
+			COUNT(*) FILTER (WHERE r.val > 0) AS reported,
+			COUNT(*) FILTER (WHERE r.val = 0) AS zero,
+			MAX(d.n) AS with_breakdown,
 			(SELECT COUNT(*) FROM filtered_records) AS records_total
-		FROM dis_rows GROUP BY 1 ORDER BY 1`);
-	const withBreakdown = num(dis[0]?.with_breakdown);
+		FROM dis_rec r JOIN dis_records d ON d.dimension = r.dimension
+		GROUP BY 1, 2 ORDER BY 1, 2`);
+	const disCells = (dimension: "sex" | "age") =>
+		dis
+			.filter((r) => r.dimension === dimension)
+			.map((r) => ({
+				label: dimension === "sex" ? (SEX_LABELS[r.category as string] ?? (r.category as string)) : (r.category as string),
+				cell: measureValue({
+					sum: r.sum as number | string | null,
+					reported: r.reported as number | string,
+					zeroConfirmed: r.zero as number | string,
+					total: r.with_breakdown as number | string,
+				}),
+			}));
+	const disWith = (dimension: "sex" | "age") => num(dis.find((r) => r.dimension === dimension)?.with_breakdown);
 	const disabilityBySex: DisabilityBySexPanel = {
 		effect: measure,
-		rows: dis.map((r) => ({
-			sex: SEX_LABELS[r.sex as string] ?? (r.sex as string),
-			cell: measureValue({
-				sum: r.sum as number | string | null,
-				reported: r.reported as number | string,
-				zeroConfirmed: r.zero as number | string,
-				total: withBreakdown,
-			}),
-		})),
+		rows: disCells("sex").map((r) => ({ sex: r.label, cell: r.cell })),
+		byAge: disCells("age").map((r) => ({ age: r.label, cell: r.cell })),
 		coverage: {
-			recordsWithBreakdown: withBreakdown,
+			recordsWithBreakdown: disWith("sex"),
 			recordsTotal: dis.length ? num(dis[0].records_total) : total,
 		},
+		ageCoverage: { recordsWithBreakdown: disWith("age") },
 	};
 
 	return {

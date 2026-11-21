@@ -185,12 +185,15 @@ describe("getImpactPanels5to16", () => {
 		expect(h1042.destroyed.value).toBe(700);
 		const deaths = p.completeness.rows.find((r) => r.key === "deaths")!;
 		expect([deaths.recordsWith, deaths.recordsTotal]).toEqual([3, 4]);
-		expect(p.disaggregation.rows).toEqual([
-			expect.objectContaining({ dimension: "sex", category: "Female" }),
+		// PD-DEC-128 counting rule: record d's sex-and-disability row now counts
+		// under sex and under disability (it was left out as a two-dimension row).
+		expect(p.disaggregation.rows.map((r) => [r.dimension, r.category, r.cell.value])).toEqual([
+			["disability", "physical_dwarfism", 3],
+			["sex", "Female", 12],
+			["sex", "Male", 3],
 		]);
-		expect(p.disaggregation.rows[0].cell.value).toBe(12);
 		expect(p.disaggregation.coverage).toEqual({
-			recordsWithBreakdown: 1,
+			recordsWithBreakdown: 2,
 			recordsTotal: 4,
 		});
 	});

@@ -32,12 +32,14 @@ import {
 } from "~/utils/disaggregationModels";
 import {
 	ESTIMABLE_MEASURES,
+	pickPopulationSeries,
+	type PopulationSeriesRow,
 	type EstimableMeasure,
 	type EstimatedCell,
 	type EstimatedDisaggregation,
 } from "~/utils/dashboard/estimatedDisaggregation";
 
-/** The reference structure the estimate uses. */
+/** The preferred reference structure; the account's own national series is used when this one is not held (PD-DEC-128). */
 export const ESTIMATE_REFERENCE = {
 	source: "UN DESA World Population Prospects 2024",
 	release: "WPP 2024",
@@ -79,8 +81,8 @@ const est = (v: number | null): EstimatedCell =>
 		? { value: null, state: "suppressed" }
 		: { value: round3(v), state: "estimated" };
 
-const FOOTNOTE = (m: EstimableMeasure) =>
-	`Estimated: the country's sex and age pattern (UN DESA WPP 2024) applied to people ${
+const FOOTNOTE = (m: EstimableMeasure, source: string) =>
+	`Calculated: the country's sex and age pattern (${source}) applied to people ${
 		m === "affected_direct" ? "directly" : "indirectly"
 	} affected. Not recorded data; not for targeting.`;
 
@@ -151,20 +153,34 @@ async function estimateFor(
 			GROUP BY 1, 2, 3`),
 		rows(sql`
 			SELECT extract(year FROM v."period_start")::int AS year,
-				v."indicator_code" AS code, v."value"::float8 AS value
+				v."indicator_code" AS code, v."value"::float8 AS value,
+				s."name" AS source, rl."version" AS release, s."licence" AS licence
 			FROM ref."value" v
 			JOIN ref."release" rl ON rl."id" = v."release_id"
 			JOIN ref."source" s ON s."id" = rl."source_id"
 			WHERE v."country_accounts_id" = ${ctx.countryAccountsId}
 				AND v."division_id" IS NULL
 				AND v."value_state" = 'reported'
-				AND v."indicator_code" ~ '^POP_[FM]_'
-				AND s."name" = ${ESTIMATE_REFERENCE.source}
-				AND rl."version" = ${ESTIMATE_REFERENCE.release}`),
+				AND v."indicator_code" ~ '^POP_[FM]_'`),
 	]);
 
+	// The account's own national series, whatever its source (PD-DEC-128, D46 b).
+	const series = pickPopulationSeries(
+		reference.map((r): PopulationSeriesRow => ({
+			source: String(r.source),
+			release: String(r.release),
+			licence: r.licence == null ? null : String(r.licence),
+			year: num(r.year),
+			code: String(r.code),
+			value: Number(r.value),
+		})),
+		ESTIMATE_REFERENCE,
+	);
+	const chosen = series ?? { ...ESTIMATE_REFERENCE, rows: [] as PopulationSeriesRow[] };
+	const sourceText = `${chosen.source}, ${chosen.release}`;
+
 	const structure = new Map<number, Map<string, number>>();
-	for (const r of reference) {
+	for (const r of chosen.rows) {
 		const y = num(r.year);
 		const m = structure.get(y) ?? new Map<string, number>();
 		m.set(r.code as string, Number(r.value));
@@ -251,11 +267,11 @@ async function estimateFor(
 		female: cell(codesOf("F", () => true)),
 		male: cell(codesOf("M", () => true)),
 		excluded,
-		reference: { ...ESTIMATE_REFERENCE },
-		footnote: FOOTNOTE(measure),
+		reference: { source: chosen.source, release: chosen.release, licence: chosen.licence },
+		footnote: FOOTNOTE(measure, sourceText),
 		notForTargeting: true,
 		meta: {
-			method: `Estimate: for each start year, reported ${measure} in the records in scope multiplied by the country's share of population in each sex and five-year age group that year (${ESTIMATE_REFERENCE.source}, ${ESTIMATE_REFERENCE.release}), then summed; rounded to three significant figures. Shown in four named models (DELTA, SFM, UN, life-stage); where a band edge falls inside a five-year group (18 in 15-19) the group is split evenly across its five years and the band is marked split. Left out and counted: Biological records, records under review, records with no start year or before ${FIRST_REFERENCE_YEAR}, and years with no reference structure. Deaths, missing, injured and displaced are not estimated. Not recorded data; not for targeting.`,
+			method: `For each start year, reported ${measure} in the records in scope multiplied by the country's share of population in each sex and five-year age group that year (${sourceText}), then summed; rounded to three significant figures. Shown in four named models (DELTA, SFM, UN, life-stage); where a band edge falls inside a five-year group (18 in 15-19) the group is split evenly across its five years and the band is marked split. Left out and counted: Biological records, records under review, records with no start year or before ${FIRST_REFERENCE_YEAR}, and years with no reference structure. Deaths, missing, injured and displaced are not estimated. Not recorded data; not for targeting.`,
 			notApplied,
 		},
 	};

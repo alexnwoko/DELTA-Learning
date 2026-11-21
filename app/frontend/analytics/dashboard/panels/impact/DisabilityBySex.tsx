@@ -1,7 +1,9 @@
-// People with a disability, by sex (change request tracker, 2026-11-19; slide
-// 3 #16): one bar per sex for the chosen effect, beside the sex and age
-// estimate. Reported figures only. When no record in scope carries a
-// disability breakdown, the panel says so in words instead of drawing bars.
+// People with a disability, by sex and by age group (change request tracker,
+// 2026-11-19, slide 3 #16; PD-DEC-128 item 4): reported figures of the
+// chosen effect, beside the sex and age panels. A record's split may cross
+// sex, age and disability; each record counts once (the loader's counting
+// rule). Where no record splits disability by age, the panel shows sex only
+// and says so; with no disability split at all, one line in words.
 import type { ViewContext } from "~/frontend/context";
 import type { DisabilityBySexPanel } from "~/utils/dashboard/impactPanels5to16";
 import type { PanelMeta } from "~/utils/dashboard/impactPanels";
@@ -12,7 +14,11 @@ import type { DashboardPanel } from "../../types";
 import { effectLabel } from "./panels5to16";
 
 export function disabilityExport(p: DisabilityBySexPanel, meta: PanelMeta): PanelExport {
-	return { rows: p.rows.map((r) => cellRow(r.sex, r.cell)), method: meta.method, notes: panelNotes(meta) };
+	return {
+		rows: [...p.rows.map((r) => cellRow(r.sex, r.cell, "Sex")), ...p.byAge.map((r) => cellRow(r.age, r.cell, "Age"))],
+		method: meta.method,
+		notes: panelNotes(meta),
+	};
 }
 
 export function disabilityBySexPanel(
@@ -22,7 +28,7 @@ export function disabilityBySexPanel(
 	common: { source: string; scope: string; provisional: boolean },
 ): DashboardPanel {
 	const t = (code: string, msg: string, r?: Record<string, unknown>) => ctx.t({ code, msg }, r);
-	const title = t("dashboard.disability_by_sex", "Disability and sex disaggregation");
+	const title = t("dashboard.disability_by_sex_age", "Disability by sex and age");
 	const exportData = disabilityExport(p, meta);
 	const measure = effectLabel(ctx.t, p.effect);
 	return {
@@ -39,8 +45,20 @@ export function disabilityBySexPanel(
 						{t("dashboard.disability_none", "No record in scope reports {measure} by disability and sex.", { measure: measure.toLowerCase() })}
 					</p>
 				) : (
-					<RowBars ctx={ctx} label={title} order="given"
-						rows={p.rows.map((r) => ({ key: r.sex, label: r.sex, bars: [{ cell: r.cell }] }))} />
+					<>
+						<h4 className="m-0 text-sm font-semibold">{t("dashboard.dim_sex", "Sex")}</h4>
+						<RowBars ctx={ctx} label={`${title}: ${t("dashboard.dim_sex", "Sex")}`} order="given"
+							rows={p.rows.map((r) => ({ key: `sex-${r.sex}`, label: r.sex, bars: [{ cell: r.cell }] }))} />
+						<h4 className="m-0 text-sm font-semibold">{t("dashboard.dim_age", "Age")}</h4>
+						{p.ageCoverage.recordsWithBreakdown === 0 ? (
+							<p className="m-0 text-sm text-brand-text-muted">
+								{t("dashboard.disability_no_age", "No record in scope splits {measure} of people with a disability by age.", { measure: measure.toLowerCase() })}
+							</p>
+						) : (
+							<RowBars ctx={ctx} label={`${title}: ${t("dashboard.dim_age", "Age")}`} order="given"
+								rows={p.byAge.map((r) => ({ key: `age-${r.age}`, label: r.age, bars: [{ cell: r.cell }] }))} />
+						)}
+					</>
 				)}
 			</ChartFrame>
 		),

@@ -75,3 +75,42 @@ export interface EstimatedDisaggregation {
 	notForTargeting: true;
 	meta: PanelMeta;
 }
+
+/** One national population release held for the account, with its rows. */
+export interface PopulationSeriesRow {
+	source: string;
+	release: string;
+	licence: string | null;
+	year: number;
+	code: string;
+	value: number;
+}
+
+/**
+ * The national population series the sex and age split uses (PD-DEC-128,
+ * D46 b): the account's own series whatever its source, so a training or
+ * national series works as well as UN DESA WPP 2024. When several releases
+ * are held, the preferred one (WPP 2024) wins, then the release with the
+ * most rows, then the later release name. The chosen source is named in the
+ * footnote and the CSV.
+ */
+export function pickPopulationSeries(
+	rows: readonly PopulationSeriesRow[],
+	preferred: { source: string; release: string },
+): { source: string; release: string; licence: string; rows: PopulationSeriesRow[] } | null {
+	const byRelease = new Map<string, PopulationSeriesRow[]>();
+	for (const r of rows) {
+		const k = `${r.source}\u0000${r.release}`;
+		const list = byRelease.get(k) ?? [];
+		list.push(r);
+		byRelease.set(k, list);
+	}
+	if (byRelease.size === 0) return null;
+	const ranked = [...byRelease.values()].sort((a, b) => {
+		const pa = a[0].source === preferred.source && a[0].release === preferred.release ? 1 : 0;
+		const pb = b[0].source === preferred.source && b[0].release === preferred.release ? 1 : 0;
+		return pb - pa || b.length - a.length || b[0].release.localeCompare(a[0].release);
+	});
+	const best = ranked[0];
+	return { source: best[0].source, release: best[0].release, licence: best[0].licence ?? "", rows: best };
+}

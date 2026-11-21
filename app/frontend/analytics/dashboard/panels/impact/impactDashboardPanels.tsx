@@ -32,8 +32,9 @@ import { impactPanels5to16 } from "./panels5to16";
  */
 export const IMPACT_LAYOUT: readonly string[] = [
 	"impact-1", "impact-7", // Human effects at a glance | Disaster impacts by division
-	"impact-4", "impact-estimated", // Disaster impacts by hazard | Estimated sex and age split
-	"impact-disability", "impact-10", // Disability by sex | Houses destroyed and damaged
+	"impact-4", "impact-10", // Disaster impacts by hazard | Houses destroyed and damaged
+	"impact-estimated", "impact-16", // Sex and Age Disaggregation | Reported sex and age disaggregation (PD-DEC-128)
+	"impact-disability", // Disability by sex and age, full width, under the two sex and age panels
 	"impact-9", // People displaced, evacuated and relocated, full width
 	"impact-hazard-month", // Hazard by month, full width (13 columns)
 ];
@@ -43,16 +44,17 @@ export const IMPACT_LAYOUT: readonly string[] = [
  * year (repeats At a glance), hazard by human effect (repeats the hazard
  * ranking), hazard by sector (kept on Sectors), coverage and completeness,
  * largest records, reporting sources and money (damage, losses and the cost
- * section). Panel 16 stays off: the estimated split and the disability panel
- * carry sex, age and disability.
+ * section). Panel 16 is back as the reported sex and age panel (PD-DEC-128).
  */
 export const IMPACT_DROPPED: readonly string[] = [
-	"impact-2", "impact-3", "impact-6", "impact-8", "impact-11", "impact-12", "impact-16", "impact-18", "impact-cost",
+	"impact-2", "impact-3", "impact-6", "impact-8", "impact-11", "impact-12", "impact-18", "impact-cost",
 ];
 
 /** Places each panel by IMPACT_LAYOUT; the rest follow, under "Show more". */
 export function arrangeImpactPanels(panels: DashboardPanel[], keepOffPage = false): DashboardPanel[] {
-	return arrangeByLayout(panels, IMPACT_LAYOUT, keepOffPage ? [] : IMPACT_DROPPED).map((p) => (p.id === "impact-9" ? { ...p, wide: true } : p));
+	return arrangeByLayout(panels, IMPACT_LAYOUT, keepOffPage ? [] : IMPACT_DROPPED).map((p) =>
+		p.id === "impact-9" || p.id === "impact-disability" ? { ...p, wide: true } : p,
+	);
 }
 
 export function impactDashboardPanels(

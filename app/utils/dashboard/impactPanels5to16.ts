@@ -151,7 +151,11 @@ export interface DisaggregationPanel {
 export interface DisabilityBySexPanel {
 	effect: QueryHumanEffect;
 	rows: { sex: string; cell: PanelCell }[];
+	/** People with a disability by age group (PD-DEC-128 item 4); empty when no record splits disability by age. */
+	byAge: { age: string; cell: PanelCell }[];
 	coverage: { recordsWithBreakdown: number; recordsTotal: number };
+	/** Records whose disability split carries an age. */
+	ageCoverage: { recordsWithBreakdown: number };
 }
 
 /** The loader's answer for Disaster impact panels 5 to 16. */
@@ -420,7 +424,12 @@ export const IMPACT_PANELS_5TO16_FIXTURE: ImpactPanels5to16 = {
 			{ sex: "Male", cell: c(5, "reported", 2, 2) },
 			{ sex: "Other", cell: c(null, "not_reported", 0, 2) },
 		],
+		byAge: [
+			{ age: "0-14", cell: c(2, "reported", 1, 2) },
+			{ age: "15-64", cell: c(6, "reported", 2, 2) },
+		],
 		coverage: { recordsWithBreakdown: 2, recordsTotal: 543 },
+		ageCoverage: { recordsWithBreakdown: 2 },
 	},
 	disaggregation: {
 		effect: "deaths",

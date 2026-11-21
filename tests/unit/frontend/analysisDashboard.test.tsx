@@ -281,15 +281,16 @@ describe("Disaster impact layout (Alex, 2026-10-18)", () => {
 		const shown = all.filter((p) => !p.more && p.id !== "impact-5");
 		expect(shown.map((p) => p.title)).toEqual([
 			"Human effects at a glance", "Disaster impacts by division",
-			"Disaster impacts by hazard",
-			"Disability and sex disaggregation", "Houses destroyed and damaged",
+			"Disaster impacts by hazard", "Houses destroyed and damaged",
+			"Reported sex and age disaggregation",
+			"Disability by sex and age",
 			"People displaced, evacuated and relocated",
 		]);
 	});
 
-	it("puts the estimated split in row 2, right, when it has data", async () => {
+	it("puts the calculated split beside the reported one in row 3, when it has data (PD-DEC-128)", async () => {
 		const { IMPACT_LAYOUT } = await import("~/frontend/analytics/dashboard/panels/impact/impactDashboardPanels");
-		expect(IMPACT_LAYOUT.slice(0, 4)).toEqual(["impact-1", "impact-7", "impact-4", "impact-estimated"]);
+		expect(IMPACT_LAYOUT.slice(4, 7)).toEqual(["impact-estimated", "impact-16", "impact-disability"]);
 		expect(IMPACT_LAYOUT.slice(-2)).toEqual(["impact-9", "impact-hazard-month"]);
 	});
 
@@ -319,7 +320,7 @@ describe("Disaster impact panels 5 to 16 on the example payload", () => {
 
 	it("puts only the kept panels on the page, with export data, and no Features Coming Soon (change request tracker, 2026-11-19)", () => {
 		const drawn = page.filter((p) => !p.gap);
-		expect(drawn.map((p) => p.n).sort((a, b) => a - b)).toEqual([1, 4, 5, 7, 9, 10, 13, 14, 15, 32]);
+		expect(drawn.map((p) => p.n).sort((a, b) => a - b)).toEqual([1, 4, 5, 7, 9, 10, 13, 14, 15, 16, 32]);
 		expect(drawn.every((p) => p.render && p.exportData)).toBe(true);
 		expect(page.filter((p) => p.gap)).toEqual([]);
 	});
@@ -379,8 +380,8 @@ describe("Disaster impact panels 5 to 16 on the example payload", () => {
 		expect(h).toContain("Intensive (records at or above the threshold)");
 	});
 
-	it("16 is off the page, and 9 takes its row at full width (Alex, 2026-11-03)", () => {
-		expect(page.find((p) => p.n === 16)).toBeUndefined();
+	it("16 is back as the reported panel (PD-DEC-128), and 9 takes its row at full width", () => {
+		expect(page.find((p) => p.n === 16)?.more).toBe(false);
 		expect(page.find((p) => p.id === "impact-9")?.wide).toBe(true);
 	});
 });

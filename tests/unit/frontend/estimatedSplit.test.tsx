@@ -9,6 +9,8 @@ import type { ViewContext } from "~/frontend/context";
 import type { EstimatedDisaggregation } from "~/utils/dashboard/estimatedDisaggregation";
 import { createMockTranslator } from "~/utils/translator";
 
+// Visible text only: tags and attributes out.
+const text = (h: string) => h.replace(/<[^>]*>/g, " ");
 const ctx = { t: createMockTranslator(), lang: "en", url: (p: string) => `/en/${p}` } as unknown as ViewContext;
 const e = (value: number | null) => ({ value, state: value === null ? ("suppressed" as const) : ("estimated" as const) });
 const D: EstimatedDisaggregation = {
@@ -62,16 +64,20 @@ describe("estimated sex and age split", () => {
 	const panel = estimatedSplitPanel(ctx, D);
 	const html = renderToString(<>{panel.render!()}</>).replace(/<!-- -->/g, "");
 
-	it("hatches every estimated bar and tags the panel Estimated", () => {
+	it("hatches every calculated bar, and shows no word 'estimate' on screen (PD-DEC-128)", () => {
 		expect(html).toContain('fill="url(#est-hatch)"');
-		expect(html).toMatch(/uppercase[^>]*>Estimated<\/span>/);
+		expect(text(html)).not.toMatch(/estimat/i);
+	});
+
+	it("says on screen how the figures are made, naming the population source (PD-DEC-128)", () => {
+		expect(html).toContain("Calculated from the reported total and the national population pattern (UN DESA WPP, 2024).");
 	});
 
 	it("opens on the DELTA model, names it, and offers the four models (Alex, 2026-10-22)", () => {
 		expect(pickModel(D, null)?.id).toBe("delta");
 		expect(pickModel(D, "un")?.id).toBe("un");
-		expect(html).toContain('aria-label="Sex and Age Disaggregation (Estimate), DELTA disaggregation"');
-		expect(html).toContain("DELTA disaggregation: the estimated sex and age split of people directly affected.");
+		expect(html).toContain('aria-label="Sex and Age Disaggregation, DELTA disaggregation"');
+		expect(html).toContain("DELTA disaggregation: the sex and age split of people directly affected.");
 		expect(html).toContain("Disaggregation model:");
 		expect(html).toContain('aria-label="Disaggregation model"');
 		expect(html).toContain('aria-label="UN disaggregation"');
@@ -115,17 +121,17 @@ describe("estimated sex and age split", () => {
 		expect(csv).not.toContain("800");
 	});
 
-	it("downloads its own CSV with an estimated state on each row and the footnote", () => {
-		const csv = estimatedSplitCsv(D, "Estimated sex and age split");
-		expect(csv).toContain("Estimated sex and age split,0-4,female,800,estimated");
-		expect(csv).toContain("Estimated sex and age split,80+,female,,suppressed");
+	it("downloads its own CSV with a calculated state on each row and the footnote", () => {
+		const csv = estimatedSplitCsv(D, "Sex and Age Disaggregation");
+		expect(csv).toContain("Sex and Age Disaggregation,0-4,female,800,calculated");
+		expect(csv).toContain("Sex and Age Disaggregation,80+,female,,suppressed");
 		expect(csv).toContain(D.footnote);
 	});
 
 	it("says why a measure is refused, with no figures", () => {
 		const refused = { ...D, refused: { measure: "deaths", reason: "deaths are not split by a population structure" } };
 		const h = renderToString(<>{estimatedSplitPanel(ctx, refused).render!()}</>).replace(/<!-- -->/g, "");
-		expect(h).toContain("No estimate for deaths: deaths are not split by a population structure");
+		expect(h).toContain("No sex and age split for deaths: deaths are not split by a population structure");
 		expect(h).not.toContain("est-hatch\"");
 	});
 });

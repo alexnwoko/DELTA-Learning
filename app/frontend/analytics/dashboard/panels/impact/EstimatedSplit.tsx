@@ -23,13 +23,13 @@ import type { DashboardPanel } from "../../types";
 
 const est = (c: EstimatedCell) => (c.state === "estimated" && c.value !== null ? c.value : null);
 
-/** The estimates as their own CSV: an "estimated" column on every row, the footnote last. */
+/** The split as its own CSV: a state on every row ("calculated", never "reported"; PD-DEC-128), the footnote naming the population source last. */
 export function estimatedSplitCsv(d: EstimatedDisaggregation, title: string): string {
 	const q = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
 	const rows: string[] = ["panel,group,sex,value,state"];
 	for (const g of d.groups) {
 		for (const [sex, c] of [["female", g.female], ["male", g.male]] as const) {
-			rows.push([title, g.group, sex, c.value === null ? "" : String(Math.round(c.value)), c.state].map(q).join(","));
+			rows.push([title, g.group, sex, c.value === null ? "" : String(Math.round(c.value)), c.state === "estimated" ? "calculated" : c.state].map(q).join(","));
 		}
 	}
 	rows.push("", q(d.footnote), q("Not a basis for targeting."));
@@ -133,12 +133,12 @@ function Pyramid({ ctx, model, label }: { ctx: ViewContext; model: Model; label:
 						<text x={MID} y={y + bar / 2 + 4} textAnchor="middle" fill="currentColor">{`${g.key}${mark}`}</text>
 						{g.female !== null && (
 							<rect x={MID - LABEL / 2 - w(g.female)} y={y + 1} width={w(g.female)} height={bar} rx={2} fill="url(#est-hatch)">
-								<title>{`${g.label}${mark}, ${t("dashboard.female", "Female")}: ${pct(g.female)} ${t("dashboard.of_total", "of the total")}${capped(g.female)} (${t("dashboard.estimated", "Estimated")})`}</title>
+								<title>{`${g.label}${mark}, ${t("dashboard.female", "Female")}: ${pct(g.female)} ${t("dashboard.of_total", "of the total")}${capped(g.female)}`}</title>
 							</rect>
 						)}
 						{g.male !== null && (
 							<rect x={MID + LABEL / 2} y={y + 1} width={w(g.male)} height={bar} rx={2} fill="url(#est-hatch)">
-								<title>{`${g.label}${mark}, ${t("dashboard.male", "Male")}: ${pct(g.male)} ${t("dashboard.of_total", "of the total")}${capped(g.male)} (${t("dashboard.estimated", "Estimated")})`}</title>
+								<title>{`${g.label}${mark}, ${t("dashboard.male", "Male")}: ${pct(g.male)} ${t("dashboard.of_total", "of the total")}${capped(g.male)}`}</title>
 							</rect>
 						)}
 						{/* A bar past the axis edge is clamped and says its value at the edge (Analytics, 2026-10-22). */}
@@ -172,20 +172,16 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 						</span>
 					)}
 					{title}
-					{/* The figures are estimates: the tag says so beside the title. */}
-					<span className="rounded-full border border-data-dashboard-border bg-data-dashboard-tint px-2 py-0.5 text-xs font-bold uppercase tracking-wide">
-						{t("dashboard.estimated", "Estimated")}
-					</span>
 				</h3>
 				{!d.refused && (
 					<Button data-print="hide" className={SECONDARY_BUTTON_SM}
-						onPress={() => saveBlob(new Blob([estimatedSplitCsv(d, title)], { type: "text/csv;charset=utf-8" }), "delta-estimated-sex-age-split.csv")}>
-						{t("dashboard.download_estimates", "Download estimates (CSV)")}
+						onPress={() => saveBlob(new Blob([estimatedSplitCsv(d, title)], { type: "text/csv;charset=utf-8" }), "delta-sex-age-split.csv")}>
+						{t("dashboard.download_split", "Download (CSV)")}
 					</Button>
 				)}
 			</div>
 			{d.refused ? (
-				<p className="m-0 text-sm">{t("dashboard.estimate_refused", "No estimate for {measure}: {reason}", { measure: d.refused.measure, reason: d.refused.reason })}</p>
+				<p className="m-0 text-sm">{t("dashboard.split_refused", "No sex and age split for {measure}: {reason}", { measure: d.refused.measure, reason: d.refused.reason })}</p>
 			) : (
 				<>
 					{model && (
@@ -210,11 +206,17 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
 							</ToggleButtonGroup>
 							{/* What the buttons and the chart show (change request tracker, DI-03). */}
 							<p className="m-0 text-xs text-brand-text-muted">
-								{t("dashboard.model_named_measure", "{name}: the estimated sex and age split of {measure}.", {
+								{t("dashboard.model_split_measure", "{name}: the sex and age split of {measure}.", {
 									name: model.name,
 									measure: d.measure === "affected_direct" ? t("dashboard.people_directly_affected", "people directly affected") : t("dashboard.people_indirectly_affected", "people indirectly affected"),
 								})}{" "}
 								{t(...MODEL_EXPLAIN[model.id])}
+							</p>
+							{/* How the figures are made, without the word "estimate" (PD-DEC-128; Alex: the figures must not read as unverified, and the method stays visible). */}
+							<p className="m-0 text-xs text-brand-text-muted">
+								{t("dashboard.split_calculated", "Calculated from the reported total and the national population pattern ({source}).", {
+									source: `${d.reference.source}, ${d.reference.release}`,
+								})}
 							</p>
 							<Pyramid ctx={ctx} model={model} label={t("dashboard.pyramid_label", "{title}, {model}", { title, model: model.name })} />
 							{/* Counts per band, for the models with a few wide bands. */}
@@ -250,6 +252,6 @@ function EstimatedSplitView({ ctx, d, title }: { ctx: ViewContext; d: EstimatedD
  * reported data only, and estimates download from the panel itself.
  */
 export function estimatedSplitPanel(ctx: ViewContext, d: EstimatedDisaggregation): DashboardPanel {
-	const title = ctx.t({ code: "dashboard.estimated_split", msg: "Sex and Age Disaggregation (Estimate)" });
+	const title = ctx.t({ code: "dashboard.sex_age_split", msg: "Sex and Age Disaggregation" });
 	return { id: "impact-estimated", n: 30, title, render: () => <EstimatedSplitView ctx={ctx} d={d} title={title} /> };
 }

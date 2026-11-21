@@ -135,7 +135,7 @@ describe("getEstimatedDisaggregation", () => {
 		expect(p.byModel[2].bands).toHaveLength(21);
 	});
 
-	it("counts what it leaves out, and labels the result as an estimate not for targeting", async () => {
+	it("counts what it leaves out, and labels the result as calculated, naming its source, not for targeting (PD-DEC-128)", async () => {
 		const p = await getEstimatedDisaggregation(DEFAULT_QUERY, ctx());
 		expect(p.excluded).toEqual({
 			biological: 1,
@@ -145,7 +145,9 @@ describe("getEstimatedDisaggregation", () => {
 			noReference: 1,
 		});
 		expect(p.notForTargeting).toBe(true);
-		expect(p.footnote).toContain("Estimated");
+		expect(p.footnote).toContain("Calculated");
+		expect(p.footnote).toContain(`${ESTIMATE_REFERENCE.source}, ${ESTIMATE_REFERENCE.release}`);
+		expect(p.footnote).toContain("Not recorded data");
 		expect(p.footnote).toContain("not for targeting");
 		expect(p.reference).toEqual(ESTIMATE_REFERENCE);
 	});
