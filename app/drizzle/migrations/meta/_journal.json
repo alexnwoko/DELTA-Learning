@@ -547,6 +547,13 @@
       "when": 1792749600000,
       "tag": "20261117100000_hips_2025_legacy_name_clean",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1792836000000,
+      "tag": "20261122100000_geo_date_functions_parallel_restricted",
+      "breakpoints": true
     }
   ]
 }
