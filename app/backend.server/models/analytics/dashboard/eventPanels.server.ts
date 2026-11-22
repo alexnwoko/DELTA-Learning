@@ -142,7 +142,7 @@ async function computeGetEventPanels1to7(
 	const [events, perEvent, overall, scope, labels] = await Promise.all([
 		rows(sql`WITH ${ev} SELECT * FROM ev`),
 		rows(sql`
-			WITH RECURSIVE ${ev}, ${lr}, ${measurePartsCtes}, ${housesCte},
+			WITH RECURSIVE ${ev}, ${lr}, ${measurePartsCtes()}, ${housesCte},
 			l1 AS (
 				SELECT d."id", d."id" AS l1_id FROM "division" d
 				WHERE d."level" = ${showByLevel(query)} AND d."country_accounts_id" = ${ctx.countryAccountsId}
@@ -164,7 +164,7 @@ async function computeGetEventPanels1to7(
 			LEFT JOIN houses h ON h."record_id" = fr.record_id
 			GROUP BY fr.event_id`),
 		rows(sql`
-			WITH ${ev}, ${lr}, ${measurePartsCtes}
+			WITH ${ev}, ${lr}, ${measurePartsCtes()}
 			SELECT ${humanEffectMeasuresSelect()}
 			FROM filtered_records fr
 			LEFT JOIN "human_category_presence" hcp ON hcp."record_id" = fr.record_id

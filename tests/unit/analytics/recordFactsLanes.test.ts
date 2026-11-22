@@ -4,7 +4,7 @@ import * as db from "~/db.server";
 import {
 	executeAnalytics,
 	executeLookup,
-	FACTS_LANES,
+	factsLanes,
 	poolHasSpare,
 	withRecordFacts,
 	type HazardFilters,
@@ -38,6 +38,20 @@ describe("poolHasSpare", () => {
 	});
 });
 
+describe("factsLanes", () => {
+	it("is one lane unless the server is set to more", () => {
+		expect(factsLanes(undefined)).toBe(1);
+		expect(factsLanes("")).toBe(1);
+		expect(factsLanes("abc")).toBe(1);
+	});
+	it("takes 1 to 3 lanes from DASHBOARD_FACTS_LANES", () => {
+		expect(factsLanes("2")).toBe(2);
+		expect(factsLanes("3")).toBe(3);
+		expect(factsLanes("9")).toBe(3);
+		expect(factsLanes("0")).toBe(1);
+	});
+});
+
 describe("withRecordFacts lane gating", () => {
 	const filters: HazardFilters = {
 		countryAccountsId: "c1",
@@ -53,6 +67,7 @@ describe("withRecordFacts lane gating", () => {
 
 	afterEach(() => {
 		vi.restoreAllMocks();
+		vi.unstubAllEnvs();
 		(db.dr as any).$client = realClient;
 	});
 
@@ -70,13 +85,21 @@ describe("withRecordFacts lane gating", () => {
 		return { spy, txs };
 	}
 
-	it("opens all lanes when the pool has spare connections", async () => {
+	it("opens one lane by default", async () => {
 		const { spy } = fakeDb(pool(0, 0));
 		await withRecordFacts(filters, async () => "ok");
-		expect(spy).toHaveBeenCalledTimes(FACTS_LANES);
+		expect(spy).toHaveBeenCalledTimes(1);
+	});
+
+	it("opens all lanes set when the pool has spare connections", async () => {
+		vi.stubEnv("DASHBOARD_FACTS_LANES", "3");
+		const { spy } = fakeDb(pool(0, 0));
+		await withRecordFacts(filters, async () => "ok");
+		expect(spy).toHaveBeenCalledTimes(3);
 	});
 
 	it("opens only lane 0 when the pool is busy, and the view completes", async () => {
+		vi.stubEnv("DASHBOARD_FACTS_LANES", "3");
 		const { spy } = fakeDb(pool(9, 0));
 		await expect(withRecordFacts(filters, async () => "ok")).resolves.toBe(
 			"ok",
@@ -85,6 +108,7 @@ describe("withRecordFacts lane gating", () => {
 	});
 
 	it("opens only lane 0 when requests are already waiting", async () => {
+		vi.stubEnv("DASHBOARD_FACTS_LANES", "3");
 		const { spy } = fakeDb(pool(3, 0, 2));
 		await withRecordFacts(filters, async () => "ok");
 		expect(spy).toHaveBeenCalledTimes(1);
@@ -99,7 +123,7 @@ describe("withRecordFacts lane gating", () => {
 		});
 		expect(spy).toHaveBeenCalledTimes(1);
 		expect(execute).not.toHaveBeenCalled();
-		// 7 statements build the facts, then the lookup and the analytics query
-		expect(txs[0].execute.mock.calls.length).toBe(9);
+		// 13 statements build the facts, then the lookup and the analytics query
+		expect(txs[0].execute.mock.calls.length).toBe(15);
 	});
 });

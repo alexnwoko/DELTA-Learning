@@ -193,7 +193,7 @@ async function groupedMeasures(
 		: sql``;
 	return (
 		await rows(sql`
-		WITH RECURSIVE ${humanEffectsFilteredRecords(filters)}${divs}, ${measurePartsCtes}
+		WITH RECURSIVE ${humanEffectsFilteredRecords(filters)}${divs}, ${measurePartsCtes()}
 		SELECT ${keys}, ${humanEffectMeasuresSelect()}
 		FROM filtered_records fr
 		${divJoin}
@@ -324,7 +324,7 @@ export async function computeGetImpactPanels5to16(
 
 	// Houses, people moved and the per-record figures, by HIPs type.
 	const typeExtras = await rows(sql`
-		WITH RECURSIVE ${fr}, ${measurePartsCtes}, ${housesCte}
+		WITH RECURSIVE ${fr}, ${measurePartsCtes()}, ${housesCte}
 		SELECT NULLIF(rec."hip_type_id", '') AS hip_type_id,
 			SUM(h.td) FILTER (WHERE h.td > 0) AS td_sum,
 			COUNT(*) FILTER (WHERE h.td > 0) AS td_reported,

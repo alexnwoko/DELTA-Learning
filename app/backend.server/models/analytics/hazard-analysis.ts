@@ -268,8 +268,19 @@ const FACTS_LEGACY_KEYS = [
 	"nescuelas",
 ] as const;
 
-/** Connections that each hold a copy of the records in scope. */
-export const FACTS_LANES = 3;
+/**
+ * Most connections that each hold a copy of the records in scope. Every lane
+ * builds the same copy, so extra lanes only pay off when the database has
+ * spare cores: on a 2-core server three lanes made the largest tenant's first
+ * view slower (26.5 s against 21.0 s with one lane, 2026-11-22). One lane by
+ * default; DASHBOARD_FACTS_LANES (1 to 3) raises it on a bigger server.
+ */
+export const FACTS_LANES_MAX = 3;
+export function factsLanes(env: string | undefined = process.env.DASHBOARD_FACTS_LANES): number {
+	const n = Number.parseInt(env ?? "", 10);
+	if (!Number.isFinite(n)) return 1;
+	return Math.min(FACTS_LANES_MAX, Math.max(1, n));
+}
 
 /** Pool connections an extra lane leaves free for other requests. */
 export const FACTS_POOL_RESERVE = 2;
@@ -308,28 +319,28 @@ export function poolHasSpare(
 /** Copies the records in scope, slimmed, into temp tables on this connection. */
 async function buildRecordFacts(tx: FactsTx, filters: HazardFilters) {
 	await tx.execute(sql`SET LOCAL jit = off`);
-	const fr = humanEffectsFilteredRecords(filters);
 	const legacy = sql.join(
 		FACTS_LEGACY_KEYS.map(
-			(k) => sql`${k}::text, r."legacy_data" -> ${k}::text`,
+			(k) => sql`${k}::text, dr."legacy_data" -> ${k}::text`,
 		),
 		sql`, `,
 	);
 	await tx.execute(sql`
 		CREATE TEMP TABLE "disaster_records" ON COMMIT DROP AS
-		WITH RECURSIVE ${fr}
-		SELECT r."id", r."country_accounts_id", r."approvalStatus",
-			r."start_date", r."end_date", r."hip_type_id", r."hip_cluster_id",
-			r."hip_hazard_id", r."disaster_event_id",
+		SELECT dr."id", dr."country_accounts_id", dr."approvalStatus",
+			dr."start_date", dr."end_date", dr."hip_type_id", dr."hip_cluster_id",
+			dr."hip_hazard_id", dr."disaster_event_id",
+			${recordFlagsColumn("dr")} AS "pflags",
 			jsonb_strip_nulls(jsonb_build_object(
 				'migration', jsonb_strip_nulls(jsonb_build_object(
-					'plausibility_flags', r."legacy_data" -> 'migration' -> 'plausibility_flags',
-					'retired', r."legacy_data" -> 'migration' -> 'retired'
+					'plausibility_flags', dr."legacy_data" -> 'migration' -> 'plausibility_flags',
+					'retired', dr."legacy_data" -> 'migration' -> 'retired'
 				)),
 				${legacy}
 			)) AS "legacy_data"
-		FROM public."disaster_records" r
-		JOIN filtered_records f ON f.record_id = r."id"`);
+		-- One pass: the scope condition and the slim copy read each row once.
+		FROM public."disaster_records" dr
+		WHERE ${recordsInScope(filters)}`);
 	await tx.execute(sql`CREATE INDEX ON pg_temp."disaster_records" ("id")`);
 	await tx.execute(sql`
 		CREATE TEMP TABLE "human_category_presence" ON COMMIT DROP AS
@@ -340,11 +351,26 @@ async function buildRecordFacts(tx: FactsTx, filters: HazardFilters) {
 	);
 	await tx.execute(sql`ANALYZE pg_temp."disaster_records"`);
 	await tx.execute(sql`ANALYZE pg_temp."human_category_presence"`);
+	// The displaced parts and flagged fields of every record in scope, once;
+	// measurePartsCtes reads them back instead of recomputing them per query.
+	const scopeCte = sql`filtered_records AS (
+		SELECT dr."id" AS record_id, dr."pflags" AS pflags FROM pg_temp."disaster_records" dr
+	)`;
+	await tx.execute(sql`
+		CREATE TEMP TABLE "facts_disp_parts" ON COMMIT DROP AS
+		WITH ${scopeCte}, ${displacedPartsCte} SELECT * FROM disp_parts`);
+	await tx.execute(sql`
+		CREATE TEMP TABLE "facts_flag_fields" ON COMMIT DROP AS
+		WITH ${scopeCte}, ${flagFieldsCte} SELECT * FROM flag_fields`);
+	await tx.execute(sql`CREATE INDEX ON pg_temp."facts_disp_parts" ("record_id")`);
+	await tx.execute(sql`CREATE INDEX ON pg_temp."facts_flag_fields" ("record_id")`);
+	await tx.execute(sql`ANALYZE pg_temp."facts_disp_parts"`);
+	await tx.execute(sql`ANALYZE pg_temp."facts_flag_fields"`);
 }
 
 /**
  * Runs fn with the records in scope of `filters` computed once per lane: up
- * to FACTS_LANES read transactions each hold a slim temp copy of the records
+ * factsLanes() read transactions each hold a slim temp copy of the records
  * (temp tables shadow the public ones), and fn's queries go to the least busy
  * lane. fn starts on the first lane. The others open only when the pool has
  * spare connections (poolHasSpare), and fn's lookups run on its lanes too
@@ -382,7 +408,8 @@ export async function withRecordFacts<T>(
 				if (i === 0) firstFailed(e);
 			});
 	const firstLane = lane(0);
-	for (let i = 1; i < FACTS_LANES && poolHasSpare(dr.$client); i++) {
+	const lanes = factsLanes();
+	for (let i = 1; i < lanes && poolHasSpare(dr.$client); i++) {
 		void lane(i);
 	}
 	try {
@@ -517,8 +544,19 @@ const flagFieldsCte = sql`flag_fields AS (
 	GROUP BY 1
 )`;
 
-/** CTEs every query using humanEffectMeasuresSelect needs, after filtered_records. */
-export const measurePartsCtes: SQL = sql`${displacedPartsCte}, ${flagFieldsCte}`;
+/**
+ * CTEs every query using humanEffectMeasuresSelect needs, after
+ * filtered_records. Inside withRecordFacts they read the parts computed once
+ * for the records in scope; a query's filtered_records is always within that
+ * scope and the parts are joined per record, so the figures are the same.
+ */
+export function measurePartsCtes(): SQL {
+	if (factsStore.getStore()) {
+		return sql`disp_parts AS (SELECT * FROM pg_temp."facts_disp_parts"),
+			flag_fields AS (SELECT * FROM pg_temp."facts_flag_fields")`;
+	}
+	return sql`${displacedPartsCte}, ${flagFieldsCte}`;
+}
 /** Joins for those CTEs; the query names filtered_records fr and the presence table hcp. */
 export const measurePartsJoins: SQL = sql`${displacedPartsJoin} LEFT JOIN flag_fields ff ON ff.record_id = fr.record_id`;
 
@@ -600,11 +638,28 @@ export function humanEffectsFilteredRecords(
 				"humanEffectsFilteredRecords: a different filter set inside withRecordFacts",
 			);
 		}
+		// The flags were read once when the copy was made (column pflags).
 		return sql`filtered_records AS (
-			SELECT dr."id" AS record_id, ${recordFlagsColumn("dr")} AS pflags
+			SELECT dr."id" AS record_id, dr."pflags" AS pflags
 			FROM "disaster_records" dr
 		)`;
 	}
+	return sql`
+		filtered_records AS (
+			SELECT dr."id" AS record_id, ${recordFlagsColumn("dr")} AS pflags
+			FROM "disaster_records" dr
+			WHERE ${recordsInScope(filters, basisOverride)}
+		)`;
+}
+
+/**
+ * The WHERE condition for the records in scope (tenant, approval basis,
+ * HIPs, date range, place), on disaster_records aliased dr.
+ */
+function recordsInScope(
+	filters: HazardFilters,
+	basisOverride?: RecordBasisOverride,
+): SQL {
 	const {
 		countryAccountsId,
 		hazardTypeId,
@@ -684,14 +739,7 @@ export function humanEffectsFilteredRecords(
 		)`);
 	}
 
-	const filteredRecords = sql`
-          filtered_records AS (
-            SELECT dr."id" AS record_id, ${recordFlagsColumn("dr")} AS pflags
-            FROM "disaster_records" dr
-            WHERE ${and(...whereConditions)}
-          )`;
-
-	return filteredRecords;
+	return and(...whereConditions) as SQL;
 }
 
 /**
@@ -717,7 +765,7 @@ export async function getAffectedPeopleByHazardFilters(
 	const filteredRecords = humanEffectsFilteredRecords(filters, basisOverride);
 
 	const rawQuery = sql`
-          WITH RECURSIVE ${filteredRecords}, ${measurePartsCtes}
+          WITH RECURSIVE ${filteredRecords}, ${measurePartsCtes()}
           SELECT ${humanEffectMeasuresSelect()}
           FROM filtered_records fr
           LEFT JOIN "human_category_presence" hcp
@@ -800,7 +848,7 @@ export async function getHumanEffectsGrouped(
 					? sql`NULL::int AS year, COALESCE(NULLIF(rec."hip_hazard_id", ''), 'cluster:' || NULLIF(rec."hip_cluster_id", '')) AS hip_type_id`
 					: sql`${yearExpr} AS year, ${typeExpr} AS hip_type_id`;
 	const rawQuery = sql`
-          WITH RECURSIVE ${humanEffectsFilteredRecords(filters, basisOverride)}, ${measurePartsCtes}
+          WITH RECURSIVE ${humanEffectsFilteredRecords(filters, basisOverride)}, ${measurePartsCtes()}
           SELECT ${keys}, ${humanEffectMeasuresSelect()}
           FROM filtered_records fr
           LEFT JOIN "human_category_presence" hcp

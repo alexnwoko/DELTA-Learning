@@ -119,7 +119,7 @@ async function computeGetEventPanels8to16(
 	]);
 	const measure = chosenMeasure(query);
 	const perEventMeasures = await rows(sql`
-		WITH RECURSIVE ${ev}, ${lr}, ${measurePartsCtes}
+		WITH RECURSIVE ${ev}, ${lr}, ${measurePartsCtes()}
 		SELECT fr.event_id::text AS event_id, ${humanEffectMeasuresSelect()}
 		FROM filtered_records fr
 		LEFT JOIN "human_category_presence" hcp ON hcp."record_id" = fr.record_id
