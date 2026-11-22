@@ -81,21 +81,29 @@ export default function RegularMenuBar({
 				],
 			},
 			{
-				// The three views open the one Analysis dashboard through its
-				// legacy paths (app/frontend/analytics/dashboard/views.ts).
+				// One item per Analysis dashboard tab, in the tab order
+				// (DASHBOARD_VIEWS, app/frontend/analytics/dashboard/views.ts).
+				// Each opens its own tab; the old /analytics/hazards,
+				// /sectors and /disaster-events paths still redirect.
 				id: "analysis",
 				label: ctx.t({ code: "nav.analysis", msg: "Analysis" }),
 				current: under("/analytics"),
 				items: [
 					link(
-						"analysis-sectors",
-						ctx.t({ code: "nav.analysis_sectors", msg: "Sectors" }),
-						"/analytics/sectors",
+						"analysis-disaster-impacts",
+						ctx.t({
+							code: "nav.analysis_disaster_impacts",
+							msg: "Disaster impacts",
+						}),
+						"/analytics",
 					),
 					link(
-						"analysis-hazards",
-						ctx.t({ code: "nav.analysis_hazards", msg: "Hazards" }),
-						"/analytics/hazards",
+						"analysis-hazardous-events",
+						ctx.t({
+							code: "nav.analysis_hazardous_events",
+							msg: "Hazardous events",
+						}),
+						"/analytics?dim=hazardous_event",
 					),
 					link(
 						"analysis-disaster-events",
@@ -103,7 +111,12 @@ export default function RegularMenuBar({
 							code: "nav.analysis_disaster_events",
 							msg: "Disaster events",
 						}),
-						"/analytics/disaster-events",
+						"/analytics?dim=disaster_event",
+					),
+					link(
+						"analysis-sectors",
+						ctx.t({ code: "nav.analysis_sectors", msg: "Sectors" }),
+						"/analytics?view=sectors",
 					),
 				],
 			},
