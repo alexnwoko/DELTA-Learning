@@ -5606,12 +5606,12 @@
   },
   {
     "id": "geoportal.row.hip_cluster",
-    "translation": "HIPs cluster",
+    "translation": "Hazard cluster",
     "description": "File: app/frontend/geoportal/GeoFilterBar.tsx"
   },
   {
     "id": "geoportal.row.hip_type",
-    "translation": "HIPs type",
+    "translation": "Hazard type",
     "description": "File: app/frontend/geoportal/GeoFilterBar.tsx"
   },
   {
