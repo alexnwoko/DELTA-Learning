@@ -22,6 +22,13 @@ export interface DashboardFilterOptions {
 	 * showing every hazard greyed out (PD-DEC-159).
 	 */
 	hazardFiltersReady: boolean;
+	/**
+	 * Why the hazard selects are not shown: "preparing" while the counts are
+	 * not built (or the build counted nothing for a country that has records),
+	 * "none" when the read model is built and no hazard is recorded in scope.
+	 * Null when the selects are shown. Never a row of all-disabled selects.
+	 */
+	hazardFiltersNote: "preparing" | "none" | null;
 	place: PlaceOptions;
 	/** The From and To year selects: the tenant's record years, kept within 1900 to this year (FR-AN-003). */
 	years: { min: number; max: number };
@@ -88,11 +95,30 @@ export async function getDashboardFilterOptions(
 	return {
 		// Geoportal's flattener: the nested G6 tree to the bar's three lists.
 		hazardTree: flattenHazardTree(tree as NestedHazardTree | null),
-		hazardFiltersReady: tree !== null && builtAt !== null,
+		...(await hazardFiltersState(countryAccountsId, tree === null ? null : flattenHazardTree(tree as NestedHazardTree | null), builtAt)),
 		place: {
 			divisions,
 			regions: regions.map((r) => ({ regionId: r.regionId, name: r.name, kind: r.kind })),
 		},
 		years,
 	};
+}
+
+/**
+ * Whether the hazard selects can be shown (PD-DEC-159). Shown only when the
+ * read model is built and counts at least one hazard; otherwise a line says
+ * why, so the page never shows every hazard greyed out.
+ */
+async function hazardFiltersState(
+	countryAccountsId: string,
+	tree: HazardTree | null,
+	builtAt: string | null,
+): Promise<{ hazardFiltersReady: boolean; hazardFiltersNote: "preparing" | "none" | null }> {
+	if (!tree || builtAt === null) return { hazardFiltersReady: false, hazardFiltersNote: "preparing" };
+	if (tree.types.some((x) => x.recordCountSubtree > 0)) return { hazardFiltersReady: true, hazardFiltersNote: null };
+	// Built but empty: still being prepared when the country has records, else nothing is recorded.
+	const { rows } = await dr.execute(sql`
+		SELECT EXISTS (SELECT 1 FROM public."disaster_records" WHERE "country_accounts_id" = ${countryAccountsId}) AS has`);
+	const has = Boolean((rows[0] as { has?: boolean } | undefined)?.has);
+	return { hazardFiltersReady: false, hazardFiltersNote: has ? "preparing" : "none" };
 }

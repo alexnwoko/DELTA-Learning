@@ -31,6 +31,19 @@ describe("hazard filters readiness", () => {
 		const { query } = parseDeltaQuery(new URLSearchParams(""));
 		const o = await getDashboardFilterOptions(ids.countryAccountId, query, "public", "en");
 		expect(o.hazardFiltersReady).toBe(false);
+		expect(o.hazardFiltersNote).toBe("preparing");
+	});
+
+	it("never offers all-disabled selects when the read model is built but counts nothing", async () => {
+		// A refresh_log row with no impact_atom rows for the country: a build that counted nothing.
+		await refreshGeoReadModel(ids.countryAccountId);
+		await dr.execute(sql`DELETE FROM geo.impact_atom WHERE country_accounts_id = ${ids.countryAccountId}`);
+		const { query } = parseDeltaQuery(new URLSearchParams(""));
+		// A fresh query shape, so the cached tree from another test is not reused.
+		const o = await getDashboardFilterOptions(ids.countryAccountId, { ...query, measure: "injured" } as typeof query, "public", "en");
+		expect(o.hazardFiltersReady).toBe(false);
+		// The country has a record, so the counts are still being prepared.
+		expect(o.hazardFiltersNote).toBe("preparing");
 	});
 
 	it("is ready, with the country's hazard counted, once the read model is built", async () => {
@@ -38,6 +51,7 @@ describe("hazard filters readiness", () => {
 		const { query } = parseDeltaQuery(new URLSearchParams(""));
 		const o = await getDashboardFilterOptions(ids.countryAccountId, query, "public", "en");
 		expect(o.hazardFiltersReady).toBe(true);
+		expect(o.hazardFiltersNote).toBeNull();
 		expect(o.hazardTree?.types.find((x) => x.id === "1042")?.recordCountSubtree).toBe(1);
 	});
 });

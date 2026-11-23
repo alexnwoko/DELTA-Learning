@@ -313,7 +313,7 @@ export default function AnalysisDashboard() {
 					<HazardRail
 						ctx={ctx}
 						tree={filterOptions.hazardTree}
-						preparing={!filterOptions.hazardFiltersReady}
+						preparing={filterOptions.hazardFiltersNote ?? undefined}
 						selected={query.where.hazard?.typeId ?? null}
 						onChange={(typeId) =>
 							go(withHazardType(query, typeId), view)
@@ -328,10 +328,12 @@ export default function AnalysisDashboard() {
 					<>
 					{!filterOptions.hazardFiltersReady && (
 						<p role="status" className="m-0 text-sm text-brand-text-muted">
-							{ctx.t({
-								code: "dashboard.hazard_filters_preparing_bar",
-								msg: "Hazard filters are being prepared. The figures cover all hazards until then.",
-							})}
+							{filterOptions.hazardFiltersNote === "none"
+								? ctx.t({ code: "dashboard.hazard_filters_none", msg: "No hazards recorded in this scope." })
+								: ctx.t({
+										code: "dashboard.hazard_filters_preparing_bar",
+										msg: "Hazard filters are being prepared. The figures cover all hazards until then.",
+									})}
 						</p>
 					)}
 					<GeoFilterBar
