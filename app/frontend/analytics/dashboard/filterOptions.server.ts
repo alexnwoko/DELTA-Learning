@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import { dr } from "~/db.server";
 import { cachedDashboard } from "~/backend.server/models/analytics/dashboard/dashboardCache.server";
 import { getHazardTree, readModelRefreshedAt } from "~/backend.server/models/geo/queries";
+import { ensureFreshReadModel } from "~/backend.server/models/geo/freshness";
 import { listRegions } from "~/backend.server/models/geo/regions";
 import { flattenHazardTree, type HazardTree, type NestedHazardTree } from "~/frontend/geoportal/GeoFilterBar";
 import type { PlaceOptions } from "~/frontend/geoportal/filterBarState";
@@ -92,10 +93,15 @@ export async function getDashboardFilterOptions(
 		recordYears(countryAccountsId).catch(() => ({ min: FIRST_YEAR, max: new Date().getFullYear() })),
 		readModelRefreshedAt(countryAccountsId).catch(() => null),
 	]);
+	const hazard = await hazardFiltersState(countryAccountsId, tree === null ? null : flattenHazardTree(tree as NestedHazardTree | null), builtAt);
+	// "Being prepared" ends by itself: start the Geoportal's own background
+	// build, never awaited, one per tenant at a time (PD-DEC-159; an
+	// Analysis-only reader never opened the Geoportal, so nothing built it).
+	if (hazard.hazardFiltersNote === "preparing") ensureFreshReadModel(countryAccountsId);
 	return {
 		// Geoportal's flattener: the nested G6 tree to the bar's three lists.
 		hazardTree: flattenHazardTree(tree as NestedHazardTree | null),
-		...(await hazardFiltersState(countryAccountsId, tree === null ? null : flattenHazardTree(tree as NestedHazardTree | null), builtAt)),
+		...hazard,
 		place: {
 			divisions,
 			regions: regions.map((r) => ({ regionId: r.regionId, name: r.name, kind: r.kind })),

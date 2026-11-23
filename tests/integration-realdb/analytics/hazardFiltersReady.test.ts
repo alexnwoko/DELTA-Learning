@@ -32,6 +32,14 @@ describe("hazard filters readiness", () => {
 		const o = await getDashboardFilterOptions(ids.countryAccountId, query, "public", "en");
 		expect(o.hazardFiltersReady).toBe(false);
 		expect(o.hazardFiltersNote).toBe("preparing");
+		// The page started the Geoportal's background build: the read model appears by itself.
+		let built = false;
+		for (let i = 0; i < 80 && !built; i++) {
+			const r = await dr.execute(sql`SELECT 1 FROM geo.refresh_log WHERE country_accounts_id = ${ids.countryAccountId}`);
+			built = r.rows.length > 0;
+			if (!built) await new Promise((res) => setTimeout(res, 250));
+		}
+		expect(built).toBe(true);
 	});
 
 	it("never offers all-disabled selects when the read model is built but counts nothing", async () => {
