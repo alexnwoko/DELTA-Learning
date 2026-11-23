@@ -22,6 +22,8 @@ export function wrapLabel(label: string, max = 22): [string, string?] {
 }
 
 const ROW = 46;
+/** The chart draws the largest hazards only (Alex, 2026-11-22); the download keeps every row. */
+export const HAZARD_TOP_N = 10;
 const LABEL_W = 150;
 /** Design width before the card is measured; the chart then draws at the card's width (G4b). */
 const WIDTH = 360;
@@ -62,7 +64,8 @@ export function HazardRanking({
 	scope,
 	provisional,
 }: HazardRankingProps) {
-	const ranked = rankHazards(rows);
+	const all = rankHazards(rows);
+	const ranked = all.slice(0, HAZARD_TOP_N);
 	const max = Math.max(
 		1,
 		...ranked.map((r) => (r.cell.valueState === "reported" && r.cell.value ? r.cell.value : 0)),
@@ -130,6 +133,14 @@ export function HazardRanking({
 						);
 					})}
 				</svg>
+				{all.length > ranked.length && (
+					<span className="text-sm text-brand-text-muted">
+						{ctx.t(
+							{ code: "dashboard.hazard_top_n", msg: "Top {shown} of {total} hazards. The download lists all {total}." },
+							{ shown: ranked.length, total: all.length },
+						)}
+					</span>
+				)}
 			</div>
 		</ChartFrame>
 	);

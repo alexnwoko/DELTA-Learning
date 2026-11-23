@@ -37,22 +37,29 @@ describe("disability by sex and age (change request tracker, 2026-11-19; PD-DEC-
 		expect(html).toContain("Female");
 	});
 
-	it("sits full width under the two sex and age panels (PD-DEC-128)", () => {
+	it("sits full width under the sex and age panel", () => {
 		const page = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: IMPACT_PANELS_5TO16_FIXTURE, country: "Angola" });
 		const main = page.filter((p) => !p.more);
 		const ids = main.map((p) => p.id);
-		expect(ids.indexOf("impact-disability")).toBe(ids.indexOf("impact-16") + 1);
+		// The fixture has no estimate, so the disability panel follows the houses panel.
+		expect(ids).not.toContain("impact-16");
+		expect(ids.indexOf("impact-disability")).toBe(ids.indexOf("impact-10") + 1);
 		expect(main.find((p) => p.id === "impact-disability")?.wide).toBe(true);
 	});
 });
 
-// PD-DEC-128, D46 a: the reported panel is back beside the calculated split.
-describe("reported sex and age disaggregation (PD-DEC-128)", () => {
-	const page = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: IMPACT_PANELS_5TO16_FIXTURE, country: "Angola" });
+// Off the page again (Alex, 2026-11-23: it repeats the Sex and Age
+// Disaggregation panel); the panel itself is kept for checks.
+describe("reported sex and age disaggregation", () => {
+	const page = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: IMPACT_PANELS_5TO16_FIXTURE, country: "Angola" }, true);
 	const p16 = page.find((p) => p.id === "impact-16")!;
 
-	it("is on the page under its new title, with the line on the measure select", () => {
-		expect(p16.more).toBe(false);
+	it("is not on the page", () => {
+		const onPage = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: IMPACT_PANELS_5TO16_FIXTURE, country: "Angola" });
+		expect(onPage.find((p) => p.id === "impact-16")).toBeUndefined();
+	});
+
+	it("keeps its title and the line on the measure select", () => {
 		expect(p16.title).toBe("Reported sex and age disaggregation");
 		expect(text(renderToString(<>{p16.render!()}</>))).toContain("The Measure select above switches the human effect shown.");
 	});
@@ -62,7 +69,7 @@ describe("reported sex and age disaggregation (PD-DEC-128)", () => {
 			...IMPACT_PANELS_5TO16_FIXTURE,
 			disaggregation: { ...IMPACT_PANELS_5TO16_FIXTURE.disaggregation, rows: [], coverage: { recordsWithBreakdown: 0, recordsTotal: 543 } },
 		};
-		const q = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: empty, country: "Angola" }).find((x) => x.id === "impact-16")!;
+		const q = impactDashboardPanels(ctx, IMPACT_PANELS_FIXTURE, "EXAMPLE DATA", { data: empty, country: "Angola" }, true).find((x) => x.id === "impact-16")!;
 		expect(text(renderToString(<>{q.render!()}</>))).toContain("No record in scope reports deaths by sex, age or disability.");
 	});
 });
