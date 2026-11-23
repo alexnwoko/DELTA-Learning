@@ -225,4 +225,14 @@ describe("getImpactPanels5to16", () => {
 		expect(by.North.geojson).toBeNull();
 		expect(JSON.stringify(m.legend)).not.toMatch(/A-2|B-3|B-4/);
 	});
+
+	// Release 19 smoke check: with a hazard filter the map's figures follow
+	// it (only the caption said "all hazards"; fixed in the route).
+	it("follows the hazard filter: type 1037 leaves out the 1042 deaths", async () => {
+		const q = { ...DEFAULT_QUERY, where: { ...DEFAULT_QUERY.where, hazard: { typeId: "1037" } } };
+		const m = await getImpactMap(q, ctx());
+		const by = Object.fromEntries(m.areas.map((a) => [a.name, a]));
+		expect(by.North?.deaths.value ?? null).not.toBe(45);
+		expect(m.areas.every((a) => !(a.deaths.valueState === "reported" && (a.deaths.value ?? 0) > 0))).toBe(true);
+	});
 });

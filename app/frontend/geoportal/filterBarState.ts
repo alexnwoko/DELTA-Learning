@@ -187,6 +187,24 @@ export interface SummaryLabels {
 }
 
 /**
+ * The name of the hazard the query filters on (the most specific of hazard,
+ * cluster and type), or null when it filters on none or the name is not in
+ * the tree. Shared by the page summary and the map caption.
+ */
+export function selectedHazardName(
+	query: DeltaQuery,
+	tree: SummaryLabels["hazardTree"] | undefined,
+): string | null {
+	const h = query.where.hazard;
+	return (
+		(h?.hazardId && tree?.hazards.find((x) => x.id === h.hazardId)?.name) ||
+		(h?.clusterId && tree?.clusters.find((x) => x.id === h.clusterId)?.name) ||
+		(h?.typeId && tree?.types.find((x) => x.id === h.typeId)?.name) ||
+		null
+	);
+}
+
+/**
  * The one-line scope and basis ("Angola · 2015 to 2024 · Hazard: all ·
  * Basis: published"). The period states the actual years, never "last N"
  * (Analytics, 2026-10-17). Shared by the geoportal bar and the D1 page.
@@ -206,11 +224,8 @@ export function querySummary(
 					? t({ code: "geoportal.summary.to", msg: "up to {to}" }, p)
 					: t({ code: "geoportal.when.all", msg: "All years" });
 	const h = query.where.hazard;
-	const tree = labels.hazardTree;
 	const hazardName =
-		(h?.hazardId && tree?.hazards.find((x) => x.id === h.hazardId)?.name) ||
-		(h?.clusterId && tree?.clusters.find((x) => x.id === h.clusterId)?.name) ||
-		(h?.typeId && tree?.types.find((x) => x.id === h.typeId)?.name) ||
+		selectedHazardName(query, labels.hazardTree) ||
 		(h
 			? t({ code: "geoportal.summary.hazard_selected", msg: "selected" })
 			: t({ code: "geoportal.summary.hazard_all", msg: "all" }));

@@ -23,7 +23,7 @@ import { HazardRail, withHazardType } from "~/frontend/analytics/dashboard/Hazar
 import { chipsFor, measuresFor } from "~/frontend/analytics/dashboard/filterDefinitions";
 import { getDashboardFilterOptions } from "~/frontend/analytics/dashboard/filterOptions.server";
 import { GeoFilterBar } from "~/frontend/geoportal/GeoFilterBar";
-import { querySummary } from "~/frontend/geoportal/filterBarState";
+import { querySummary, selectedHazardName } from "~/frontend/geoportal/filterBarState";
 import type { GeoT } from "~/frontend/geoportal/i18n";
 import { BasisSwitch, PublishedBasisNotice, type ApprovalCounts } from "~/frontend/analytics/dashboard/BasisControls";
 import { DashboardDownload } from "~/frontend/analytics/dashboard/DashboardDownload";
@@ -254,6 +254,8 @@ export default function AnalysisDashboard() {
 		tenant: ld.country || null,
 		fromDate: query.where.time?.from ?? null,
 		toDate: query.where.time?.to ?? null,
+		// The map caption names the hazard filter, as the page summary does (PD-DEC-159 smoke check).
+		hazard: query.where.hazard ? (selectedHazardName(query, filterOptions.hazardTree) ?? geoT({ code: "geoportal.summary.hazard_selected", msg: "selected" })) : null,
 		audience: ld.audience,
 		provisional: ld.provisional,
 	};
