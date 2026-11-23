@@ -1,0 +1,43 @@
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { sql } from "drizzle-orm";
+import { randomUUID } from "crypto";
+import { dr } from "~/db.server";
+import { createTestIds, createTestUser, cleanupTestUser } from "../test-helpers";
+import { parseDeltaQuery } from "~/utils/deltaQuery";
+import { getDashboardFilterOptions } from "~/frontend/analytics/dashboard/filterOptions.server";
+import { refreshGeoReadModel } from "~/backend.server/models/geo/refresh";
+
+// PD-DEC-159: the Analysis hazard filters count from the Geoportal read
+// model; until it is built for a country, the page must say the filters
+// are being prepared rather than grey every hazard out.
+const ids = createTestIds();
+ids.userEmail = ids.userEmail.replace("@", "-hzready@");
+
+describe("hazard filters readiness", () => {
+	beforeAll(async () => {
+		await createTestUser(ids);
+		await dr.execute(sql`
+			INSERT INTO disaster_records (id, country_accounts_id, "approvalStatus", start_date, hip_type_id)
+			VALUES (${randomUUID()}, ${ids.countryAccountId}, 'published', '2015-03-01', '1042')`);
+	});
+	afterAll(async () => {
+		await dr.execute(sql`DELETE FROM geo.refresh_log WHERE country_accounts_id = ${ids.countryAccountId}`).catch(() => {});
+		await dr.execute(sql`DELETE FROM disaster_records WHERE country_accounts_id = ${ids.countryAccountId}`);
+		await cleanupTestUser(ids);
+	});
+
+	it("is not ready while the read model has never been built for the country", async () => {
+		await dr.execute(sql`DELETE FROM geo.refresh_log WHERE country_accounts_id = ${ids.countryAccountId}`);
+		const { query } = parseDeltaQuery(new URLSearchParams(""));
+		const o = await getDashboardFilterOptions(ids.countryAccountId, query, "public", "en");
+		expect(o.hazardFiltersReady).toBe(false);
+	});
+
+	it("is ready, with the country's hazard counted, once the read model is built", async () => {
+		await refreshGeoReadModel(ids.countryAccountId);
+		const { query } = parseDeltaQuery(new URLSearchParams(""));
+		const o = await getDashboardFilterOptions(ids.countryAccountId, query, "public", "en");
+		expect(o.hazardFiltersReady).toBe(true);
+		expect(o.hazardTree?.types.find((x) => x.id === "1042")?.recordCountSubtree).toBe(1);
+	});
+});

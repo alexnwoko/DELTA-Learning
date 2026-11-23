@@ -549,7 +549,7 @@ export function GeoFilterBar(props: GeoFilterBarProps) {
 					{tree && (
 						<>
 							<SelectField
-								label={t({ code: "geoportal.row.hip_type", msg: "HIPs type" })}
+								label={t({ code: "geoportal.row.hip_type", msg: "Hazard type" })}
 								value={typeId ?? ALL}
 								isDisabled={locks.has("hazard")}
 								options={[
@@ -565,7 +565,7 @@ export function GeoFilterBar(props: GeoFilterBarProps) {
 							<SelectField
 								label={t({
 									code: "geoportal.row.hip_cluster",
-									msg: "HIPs cluster",
+									msg: "Hazard cluster",
 								})}
 								value={clusterId ?? ALL}
 								isDisabled={!typeId || locks.has("hazard")}

@@ -6,7 +6,7 @@
 import { sql } from "drizzle-orm";
 import { dr } from "~/db.server";
 import { cachedDashboard } from "~/backend.server/models/analytics/dashboard/dashboardCache.server";
-import { getHazardTree } from "~/backend.server/models/geo/queries";
+import { getHazardTree, readModelRefreshedAt } from "~/backend.server/models/geo/queries";
 import { listRegions } from "~/backend.server/models/geo/regions";
 import { flattenHazardTree, type HazardTree, type NestedHazardTree } from "~/frontend/geoportal/GeoFilterBar";
 import type { PlaceOptions } from "~/frontend/geoportal/filterBarState";
@@ -15,6 +15,13 @@ import type { DeltaQuery } from "~/utils/deltaQuery";
 
 export interface DashboardFilterOptions {
 	hazardTree: HazardTree | null;
+	/**
+	 * False while the hazard counts cannot be trusted: the tree failed, or the
+	 * Geoportal read model it counts from has not been built for this country.
+	 * The page then says the hazard filters are being prepared instead of
+	 * showing every hazard greyed out (PD-DEC-159).
+	 */
+	hazardFiltersReady: boolean;
 	place: PlaceOptions;
 	/** The From and To year selects: the tenant's record years, kept within 1900 to this year (FR-AN-003). */
 	years: { min: number; max: number };
@@ -70,16 +77,18 @@ export async function getDashboardFilterOptions(
 	audience: ApprovalAudience,
 	lang: string,
 ): Promise<DashboardFilterOptions> {
-	const [tree, divisions, regions, years] = await Promise.all([
+	const [tree, divisions, regions, years, builtAt] = await Promise.all([
 		// The tree counts records under each node; the bar disables empty ones.
 		getHazardTree(countryAccountsId, { query, audience, notApplied: [] }, lang).catch(() => null),
 		placeDivisions(countryAccountsId, lang).catch(() => []),
 		listRegions(countryAccountsId, lang).catch(() => []),
 		recordYears(countryAccountsId).catch(() => ({ min: FIRST_YEAR, max: new Date().getFullYear() })),
+		readModelRefreshedAt(countryAccountsId).catch(() => null),
 	]);
 	return {
 		// Geoportal's flattener: the nested G6 tree to the bar's three lists.
 		hazardTree: flattenHazardTree(tree as NestedHazardTree | null),
+		hazardFiltersReady: tree !== null && builtAt !== null,
 		place: {
 			divisions,
 			regions: regions.map((r) => ({ regionId: r.regionId, name: r.name, kind: r.kind })),

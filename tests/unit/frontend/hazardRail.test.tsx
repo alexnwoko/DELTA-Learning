@@ -88,3 +88,18 @@ describe("Sendai square in the rail (Alex, 2026-10-22)", () => {
 		expect(out).toContain("data-[selected]:bg-data-sfm-on");
 	});
 });
+
+// PD-DEC-159: while the hazard counts are not ready, the rail says so
+// instead of showing every hazard type greyed out.
+describe("left hazard rail while the hazard filters are being prepared", () => {
+	const html = text(renderToString(<HazardRail ctx={ctx} tree={TREE} selected={null} onChange={() => {}} showCounts preparing />));
+	it("keeps All hazards and says the filters are being prepared", () => {
+		expect(html).toContain("All hazards");
+		expect(html).toContain("Hazard filters are being prepared");
+		expect(html).toContain('role="status"');
+	});
+	it("shows no hazard type buttons", () => {
+		expect(html.match(/type="radio"/g)).toHaveLength(1);
+		expect(html).not.toContain("Biological");
+	});
+});

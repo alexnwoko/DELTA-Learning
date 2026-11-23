@@ -993,8 +993,8 @@ describe("filter bar row layout for the Analysis page (Alex 2026-10-17)", () => 
 		const order = [
 			"From year",
 			"To year",
-			"HIPs type",
-			"HIPs cluster",
+			"Hazard type",
+			"Hazard cluster",
 			"Hazard",
 			"Area",
 			"Sendai Framework Monitoring",

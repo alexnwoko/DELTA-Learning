@@ -42,6 +42,8 @@ export interface HazardRailProps {
 	/** The selected HIPs type, or null for all hazards. */
 	selected: string | null;
 	onChange: (typeId: string | null) => void;
+	/** The hazard counts are not ready yet (PD-DEC-159): say so instead of greyed-out types. */
+	preparing?: boolean;
 	/** Show the record count per type (record views); false on event views. */
 	showCounts: boolean;
 	/** Below the hazard types: the Sendai square (Alex, 2026-10-22). */
@@ -52,12 +54,12 @@ export interface HazardRailProps {
 export const RAIL_ITEM_BASE =
 	"group relative flex w-[88px] shrink-0 cursor-pointer flex-col items-center gap-1 rounded-lg border border-transparent px-1 py-2 text-center text-[7.5pt] font-semibold text-data-dashboard-ink transition-colors duration-150 motion-reduce:transition-none data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[disabled]:cursor-default data-[disabled]:opacity-50";
 
-export function HazardRail({ ctx, tree, selected, onChange, showCounts, after }: HazardRailProps) {
+export function HazardRail({ ctx, tree, selected, onChange, showCounts, after, preparing = false }: HazardRailProps) {
 	const t = ctx.t;
 	const n = (x: number) => x.toLocaleString(ctx.lang);
 	const item =
 		`${RAIL_ITEM_BASE} data-[hovered]:border-data-dashboard-hover data-[hovered]:bg-data-dashboard-tint data-[selected]:border-brand-interactive data-[selected]:bg-data-dashboard-tint data-[selected]:font-extrabold data-[selected]:before:absolute data-[selected]:before:inset-y-2 data-[selected]:before:-start-px data-[selected]:before:w-1 data-[selected]:before:rounded-e data-[selected]:before:bg-brand-interactive data-[selected]:before:content-['']`;
-	const types = tree?.types ?? [];
+	const types = preparing ? [] : (tree?.types ?? []);
 	return (
 		<div
 			data-print="hide"
@@ -73,6 +75,11 @@ export function HazardRail({ ctx, tree, selected, onChange, showCounts, after }:
 				<PanelIcon name={HAZARD_ICONS.all} size={26} />
 				<span>{t({ code: "dashboard.rail_all", msg: "All hazards" })}</span>
 			</Radio>
+			{preparing && (
+				<p role="status" className="m-0 w-[88px] px-1 text-center text-[7.5pt] text-brand-text-muted">
+					{t({ code: "dashboard.hazard_filters_preparing", msg: "Hazard filters are being prepared" })}
+				</p>
+			)}
 			{types.map((ty) => {
 				const identity = hazardIdentity(ty.id);
 				const [code, msg] = SHORT[identity];

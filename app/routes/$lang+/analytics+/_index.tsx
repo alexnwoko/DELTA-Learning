@@ -313,6 +313,7 @@ export default function AnalysisDashboard() {
 					<HazardRail
 						ctx={ctx}
 						tree={filterOptions.hazardTree}
+						preparing={!filterOptions.hazardFiltersReady}
 						selected={query.where.hazard?.typeId ?? null}
 						onChange={(typeId) =>
 							go(withHazardType(query, typeId), view)
@@ -324,6 +325,15 @@ export default function AnalysisDashboard() {
 					/>
 				}
 				filterBar={
+					<>
+					{!filterOptions.hazardFiltersReady && (
+						<p role="status" className="m-0 text-sm text-brand-text-muted">
+							{ctx.t({
+								code: "dashboard.hazard_filters_preparing_bar",
+								msg: "Hazard filters are being prepared. The figures cover all hazards until then.",
+							})}
+						</p>
+					)}
 					<GeoFilterBar
 						query={query}
 						level={level}
@@ -333,7 +343,8 @@ export default function AnalysisDashboard() {
 						onChange={({ query: next, level: nextLevel }) =>
 							go({ ...next, showBy: nextLevel === 2 || nextLevel === 3 ? nextLevel : undefined }, view)
 						}
-						hazardTree={filterOptions.hazardTree}
+						// No hazard selects while the counts are not ready (PD-DEC-159).
+						hazardTree={filterOptions.hazardFiltersReady ? filterOptions.hazardTree : null}
 						dimensionControl="none"
 						measures={measuresFor(view)}
 						chips={chipsFor(view, { hazardTree: filterOptions.hazardTree, sectors: sectorChips })}
@@ -346,6 +357,7 @@ export default function AnalysisDashboard() {
 						years={filterOptions.years}
 						t={geoT}
 					/>
+					</>
 				}
 				provisional={ld.provisional}
 				map={
