@@ -246,7 +246,7 @@ export async function computeImpactPanels1to4(
 			},
 			hazardRanking: {
 				method:
-					"Sum per specific HIPs hazard; records coded only to a cluster form a cluster row, and records with no hazard code form one row",
+					"Sum per specific hazard (HIPs); records coded only to a cluster form a cluster row, and records with no hazard code form one row",
 				coverage: coverageText,
 				notApplied,
 			},

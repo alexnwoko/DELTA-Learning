@@ -213,7 +213,7 @@ export const IMPACT_PANELS_FIXTURE: ImpactPanels1to4 = {
 			notApplied: [],
 		},
 		hazardRanking: {
-			method: "Sum per HIPs type; records without a HIPs type are listed apart",
+			method: "Sum per hazard type (HIPs); records without a hazard type are listed apart",
 			notApplied: [],
 		},
 	},

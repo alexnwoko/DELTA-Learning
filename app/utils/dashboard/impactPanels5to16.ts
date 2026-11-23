@@ -450,11 +450,11 @@ export const IMPACT_PANELS_5TO16_FIXTURE: ImpactPanels5to16 = {
 	},
 	meta: {
 		sendai: meta("Sum over records in scope; a record counts once"),
-		hazardEffect: meta("Sum per HIPs type and effect"),
+		hazardEffect: meta("Sum per hazard type (HIPs) and effect"),
 		rankedDivisions: meta(
 			"Sum per division; a record in several divisions counts in each",
 		),
-		hazardSector: meta("Records reporting damage, per HIPs type and sector"),
+		hazardSector: meta("Records reporting damage, per hazard type (HIPs) and sector"),
 		peopleMoved: meta(
 			"Displaced, evacuated and relocated per contract O-2; never added",
 		),

@@ -341,7 +341,7 @@ async function computeGetEventPanels8to16(
 				`Empirical exceedance from recorded disaster events: per event, the sum of ${measure} over its linked disaster records; rank = events at or above the value; per year = rank / years of record; return period = years / rank. Not a hazard or risk model; with fewer than ${EXCEEDANCE_MIN_EVENTS} events or a short record the tail is unstable. Events with no reported value are left out and counted`,
 			),
 			hazardMix: meta(
-				"HIPs clusters carried by each disaster event's linked disaster records. Hazards in the same event co-occur; this is not evidence that one triggered another. Events with no linked record are not counted",
+				"Hazard clusters (HIPs) carried by each disaster event's linked disaster records. Hazards in the same event co-occur; this is not evidence that one triggered another. Events with no linked record are not counted",
 			),
 			season: meta(
 				"Disaster events by start month and year, from the event's own start date; events with a start year only are counted, not drawn",

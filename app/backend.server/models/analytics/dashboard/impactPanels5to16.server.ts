@@ -888,20 +888,20 @@ export async function computeGetImpactPanels5to16(
 				coverageText,
 			),
 			hazardEffect: meta(
-				"Sum per HIPs type and effect; records without a HIPs type are their own row",
+				"Sum per hazard type (HIPs) and effect; records without a hazard type are their own row",
 			),
 			rankedDivisions: meta(
 				`Sum per level-1 division; a record in several divisions counts in each; top ${RANKED_DIVISIONS_TOP} shown`,
 				coverageText,
 			),
 			hazardSector: meta(
-				"Records reporting damage per HIPs type and level-2 sector, from the sector flag or a counted damage row",
+				"Records reporting damage per hazard type (HIPs) and level-2 sector, from the sector flag or a counted damage row",
 			),
 			peopleMoved: meta(
 				"Displaced, evacuated and relocated per contract O-2; never added",
 			),
 			houses: meta(
-				"Sum of houses destroyed and damaged per HIPs type: counted damage rows in the Housing sector, furniture and equipment left out",
+				"Sum of houses destroyed and damaged per hazard type (HIPs): counted damage rows in the Housing sector, furniture and equipment left out",
 			),
 			largestRecords: meta(
 				`Records in scope with the chosen measure above 0, largest first, top ${LARGEST_RECORDS_TOP}, with their plausibility flag codes (C30)`,

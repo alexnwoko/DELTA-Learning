@@ -225,7 +225,7 @@ async function computeGetHazardEventPanels1to7(
 		},
 		meta: {
 			method:
-				"Hazardous events in scope, filtered on their own HIPs code, start year, approval state and division links; an event in several divisions counts in each",
+				"Hazardous events in scope, filtered on their own hazard code (HIPs), start year, approval state and division links; an event in several divisions counts in each",
 			notApplied,
 		},
 	};

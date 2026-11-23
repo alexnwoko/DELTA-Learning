@@ -226,7 +226,7 @@ function buildRows(
 }
 
 const methodText = (unit: HazardMonth["unit"], m: ImpactHeadlineMeasure) =>
-	`${unit === "disaster_record" ? "Disaster records" : "Disaster events"} by specific HIPs hazard (or cluster when no hazard is coded) and start month, all years pooled; people = ${m}, with value states (a month with occurrences but no reported figure is not reported, never 0). ${
+	`${unit === "disaster_record" ? "Disaster records" : "Disaster events"} by specific hazard (HIPs; or cluster when no hazard is coded) and start month, all years pooled; people = ${m}, with value states (a month with occurrences but no reported figure is not reported, never 0). ${
 		unit === "disaster_event"
 			? "An event takes the hazards of its linked disaster records and counts under each. "
 			: ""

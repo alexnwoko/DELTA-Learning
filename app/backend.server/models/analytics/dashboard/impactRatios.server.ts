@@ -85,7 +85,7 @@ async function computeImpactRatios(
 			displacedPerDwellingDestroyed: ratio(r.dpd_median, r.dpd_n),
 		})),
 		meta: {
-			method: `Per specific HIPs hazard, the median of injured per death over disaster records reporting both above 0, and the median of people displaced per dwelling destroyed over records reporting both above 0; records under review for either figure are left out; a ratio needs ${RATIO_MIN_RECORDS} or more records, else it is not shown. A pattern across records, not a rate: reporting practice differs by hazard and country.`,
+			method: `Per specific hazard (HIPs), the median of injured per death over disaster records reporting both above 0, and the median of people displaced per dwelling destroyed over records reporting both above 0; records under review for either figure are left out; a ratio needs ${RATIO_MIN_RECORDS} or more records, else it is not shown. A pattern across records, not a rate: reporting practice differs by hazard and country.`,
 			notApplied,
 		},
 	};

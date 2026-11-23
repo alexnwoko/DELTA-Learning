@@ -236,7 +236,7 @@ export async function computeSendai(
 			`Sum per start year; the reference is the annual average over the years shown.${placeNote}`,
 		),
 		a2: meta(
-			`Sum per HIPs type; records without a HIPs type are their own row.${placeNote}`,
+			`Sum per hazard type (HIPs); records without a hazard type are their own row.${placeNote}`,
 		),
 		b1: meta(
 			`Sum per start year; directly affected is shown as recorded, not built from its parts.${placeNote}`,

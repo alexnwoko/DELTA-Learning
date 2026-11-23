@@ -363,7 +363,7 @@ async function computeGetEventPanels1to7(
 			byYear: meta(
 				`Events per start year. ${ruleNote} Ungrouped records are not events.`,
 			),
-			byHazard: meta("Events per HIPs type recorded on the event"),
+			byHazard: meta("Events per hazard type (HIPs) recorded on the event"),
 			recordsPerEvent: meta("Linked records per event in the approval basis"),
 			eventSize: meta(
 				"Per event: intensive when its linked records sum to 30 or more deaths or 600 or more houses destroyed (GAR 2015)",

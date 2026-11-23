@@ -541,7 +541,7 @@ async function computeGetSectorPanels1to7(
 				"Value state of each effect type per sector; money is not shown (G-06); losses and damages are never merged",
 			),
 			hazardBySector: meta(
-				"Records reporting damage per HIPs type of the record and level-2 sector; columns do not add up",
+				"Records reporting damage per hazard type (HIPs) of the record and level-2 sector; columns do not add up",
 			),
 			byYear: meta(
 				"Records reporting damage per sector and start year; records without a start year are counted, not drawn; more records in later years can reflect more reporting",
