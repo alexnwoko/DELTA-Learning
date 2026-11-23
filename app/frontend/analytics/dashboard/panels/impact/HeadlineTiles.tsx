@@ -9,7 +9,6 @@ import { PanelIcon } from "~/frontend/charts/PanelIcon";
 import { roundedBarPath } from "~/frontend/charts/roundedBar";
 import type { ViewContext } from "~/frontend/context";
 import type { HeadlineTile, PanelCell, PanelMeta } from "~/utils/dashboard/impactPanels";
-import { STATE_ENCODING } from "~/utils/mapState";
 import { cellRow, cellText, flaggedText, panelNotes, type PanelExport } from "../../panelCell";
 import { impactMeasureLabel } from "./measureLabels";
 import { DASHBOARD_BAR } from "~/frontend/charts/sectionPalette";
@@ -28,7 +27,6 @@ export function Sparkline({ points }: { points: { year: number; cell: PanelCell 
 	);
 	const slot = SPARK_W / points.length;
 	const bar = Math.max(2, slot - 2);
-	const zero = STATE_ENCODING.zero_confirmed;
 	return (
 		<svg
 			viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
@@ -48,21 +46,7 @@ export function Sparkline({ points }: { points: { year: number; cell: PanelCell 
 						</path>
 					);
 				}
-				if (valueState === "zero_confirmed") {
-					return (
-						<line
-							key={p.year}
-							x1={x}
-							x2={x + bar}
-							y1={SPARK_H - 0.5}
-							y2={SPARK_H - 0.5}
-							stroke={zero.stroke}
-							strokeWidth={zero.strokeWidth}
-							vectorEffect="non-scaling-stroke"
-						/>
-					);
-				}
-				// Not reported, or any other state: left vacant.
+				// Zero, not reported or any other state: left vacant (PD-DEC-158).
 				return null;
 			})}
 		</svg>

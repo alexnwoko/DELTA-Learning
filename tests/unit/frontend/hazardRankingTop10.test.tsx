@@ -29,7 +29,7 @@ describe("hazard chart, top 10", () => {
 		expect(h).not.toContain("Hazard 03");
 	});
 	it("says how many hazards are not drawn", () => {
-		expect(html()).toContain("Showing 10 of 14 hazards. The download lists all 14.");
+		expect(html()).toContain("Showing 10 of 14 hazards: the largest with a reported figure. Hazards with no reported figure are not shown. The download lists all 14.");
 	});
 	it("keeps every hazard in the download", () => {
 		expect(rankingExport(rows, meta).rows.length).toBe(14);
@@ -56,7 +56,7 @@ describe("hazard chart, no zero or no-data rows", () => {
 		expect(chart).toContain("Flood");
 		expect(chart).not.toContain("Storm");
 		expect(chart).not.toContain("Drought");
-		expect(h).toContain("Showing 1 of 3 hazards. The download lists all 3.");
+		expect(h).toContain("Showing 1 of 3 hazards: the largest with a reported figure. Hazards with no reported figure are not shown. The download lists all 3.");
 		expect(rankingExport(mixed, meta).rows.length).toBe(3);
 	});
 	it("says so in one line when no hazard has a figure", () => {

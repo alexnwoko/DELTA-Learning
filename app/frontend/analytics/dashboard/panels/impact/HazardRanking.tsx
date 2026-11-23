@@ -147,7 +147,7 @@ export function HazardRanking({
 				{ranked.length > 0 && all.length > ranked.length && (
 					<span className="text-sm text-brand-text-muted">
 						{ctx.t(
-							{ code: "dashboard.hazard_shown_of", msg: "Showing {shown} of {total} hazards. The download lists all {total}." },
+							{ code: "dashboard.hazard_shown_of", msg: "Showing {shown} of {total} hazards: the largest with a reported figure. Hazards with no reported figure are not shown. The download lists all {total}." },
 							{ shown: ranked.length, total: all.length },
 						)}
 					</span>

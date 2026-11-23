@@ -1,7 +1,7 @@
 // Disaster impact panel 3: annotated timeline (layout P3, with P7 folded in
 // as the "by hazard" toggle). One column per year. A year no record
-// reported is an outlined gap labelled in words, never a drop to 0 (W-7);
-// a confirmed zero is a mark on the baseline. Up to three annotations name
+// reported is a gap, never a drop to 0 (W-7); a confirmed zero draws no
+// mark either, the year keeps its place (PD-DEC-158). Up to three annotations name
 // peak years in words. Hazards are labelled, and their small multiples
 // share one neutral ink: a hazard type is never a series colour (NFR-094).
 import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
@@ -53,7 +53,6 @@ export function YearColumns({
 	);
 	const bar = Math.max(3, slot * 0.7);
 	const base = PAD_TOP + plot;
-	const zero = STATE_ENCODING.zero_confirmed;
 	// A year label at 12 px needs about 40 px, so labels thin out on a narrow card.
 	const tickEvery = Math.max(1, Math.ceil(years.length / Math.max(1, Math.floor(width / 40))));
 	return (
@@ -81,22 +80,11 @@ export function YearColumns({
 					const h = Math.max(1, (value / max) * plot);
 					top = base - h;
 					mark = <path d={roundedBarPath(x, top, bar, h, "up")} fill={fill} />;
-				} else if (valueState === "zero_confirmed") {
-					mark = (
-						<rect
-							x={x}
-							y={base - 3}
-							width={bar}
-							height={3}
-							fill={zero.fill}
-							stroke={zero.stroke}
-							strokeDasharray={zero.dashArray ?? undefined}
-						/>
-					);
 				} else {
 					top = PAD_TOP;
-					// No record that year: left vacant (Alex, 2026-10-18), never a 0
-					// bar. An invisible slot keeps the year's hover text.
+					// A zero or no-data year keeps its place on the axis but draws no
+					// mark (Alex, 2026-10-18 and 2026-11-23, PD-DEC-158). An invisible
+					// slot keeps the year's hover text.
 					mark = (
 						<rect x={x} y={PAD_TOP} width={bar} height={plot} fill="transparent">
 							<title>{`${y.year}: ${noDataText}`}</title>

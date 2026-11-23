@@ -67,8 +67,21 @@ export interface ShadedTableProps {
 	order?: "total" | "first" | "given";
 }
 
-/** A matrix as a real table; shading only ever helps the numbers. */
-export function ShadedTable({ ctx, caption, rowHeader, columns, rows: given, normalise, shades = SHADE_STEPS, order = "total" }: ShadedTableProps) {
+/**
+ * A matrix as a real table; shading only ever helps the numbers. No zero or
+ * no-data item is shown (PD-DEC-157): rows and columns with no figure above
+ * zero are left out, and an empty cell is blank with no tint, so it never
+ * reads as the lightest shade. The data table and the download keep them.
+ */
+export function ShadedTable({ ctx, caption, rowHeader, columns: allColumns, rows: allRows, normalise, shades = SHADE_STEPS, order = "total" }: ShadedTableProps) {
+	const keepCol = allColumns.map((_, i) => allRows.some((r) => reportedValue(r.cells[i]) !== null));
+	const columns = allColumns.filter((_, i) => keepCol[i]);
+	const given = allRows
+		.filter((r) => r.cells.some((c) => reportedValue(c) !== null))
+		.map((r) => ({ ...r, cells: r.cells.filter((_, i) => keepCol[i]) }));
+	const hidden =
+		allRows.length - given.length + (allColumns.length - columns.length) +
+		given.filter((r) => r.cells.some((c) => reportedValue(c) === null)).length;
 	const total = (r: ShadedTableProps["rows"][number]) => {
 		const vs = r.cells.map(reportedValue).filter((v): v is number => v !== null);
 		return vs.length ? vs.reduce((a, b) => a + b, 0) : null;
@@ -108,10 +121,10 @@ export function ShadedTable({ ctx, caption, rowHeader, columns, rows: given, nor
 								return (
 									<td
 										key={i}
-										className={`border-b border-brand-border px-2 py-1 text-end tabular-nums ${value === null ? "text-brand-text-muted italic" : ""}`}
+										className="border-b border-brand-border px-2 py-1 text-end tabular-nums"
 										style={shade ? { background: shade } : undefined}
 									>
-										{cellText(ctx, cell)}
+										{value === null ? "" : cellText(ctx, cell)}
 									</td>
 								);
 							})}
@@ -119,6 +132,11 @@ export function ShadedTable({ ctx, caption, rowHeader, columns, rows: given, nor
 					))}
 				</tbody>
 			</table>
+			{hidden > 0 && (
+				<p className="m-0 mt-1 text-sm text-brand-text-muted">
+					{ctx.t({ code: "dashboard.cells_not_shown", msg: "Rows and columns with no reported figure, and empty cells, are left blank or not shown. The data table and the download list every value." })}
+				</p>
+			)}
 		</div>
 	);
 }
@@ -178,12 +196,23 @@ const WIDTH = 380;
 const VALUE_ROOM = 80;
 const LINE = CHART_TEXT_PX + 3;
 
+/** True when a row has at least one reported figure above zero to draw. */
+export function rowHasFigure(r: { bars: { cell: PanelCell }[] }): boolean {
+	return r.bars.some((b) => reportedValue(b.cell) !== null);
+}
+
 /**
- * Horizontal bars, one group per row and one bar per series. A figure no
- * record reported has no bar: its slot says the state in words. All bars
- * share one scale, so the chart never suggests that series add up.
+ * Horizontal bars, one group per row and one bar per series. Charts draw no
+ * zero or no-data item (Alex, 2026-11-23, PD-DEC-157): a row with no figure
+ * above zero in any series is left out, and an empty slot in a drawn row is
+ * left blank, keeping its line so the series order holds. A line under the
+ * chart says how many rows were left out and why; the data table and the
+ * download keep every row with its value state. All bars share one scale,
+ * so the chart never suggests that series add up.
  */
-export function RowBars({ ctx, label, rows: given, series, notReportedText, order = "value" }: RowBarsProps) {
+export function RowBars({ ctx, label, rows: all, series, order = "value" }: RowBarsProps) {
+	const given = all.filter(rowHasFigure);
+	const hidden = all.length - given.length;
 	const rows =
 		order === "given"
 			? given
@@ -266,15 +295,8 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 						{r.bars.map((b, i) => {
 							const by = top + i * (BAR_H + BAR_GAP);
 							const value = reportedValue(b.cell);
-							const prefix = b.series && series && series.length > 1 ? `${b.series.name}: ` : "";
-							if (value === null) {
-								return (
-									<text key={i} x={LABEL_W} y={by + 11} fill="currentColor" fontStyle="italic">
-										{prefix}
-										{notReportedText && b.cell.valueState === "not_reported" ? notReportedText : cellText(ctx, b.cell)}
-									</text>
-								);
-							}
+							// An empty slot draws nothing (PD-DEC-157); the hover card and the data table still give its state.
+							if (value === null) return null;
 							const w = Math.max(1, (value / max) * track);
 							return (
 								<g key={i}>
@@ -291,6 +313,19 @@ export function RowBars({ ctx, label, rows: given, series, notReportedText, orde
 					</g>
 				))}
 			</svg>
+			{hidden > 0 && (
+				<span className="text-sm text-brand-text-muted">
+					{ctx.t(
+						{ code: "dashboard.rows_not_shown", msg: "{n} with no reported figure not shown ({total} in all). The data table and the download list every one." },
+						{ n: hidden === 1 ? ctx.t({ code: "dashboard.one_row", msg: "1 item" }) : ctx.t({ code: "dashboard.n_rows", msg: "{n} items" }, { n: hidden }), total: all.length },
+					)}
+				</span>
+			)}
+			{rows.length === 0 && (
+				<p role="status" className="m-0 text-sm">
+					{ctx.t({ code: "dashboard.no_rows_drawn", msg: "No item in scope has a reported figure." })}
+				</p>
+			)}
 			{UX[4] && card && (
 				<div
 					aria-hidden="true"

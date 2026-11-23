@@ -59,6 +59,7 @@ export function EventMap({
 		<figure className="m-0 flex flex-col gap-2 p-3">
 			<div className="h-[320px] min-h-[260px]">
 				<MapChart
+					quietNoData
 					ctx={ctx}
 					id="dashboard-m0-events"
 					dataSource={drawn.map((a) => toEventMapArea(a, words))}

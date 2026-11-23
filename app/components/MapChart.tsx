@@ -133,6 +133,11 @@ type MapChartProps = {
 	 */
 	notReportedLabel?: string;
 	/**
+	 * Leaves the no-data item out of the legend; the areas stay light grey so
+	 * the country's shape is whole (Alex, 2026-11-23, PD-DEC-158).
+	 */
+	quietNoData?: boolean;
+	/**
 	 * Called when a reader selects an area (its shape or its symbol), with
 	 * the area's index in dataSource; for example to set the place filter.
 	 */
@@ -641,6 +646,7 @@ const MapChart = forwardRef<MapChartRef, MapChartProps>(
 			underlay,
 			layered,
 			notReportedLabel,
+			quietNoData,
 			onAreaClick,
 			basemaps,
 			boundaries,
@@ -1369,7 +1375,7 @@ const MapChart = forwardRef<MapChartRef, MapChartProps>(
 											})}
 								</li>
 							)}
-							{legend.states.map(({ state }) => {
+							{legend.states.filter(({ state }) => !(quietNoData && state === "not_reported")).map(({ state }) => {
 								const enc = STATE_ENCODING[state];
 								return (
 									<li key={state} style={legendRow}>

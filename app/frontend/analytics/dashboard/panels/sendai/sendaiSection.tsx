@@ -146,11 +146,8 @@ export function PairedColumns({
 								if (v !== null && v > 0) {
 									return <path key={k} d={roundedBarPath(x, y(v), bar - 1, base - y(v), "up", 3)} fill={series[k].fill}><title>{`${r.year} ${series[k].name}: ${cellText(ctx, c)}`}</title></path>;
 								}
-								if (c.valueState === "zero_confirmed") {
-									return <rect key={k} x={x} y={base - 2} width={bar - 1} height={2} fill="#fff" stroke={STATE_ENCODING.zero_confirmed.stroke} />;
-								}
-								// Not reported: left vacant, never a drop to 0 (W-7; Alex,
-								// 2026-10-18). An invisible slot keeps the hover text.
+								// Zero or not reported: no mark, the year keeps its place (W-7;
+								// Alex, 2026-10-18 and 2026-11-23, PD-DEC-158). An invisible slot keeps the hover text.
 								return (
 									<rect key={k} x={x} y={top} width={bar - 1} height={plot} fill="transparent">
 										<title>{`${r.year} ${series[k].name}: ${cellText(ctx, c)}`}</title>
@@ -185,14 +182,16 @@ function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; poin
 	const H = 170;
 	const top = 12;
 	const base = H - 18;
-	const max = Math.max(1, ...points.map((p) => val(p.cell) ?? 0));
+	// A point only for a figure above zero; zero and no-data years break the line (PD-DEC-158).
+	const drawn = (c: PanelCell) => { const v = val(c); return v !== null && v > 0 ? v : null; };
+	const max = Math.max(1, ...points.map((p) => drawn(p.cell) ?? 0));
 	const step = points.length > 1 ? W / (points.length - 1) : W;
 	const x = (i: number) => (points.length > 1 ? i * step : W / 2);
 	const y = (v: number) => base - (v / max) * (base - top);
 	const segments: string[] = [];
 	let current: string[] = [];
 	points.forEach((p, i) => {
-		const v = val(p.cell);
+		const v = drawn(p.cell);
 		if (v === null) {
 			if (current.length) segments.push(current.join(" "));
 			current = [];
@@ -211,7 +210,7 @@ function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; poin
 				<polyline key={i} points={pts} fill="none" stroke={ink} strokeWidth={2} />
 			))}
 			{points.map((p, i) => {
-				const v = val(p.cell);
+				const v = drawn(p.cell);
 				return (
 					<g key={p.year}>
 						{v !== null ? (
@@ -233,13 +232,17 @@ function GapLine({ ctx, label, points }: { ctx: ViewContext; label: string; poin
 // ---------------------------------------------------------------------------
 // Paired dots per hazard type (A2): deaths filled, missing hollow, one axis.
 
-function PairedDots({ ctx, rows, names }: { ctx: ViewContext; rows: { key: string; label: string; a: PanelCell; b: PanelCell }[]; names: [string, string] }) {
+function PairedDots({ ctx, rows: all, names }: { ctx: ViewContext; rows: { key: string; label: string; a: PanelCell; b: PanelCell }[]; names: [string, string] }) {
+	// Only hazards with a figure above zero are drawn, and only dots above zero (PD-DEC-157).
+	const pos = (c: PanelCell) => { const v = val(c); return v !== null && v > 0 ? v : null; };
+	const rows = all.filter((r) => pos(r.a) !== null || pos(r.b) !== null);
+	const hidden = all.length - rows.length;
 	// Drawn at the card's pixel width, so 12 means 12 px (G4b).
 	const [boxRef, W] = useChartWidth(380);
 	const L = 150;
 	// A row: the label (up to two lines) and the track, then the values on a line of their own.
 	const ROW = 50;
-	const max = Math.max(1, ...rows.flatMap((r) => [val(r.a) ?? 0, val(r.b) ?? 0]));
+	const max = Math.max(1, ...rows.flatMap((r) => [pos(r.a) ?? 0, pos(r.b) ?? 0]));
 	const x = (v: number) => L + (v / max) * (W - L - 16);
 	const ink = SFM_BAR;
 	return (
@@ -254,15 +257,14 @@ function PairedDots({ ctx, rows, names }: { ctx: ViewContext; rows: { key: strin
 				direction="ltr" className="block max-w-full">
 				{rows.map((r, i) => {
 					const cy = i * ROW + 14;
-					const a = val(r.a);
-					const b = val(r.b);
+					const a = pos(r.a);
+					const b = pos(r.b);
 					return (
 						<g key={r.key}>
 							<text x={0} y={cy + 4} fill="currentColor">{wrapRowLabel(r.label, 20).map((line, n) => <tspan key={n} x={0} dy={n === 0 ? 0 : 14}>{line}</tspan>)}<title>{r.label}</title></text>
 							<line x1={L} x2={W - 16} y1={cy} y2={cy} stroke={dataTokens.chart.axis} strokeOpacity={0.25} />
 							{a !== null && <circle cx={x(a)} cy={cy} r={5} fill={ink}><title>{`${names[0]}: ${cellText(ctx, r.a)}`}</title></circle>}
 							{b !== null && <circle cx={x(b)} cy={cy} r={4.5} fill="#fff" stroke={ink} strokeWidth={2}><title>{`${names[1]}: ${cellText(ctx, r.b)}`}</title></circle>}
-							{a === null && b === null && <text x={L} y={cy + 4} fill="currentColor" fontStyle="italic">{cellText(ctx, r.a)}</text>}
 							{/* The values in words under the track (change request tracker SFM-02). */}
 							{(a !== null || b !== null) && (
 								<text x={0} y={cy + 34} fill="currentColor" className="text-brand-text-muted">{`${names[0]} ${cellText(ctx, r.a)}, ${names[1]} ${cellText(ctx, r.b)}`}</text>
@@ -271,6 +273,11 @@ function PairedDots({ ctx, rows, names }: { ctx: ViewContext; rows: { key: strin
 					);
 				})}
 			</svg>
+			{hidden > 0 && (
+				<span className="text-sm text-brand-text-muted">
+					{tr(ctx.t, "dashboard.sfm_hazards_not_shown", "{n} hazard types with no reported deaths or missing persons are not shown. The data table and the download list every one.", { n: hidden })}
+				</span>
+			)}
 		</div>
 	);
 }
