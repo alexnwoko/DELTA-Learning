@@ -22,6 +22,7 @@ import {
 } from "~/utils/session";
 
 import { useContext, useEffect, useRef, useState } from "react";
+import { markHydrated } from "~/utils/hydrated";
 import { I18nContext } from "react-i18next";
 
 import allStylesHref from "./styles/all.css?url";
@@ -247,6 +248,9 @@ export default function Screen() {
 	const i18nResourceBundle =
 		useContext(I18nContext)?.i18n.getDataByLanguage(loaderData.common.lang) ??
 		{};
+
+	// <html data-hydrated="true"> once React runs on the page (checks wait for it).
+	useEffect(() => markHydrated(), []);
 
 	useEffect(() => {
 		if (flashMessage) {
