@@ -19,21 +19,31 @@ export function stateFromSearch(search: string): DashboardState {
 	return { query, view: viewFromSearch(params, query), sfm: sfmFromSearch(params) };
 }
 
+/** Parts of a move the reader chose on purpose: they always win. */
+export interface ExplicitParts {
+	view?: boolean;
+	sfm?: boolean;
+}
+
 /**
  * The state a move should set. `next` is what the caller built from the page
  * on screen (`shown`); with a navigation loading (`pending`), each part the
  * caller did not change comes from the page that is loading, so only the
- * caller's own change is applied on top of it.
+ * caller's own change is applied on top of it. A reader's explicit choice
+ * always wins (PMO rule, release 20): a filter (a new query object), and
+ * a view or Sendai choice marked in `explicit`, even when it equals what is
+ * on screen (clicking the shown tab while another view loads goes back to it).
  */
 export function rebaseOnPending(
 	next: DashboardState,
 	shown: DashboardState,
 	pending: DashboardState | null,
+	explicit: ExplicitParts = {},
 ): DashboardState {
 	if (!pending) return next;
 	return {
 		query: next.query !== shown.query ? next.query : pending.query,
-		view: next.view !== shown.view ? next.view : pending.view,
-		sfm: next.sfm !== shown.sfm ? next.sfm : pending.sfm,
+		view: explicit.view || next.view !== shown.view ? next.view : pending.view,
+		sfm: explicit.sfm || next.sfm !== shown.sfm ? next.sfm : pending.sfm,
 	};
 }

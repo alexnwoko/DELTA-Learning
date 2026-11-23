@@ -31,6 +31,24 @@ describe("go() reads from the pending location", () => {
 		expect(r.query.where.hazard?.typeId).toBe("1037");
 	});
 
+	it("lets an explicit choice win even when it equals the page on screen", () => {
+		// Disaster events is loading; the reader clicks the shown Disaster impacts tab to go back.
+		expect(rebaseOnPending(shown, shown, pending, { view: true }).view).toBe("disaster_impact");
+		// The Sendai toggle set back to what is shown, while a view with it on loads.
+		const sfmOn = stateFromSearch("?dim=disaster_event&sfm=1");
+		expect(rebaseOnPending(shown, shown, sfmOn, { sfm: true }).sfm).toBe(false);
+	});
+
+	it("applies a hazard choice made while another hazard loads (the later choice wins)", () => {
+		const loading = stateFromSearch("?hipType=1042");
+		const chosen = { ...shown, query: { ...shown.query, where: { ...shown.query.where, hazard: { typeId: "1037" } } } };
+		const r = rebaseOnPending(chosen, shown, loading);
+		expect(r.query.where.hazard?.typeId).toBe("1037");
+		// Choosing "All hazards" while a hazard loads is a choice too.
+		const cleared = { ...shown, query: { ...shown.query, where: { ...shown.query.where, hazard: undefined } } };
+		expect(rebaseOnPending(cleared, shown, loading).query.where.hazard).toBeUndefined();
+	});
+
 	it("changes nothing when no navigation is loading", () => {
 		const next = { ...shown, view: "hazardous_event" as const };
 		expect(rebaseOnPending(next, shown, null)).toBe(next);

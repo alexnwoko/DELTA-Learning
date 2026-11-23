@@ -5,7 +5,7 @@
 // Each view reads its own Analytics loader, only when it is shown.
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { useLoaderData, useLocation, useNavigation, useSearchParams } from "react-router";
-import { rebaseOnPending, stateFromSearch } from "~/frontend/analytics/dashboard/pendingNav";
+import { rebaseOnPending, stateFromSearch, type ExplicitParts } from "~/frontend/analytics/dashboard/pendingNav";
 import { approvalAudienceForBasis } from "~/backend.server/approvalAudience.server";
 import { getEventMap } from "~/backend.server/models/analytics/dashboard/eventMap.server";
 import { getTenantOutline, neighbourOutlines, worldBoundariesUrl } from "~/backend.server/models/geo/tenantExtent";
@@ -221,8 +221,8 @@ export default function AnalysisDashboard() {
 			? navigation.location.search
 			: null;
 	const pending = pendingSearch !== null ? stateFromSearch(pendingSearch) : null;
-	const go = (q: DeltaQuery, v: DashboardView, sfmOn = sfm) => {
-		const r = rebaseOnPending({ query: q, view: v, sfm: sfmOn }, { query, view, sfm }, pending);
+	const go = (q: DeltaQuery, v: DashboardView, sfmOn = sfm, explicit: ExplicitParts = {}) => {
+		const r = rebaseOnPending({ query: q, view: v, sfm: sfmOn }, { query, view, sfm }, pending, explicit);
 		setSearchParams(searchFor(r.query, r.view, r.sfm), { preventScrollReset: true });
 	};
 	const source = `DELTA ${ld.country}`.trim();
@@ -240,7 +240,7 @@ export default function AnalysisDashboard() {
 	const sectors = ld.sectors ? sectorsFromFirstRecord(ld.sectors as SectorPanels1to7, firstYear) : null;
 
 	const setView = (next: DashboardView) =>
-		go(query, next);
+		go(query, next, sfm, { view: true });
 	const setBasis = (basis: DeltaQuery["scope"]["basis"]) =>
 		go({ ...query, scope: { ...query.scope, basis } }, view);
 
@@ -345,7 +345,7 @@ export default function AnalysisDashboard() {
 						// The tree counts records: no count on the two event views.
 						showCounts={view === "disaster_impact" || view === "sectors"}
 						// The Sendai square, below the hazard types, orange when on (Alex, 2026-10-22).
-						after={sendai ? <SendaiToggle ctx={ctx} on={sfm} rail onChange={(on) => go(query, view, on)} /> : undefined}
+						after={sendai ? <SendaiToggle ctx={ctx} on={sfm} rail onChange={(on) => go(query, view, on, { sfm: true })} /> : undefined}
 					/>
 				}
 				filterBar={
