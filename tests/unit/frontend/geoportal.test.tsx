@@ -999,7 +999,8 @@ describe("filter bar row layout for the Analysis page (Alex 2026-10-17)", () => 
 			"Area",
 			"Sendai Framework Monitoring",
 		];
-		const positions = order.map((label) => html.indexOf(label));
+		// Whole label text, so "Hazard" is not found inside "Hazard type".
+		const positions = order.map((label) => html.indexOf(`>${label}<`));
 		expect(positions.every((p) => p >= 0)).toBe(true);
 		expect([...positions].sort((a, b) => a - b)).toEqual(positions);
 		expect(html).not.toContain("Last 10 years"); // no presets in the row
