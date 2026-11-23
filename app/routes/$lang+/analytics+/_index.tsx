@@ -6,6 +6,7 @@
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { useLoaderData, useLocation, useNavigation, useSearchParams } from "react-router";
 import { rebaseOnPending, stateFromSearch, type ExplicitParts } from "~/frontend/analytics/dashboard/pendingNav";
+import { hazardTreeWithRecords } from "~/frontend/analytics/dashboard/hazardTreeView";
 import { approvalAudienceForBasis } from "~/backend.server/approvalAudience.server";
 import { getEventMap } from "~/backend.server/models/analytics/dashboard/eventMap.server";
 import { getTenantOutline, neighbourOutlines, worldBoundariesUrl } from "~/backend.server/models/geo/tenantExtent";
@@ -250,6 +251,13 @@ export default function AnalysisDashboard() {
 	const selectDivision = (divisionId: string) =>
 		go(toggleDivision(query, divisionId), view);
 	// The same words as the geoportal bar's summary (querySummary).
+	// Hazards with no record in scope are not offered (PD-DEC-164), on the
+	// views whose counts are records (the event views keep every type).
+	const countsRecords = view === "disaster_impact" || view === "sectors";
+	const offered =
+		countsRecords && filterOptions.hazardTree
+			? hazardTreeWithRecords(filterOptions.hazardTree, query.where.hazard)
+			: { tree: filterOptions.hazardTree, hidden: 0 };
 	const summary = querySummary(query, { scopeLabel: ld.country || undefined, hazardTree: filterOptions.hazardTree }, geoT);
 	// Filters the current view's loader could not apply, named on the bar.
 	const notApplied: string[] =
@@ -336,7 +344,7 @@ export default function AnalysisDashboard() {
 				rail={
 					<HazardRail
 						ctx={ctx}
-						tree={filterOptions.hazardTree}
+						tree={offered.tree}
 						preparing={filterOptions.hazardFiltersNote ?? undefined}
 						selected={railTypeOf(query.where.hazard, filterOptions.hazardTree)}
 						onChange={(typeId) =>
@@ -370,7 +378,7 @@ export default function AnalysisDashboard() {
 							go({ ...next, showBy: nextLevel === 2 || nextLevel === 3 ? nextLevel : undefined }, view)
 						}
 						// No hazard selects while the counts are not ready (PD-DEC-159).
-						hazardTree={filterOptions.hazardFiltersReady ? filterOptions.hazardTree : null}
+						hazardTree={filterOptions.hazardFiltersReady ? offered.tree : null}
 						dimensionControl="none"
 						measures={measuresFor(view)}
 						chips={chipsFor(view, { hazardTree: filterOptions.hazardTree, sectors: sectorChips })}
@@ -383,6 +391,11 @@ export default function AnalysisDashboard() {
 						years={filterOptions.years}
 						t={geoT}
 					/>
+					{filterOptions.hazardFiltersReady && offered.hidden > 0 && (
+						<p className="m-0 text-sm text-brand-text-muted">
+							{ctx.t({ code: "dashboard.hazards_not_listed", msg: "Hazard types with no records in scope are not listed." })}
+						</p>
+					)}
 					</>
 				}
 				provisional={ld.provisional}
