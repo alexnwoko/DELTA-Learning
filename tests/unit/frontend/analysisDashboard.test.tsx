@@ -351,7 +351,8 @@ describe("Disaster impact panels 5 to 16 on the example payload", () => {
 	it("9: three named bars per hazard, never a sum, with the overlap note", () => {
 		const h = html(9);
 		expect(h).toContain("Displaced includes people evacuated before the event.");
-		expect(h).toContain("Displaced: No data");
+		// An empty slot draws nothing (PD-DEC-157); the data table keeps its state.
+		expect(h.match(/<svg[\s\S]*?<\/svg>/g)!.join("")).not.toContain("Displaced: No data");
 		expect(h).not.toContain(String(34943 + 26117 + 8826));
 	});
 

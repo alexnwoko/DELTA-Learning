@@ -65,6 +65,8 @@ export interface ShadedTableProps {
 	 * or as given for ordered rows (decades). Columns never move.
 	 */
 	order?: "total" | "first" | "given";
+	/** Keep every row, column and state word: a map's accessible alternative (see RowBars). */
+	complete?: boolean;
 }
 
 /**
@@ -73,13 +75,13 @@ export interface ShadedTableProps {
  * zero are left out, and an empty cell is blank with no tint, so it never
  * reads as the lightest shade. The data table and the download keep them.
  */
-export function ShadedTable({ ctx, caption, rowHeader, columns: allColumns, rows: allRows, normalise, shades = SHADE_STEPS, order = "total" }: ShadedTableProps) {
-	const keepCol = allColumns.map((_, i) => allRows.some((r) => reportedValue(r.cells[i]) !== null));
+export function ShadedTable({ ctx, caption, rowHeader, columns: allColumns, rows: allRows, normalise, shades = SHADE_STEPS, order = "total", complete = false }: ShadedTableProps) {
+	const keepCol = allColumns.map((_, i) => complete || allRows.some((r) => reportedValue(r.cells[i]) !== null));
 	const columns = allColumns.filter((_, i) => keepCol[i]);
 	const given = allRows
-		.filter((r) => r.cells.some((c) => reportedValue(c) !== null))
+		.filter((r) => complete || r.cells.some((c) => reportedValue(c) !== null))
 		.map((r) => ({ ...r, cells: r.cells.filter((_, i) => keepCol[i]) }));
-	const hidden =
+	const hidden = complete ? 0 :
 		allRows.length - given.length + (allColumns.length - columns.length) +
 		given.filter((r) => r.cells.some((c) => reportedValue(c) === null)).length;
 	const total = (r: ShadedTableProps["rows"][number]) => {
@@ -124,7 +126,7 @@ export function ShadedTable({ ctx, caption, rowHeader, columns: allColumns, rows
 										className="border-b border-brand-border px-2 py-1 text-end tabular-nums"
 										style={shade ? { background: shade } : undefined}
 									>
-										{value === null ? "" : cellText(ctx, cell)}
+										{value === null && !complete ? "" : cellText(ctx, cell)}
 									</td>
 								);
 							})}
@@ -176,6 +178,12 @@ export interface RowBarsProps {
 	series?: BarSeries[];
 	/** Words for a not-reported slot, when the panel has its own (e.g. "No records linked"). */
 	notReportedText?: string;
+	/**
+	 * Keep every row and say each empty slot's state in words: for a map's
+	 * accessible alternative, which lists every area (PD-DEC-157 keeps data
+	 * tables whole). Charts leave it off.
+	 */
+	complete?: boolean;
 }
 
 /** A row label over at most two lines of about 22 characters, cut at a space. */
@@ -210,8 +218,8 @@ export function rowHasFigure(r: { bars: { cell: PanelCell }[] }): boolean {
  * download keep every row with its value state. All bars share one scale,
  * so the chart never suggests that series add up.
  */
-export function RowBars({ ctx, label, rows: all, series, order = "value" }: RowBarsProps) {
-	const given = all.filter(rowHasFigure);
+export function RowBars({ ctx, label, rows: all, series, order = "value", notReportedText, complete = false }: RowBarsProps) {
+	const given = complete ? all : all.filter(rowHasFigure);
 	const hidden = all.length - given.length;
 	const rows =
 		order === "given"
@@ -296,7 +304,15 @@ export function RowBars({ ctx, label, rows: all, series, order = "value" }: RowB
 							const by = top + i * (BAR_H + BAR_GAP);
 							const value = reportedValue(b.cell);
 							// An empty slot draws nothing (PD-DEC-157); the hover card and the data table still give its state.
-							if (value === null) return null;
+							if (value === null) {
+								if (!complete) return null;
+								return (
+									<text key={i} x={LABEL_W} y={by + 11} fill="currentColor" fontStyle="italic">
+										{b.series && series && series.length > 1 ? `${b.series.name}: ` : ""}
+										{notReportedText && b.cell.valueState === "not_reported" ? notReportedText : cellText(ctx, b.cell)}
+									</text>
+								);
+							}
 							const w = Math.max(1, (value / max) * track);
 							return (
 								<g key={i}>

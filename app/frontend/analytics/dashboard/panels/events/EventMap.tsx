@@ -116,6 +116,7 @@ export function EventMap({
 				</Button>
 				<DisclosurePanel>
 					<RowBars
+						complete
 						ctx={ctx}
 						label={legend}
 						notReportedText={none}

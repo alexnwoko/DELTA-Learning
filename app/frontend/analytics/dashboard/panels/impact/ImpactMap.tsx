@@ -82,6 +82,7 @@ export function ImpactMap({ ctx, map, scope, onSelectDivision, layers }: ImpactM
 				</Button>
 				<DisclosurePanel>
 					<ShadedTable
+						complete
 						ctx={ctx}
 						caption={t({ code: "dashboard.map_table", msg: "Map data as a table" })}
 						rowHeader={t({ code: "dashboard.division", msg: "Division" })}
