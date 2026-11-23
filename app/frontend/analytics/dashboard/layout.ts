@@ -42,5 +42,4 @@ export const SECTORS_LAYOUT: readonly string[] = [
 	"sectors-1", "sectors-divisions", // at a glance | Ranked by divisions (to come)
 	"sectors-2", "sectors-5", // Sector ranking by records reporting damage | Sector damage by year
 	"sectors-3", "sectors-4", // Losses, damages and disruption by sector | Hazard by sector
-	"sectors-completeness", // Sector reporting completeness (Houses stays on Disaster impact only)
 ];

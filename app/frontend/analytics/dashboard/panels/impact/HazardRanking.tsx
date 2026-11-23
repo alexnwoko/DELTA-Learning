@@ -1,6 +1,7 @@
 // Disaster impact panel 4: hazard ranking (layout P5), a sorted lollipop
-// per HIPs type. A type with no reported figure is listed with its state
-// word and has no stem, never a zero stem. Each hazard carries its name and
+// per HIPs type. The chart draws only hazards with a reported figure above
+// zero, the 10 largest (Alex, 2026-11-22 and 23: no zero or no-data rows in
+// charts); the data table and the download keep every hazard with its state. Each hazard carries its name and
 // its identity colour on the dot; the stems share one neutral ink (NFR-094).
 import { CHART_TEXT_PX, useChartWidth } from "~/frontend/charts/useChartWidth";
 import { ChartFrame } from "~/frontend/charts/ChartFrame";
@@ -27,6 +28,11 @@ export const HAZARD_TOP_N = 10;
 const LABEL_W = 150;
 /** Design width before the card is measured; the chart then draws at the card's width (G4b). */
 const WIDTH = 360;
+
+/** A hazard the chart draws: a reported figure above zero. */
+export function hasFigure(r: HazardRankingRow): boolean {
+	return r.cell.valueState === "reported" && r.cell.value !== null && r.cell.value > 0;
+}
 
 /** Reported figures first, largest first; every other state after them. */
 export function rankHazards(rows: HazardRankingRow[]): HazardRankingRow[] {
@@ -65,7 +71,7 @@ export function HazardRanking({
 	provisional,
 }: HazardRankingProps) {
 	const all = rankHazards(rows);
-	const ranked = all.slice(0, HAZARD_TOP_N);
+	const ranked = all.filter(hasFigure).slice(0, HAZARD_TOP_N);
 	const max = Math.max(
 		1,
 		...ranked.map((r) => (r.cell.valueState === "reported" && r.cell.value ? r.cell.value : 0)),
@@ -133,10 +139,15 @@ export function HazardRanking({
 						);
 					})}
 				</svg>
-				{all.length > ranked.length && (
+				{ranked.length === 0 && (
+					<p role="status" className="m-0 text-sm">
+						{ctx.t({ code: "dashboard.hazard_none", msg: "No hazard in scope reports this figure." })}
+					</p>
+				)}
+				{ranked.length > 0 && all.length > ranked.length && (
 					<span className="text-sm text-brand-text-muted">
 						{ctx.t(
-							{ code: "dashboard.hazard_top_n", msg: "Top {shown} of {total} hazards. The download lists all {total}." },
+							{ code: "dashboard.hazard_shown_of", msg: "Showing {shown} of {total} hazards. The download lists all {total}." },
 							{ shown: ranked.length, total: all.length },
 						)}
 					</span>

@@ -329,8 +329,10 @@ export function sectorDashboardPanels(
 		sectorCompletenessPanel(ctx, d, common),
 		multiSectorPanel(ctx, d, common),
 	];
-	// Houses destroyed and damaged stays on Disaster impact only (change request tracker, 2026-11-19).
-	return arrangeByLayout(built, SECTORS_LAYOUT, opts.keepOffPage ? [] : ["sectors-6"]);
+	// Off the page: Houses destroyed and damaged stays on Disaster impact only
+	// (change request tracker, 2026-11-19); Sector reporting completeness and
+	// Records with several sectors (Alex, 2026-11-23).
+	return arrangeByLayout(built, SECTORS_LAYOUT, opts.keepOffPage ? [] : SECTORS_DROPPED);
 }
 
 /**
@@ -365,6 +367,9 @@ function sectorDivisionsPanel(ctx: ViewContext, d: SectorPanels1to7, common: (x:
 
 type Question = "damage" | "losses" | "disruption";
 const QUESTIONS: Question[] = ["damage", "losses", "disruption"];
+
+/** Sector panels the page leaves out; kept for checks and the code stays. */
+export const SECTORS_DROPPED: readonly string[] = ["sectors-6", "sectors-completeness", "sectors-10"];
 
 /**
  * Sector reporting completeness (Analytics a7e85e92): per level-2 sector,

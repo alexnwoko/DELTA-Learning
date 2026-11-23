@@ -29,13 +29,37 @@ describe("hazard chart, top 10", () => {
 		expect(h).not.toContain("Hazard 03");
 	});
 	it("says how many hazards are not drawn", () => {
-		expect(html()).toContain("Top 10 of 14 hazards. The download lists all 14.");
+		expect(html()).toContain("Showing 10 of 14 hazards. The download lists all 14.");
 	});
 	it("keeps every hazard in the download", () => {
 		expect(rankingExport(rows, meta).rows.length).toBe(14);
 	});
 	it("adds no line when there are 10 or fewer", () => {
 		const h = renderToString(<HazardRanking ctx={ctx} title="t" measureLabel="Deaths" rows={rows.slice(0, 10)} meta={meta} source="s" scope="x" provisional={false} />);
-		expect(h).not.toContain("Top 10 of");
+		expect(h).not.toContain("Showing");
+	});
+});
+
+// Alex, 2026-11-23: charts never draw zero or no-data rows.
+describe("hazard chart, no zero or no-data rows", () => {
+	const notReported = { value: null, valueState: "not_reported" as const, recordsReported: 0, recordsZeroConfirmed: 0, recordsNotReported: 3, recordsTotal: 3, recordsFlagged: 0 };
+	const mixed: HazardRankingRow[] = [
+		{ ...rows[0], hazardKey: "a", label: "Flood", cell: cell(40) },
+		{ ...rows[0], hazardKey: "b", label: "Storm", cell: cell(0) },
+		{ ...rows[0], hazardKey: "c", label: "Drought", cell: notReported },
+	];
+	const svg = (r: HazardRankingRow[]) =>
+		renderToString(<HazardRanking ctx={ctx} title="t" measureLabel="Deaths" rows={r} meta={meta} source="s" scope="x" provisional={false} />);
+	it("draws only hazards with a figure above zero", () => {
+		const h = svg(mixed);
+		const chart = h.match(/<svg[\s\S]*?<\/svg>/)![0];
+		expect(chart).toContain("Flood");
+		expect(chart).not.toContain("Storm");
+		expect(chart).not.toContain("Drought");
+		expect(h).toContain("Showing 1 of 3 hazards. The download lists all 3.");
+		expect(rankingExport(mixed, meta).rows.length).toBe(3);
+	});
+	it("says so in one line when no hazard has a figure", () => {
+		expect(svg(mixed.slice(1))).toContain("No hazard in scope reports this figure.");
 	});
 });

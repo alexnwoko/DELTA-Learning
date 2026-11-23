@@ -100,8 +100,11 @@ describe("Sectors view panels 1 to 7", () => {
 describe("Sectors layout (FE-Proposal-02, Alex 2026-10-18)", () => {
 	it("follows the agreed rows; the Sendai C and D inputs wait under Show more", () => {
 		expect(page.filter((p) => !p.more).map((p) => p.id)).toEqual([
-			"sectors-1", "sectors-divisions", "sectors-2", "sectors-5", "sectors-3", "sectors-4", "sectors-completeness",
+			"sectors-1", "sectors-divisions", "sectors-2", "sectors-5", "sectors-3", "sectors-4",
 		]);
+		// Off the page (Alex, 2026-11-23): Sector reporting completeness and Records with several sectors.
+		expect(page.map((p) => p.id)).not.toContain("sectors-completeness");
+		expect(page.map((p) => p.id)).not.toContain("sectors-10");
 		expect(panels.find((p) => p.id === "sectors-7")!.more).toBe(true);
 		expect(panels.find((p) => p.id === "sectors-6")!.title).toBe("Houses destroyed and damaged");
 	});
