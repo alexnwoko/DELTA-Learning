@@ -170,7 +170,13 @@ function ShortcutsHelp({ t, open, onOpenChange }: { t: T; open: boolean; onOpenC
 	);
 }
 
-/** UX-5: one line after a change, with Undo; gone after 10 s or when dismissed. */
+/**
+ * UX-5: one line after a change, with Undo; gone after 10 s or when
+ * dismissed. It floats at the foot of the window and takes no room in the
+ * page, so it never moves the filter bar: when it took a line above the
+ * bar, hiding it shifted the bar 44 px while a hazard list stood open, and
+ * a mouse click could land on the wrong option (release 19 check).
+ */
 export function WhatChanged({ ctx, summary }: { ctx: ViewContext; summary: string }) {
 	const t: T = (code, msg, r) => ctx.t({ code, msg }, r);
 	const location = useLocation();
@@ -190,7 +196,7 @@ export function WhatChanged({ ctx, summary }: { ctx: ViewContext; summary: strin
 	}, [location.search, navType]);
 	if (!UX[5] || !shown) return null;
 	return (
-		<p role="status" data-print="hide" className="m-0 flex flex-wrap items-center gap-2 rounded-lg border border-data-dashboard-border bg-data-dashboard-surface px-3 py-1.5 text-sm text-data-dashboard-ink">
+		<p role="status" data-print="hide" data-what-changed="" className="delta-layer fixed inset-x-4 bottom-4 z-40 m-0 mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-lg border border-data-dashboard-border bg-data-dashboard-surface px-3 py-1.5 text-sm text-data-dashboard-ink shadow-lg">
 			<span>{t("dashboard.now_showing", "Now showing: {summary}", { summary })}</span>
 			<Button className={`rounded px-1 font-bold text-brand-interactive underline ${FOCUS_RING}`} onPress={() => { setShown(false); navigate(-1); }}>
 				{t("dashboard.undo", "Undo")}
