@@ -88,6 +88,14 @@ export function ShadedTable({ ctx, caption, rowHeader, columns: allColumns, rows
 		const vs = r.cells.map(reportedValue).filter((v): v is number => v !== null);
 		return vs.length ? vs.reduce((a, b) => a + b, 0) : null;
 	};
+	// Nothing above zero anywhere: one line, no empty table (PD-DEC-157).
+	if (!complete && given.length === 0) {
+		return (
+			<p role="status" className="m-0 text-sm">
+				{ctx.t({ code: "dashboard.no_rows_drawn", msg: "No item in scope has a reported figure." })}
+			</p>
+		);
+	}
 	const rows =
 		order === "given"
 			? given
@@ -329,7 +337,7 @@ export function RowBars({ ctx, label, rows: all, series, order = "value", notRep
 					</g>
 				))}
 			</svg>
-			{hidden > 0 && (
+			{hidden > 0 && rows.length > 0 && (
 				<span className="text-sm text-brand-text-muted">
 					{ctx.t(
 						{ code: "dashboard.rows_not_shown", msg: "{n} with no reported figure not shown ({total} in all). The data table and the download list every one." },

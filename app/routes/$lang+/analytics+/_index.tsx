@@ -19,7 +19,7 @@ import { getHazardEventPanels1to7 } from "~/backend.server/models/analytics/dash
 import { getSectorPanels1to7 } from "~/backend.server/models/analytics/dashboard/sectorPanels.server";
 import { getImpactPageData } from "~/backend.server/models/analytics/dashboard/impactPage.server";
 import { AboutTheData } from "~/frontend/analytics/dashboard/AboutTheData";
-import { HazardRail, withHazardType } from "~/frontend/analytics/dashboard/HazardRail";
+import { HazardRail, railTypeOf, withHazardType } from "~/frontend/analytics/dashboard/HazardRail";
 import { chipsFor, measuresFor } from "~/frontend/analytics/dashboard/filterDefinitions";
 import { getDashboardFilterOptions } from "~/frontend/analytics/dashboard/filterOptions.server";
 import { GeoFilterBar } from "~/frontend/geoportal/GeoFilterBar";
@@ -316,7 +316,7 @@ export default function AnalysisDashboard() {
 						ctx={ctx}
 						tree={filterOptions.hazardTree}
 						preparing={filterOptions.hazardFiltersNote ?? undefined}
-						selected={query.where.hazard?.typeId ?? null}
+						selected={railTypeOf(query.where.hazard, filterOptions.hazardTree)}
 						onChange={(typeId) =>
 							go(withHazardType(query, typeId), view)
 						}

@@ -132,3 +132,18 @@ export function HazardRail({ ctx, tree, selected, onChange, showCounts, after, p
 }
 
 export default HazardRail;
+
+/**
+ * The type the rail highlights: the query's type, else the type of its
+ * cluster or hazard (from the tree), else none ("All hazards").
+ */
+export function railTypeOf(
+	hazard: { typeId?: string; clusterId?: string; hazardId?: string } | undefined,
+	tree: HazardTree | null,
+): string | null {
+	if (!hazard) return null;
+	if (hazard.typeId) return hazard.typeId;
+	const clusterId =
+		hazard.clusterId ?? (hazard.hazardId ? tree?.hazards.find((h) => h.id === hazard.hazardId)?.clusterId : undefined);
+	return (clusterId && tree?.clusters.find((c) => c.id === clusterId)?.typeId) || null;
+}

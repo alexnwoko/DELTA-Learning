@@ -194,6 +194,16 @@ export function WhatChanged({ ctx, summary }: { ctx: ViewContext; summary: strin
 		const timer = setTimeout(() => setShown(false), 10_000);
 		return () => clearTimeout(timer);
 	}, [location.search, navType]);
+	// While the line floats over the foot of the window, the page gets room
+	// below its last content, so no table row or button is ever covered.
+	useEffect(() => {
+		if (!UX[5] || !shown) return;
+		const prev = document.body.style.paddingBottom;
+		document.body.style.paddingBottom = "96px";
+		return () => {
+			document.body.style.paddingBottom = prev;
+		};
+	}, [shown]);
 	if (!UX[5] || !shown) return null;
 	return (
 		<p role="status" data-print="hide" data-what-changed="" className="delta-layer fixed inset-x-4 bottom-4 z-40 m-0 mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-lg border border-data-dashboard-border bg-data-dashboard-surface px-3 py-1.5 text-sm text-data-dashboard-ink shadow-lg">

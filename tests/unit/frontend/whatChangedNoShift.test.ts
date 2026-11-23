@@ -13,4 +13,9 @@ describe("What changed (UX-5) takes no room in the page", () => {
 		expect(tag).toMatch(/\bbottom-4\b/);
 		expect(tag).toContain('role="status"');
 	});
+	it("gives the page room at the foot while it shows, and never takes focus", () => {
+		const fn = src.slice(src.indexOf("export function WhatChanged"), src.indexOf("export function DashboardTools"));
+		expect(fn).toContain("paddingBottom");
+		expect(fn).not.toMatch(/\.focus\(|autoFocus/);
+	});
 });

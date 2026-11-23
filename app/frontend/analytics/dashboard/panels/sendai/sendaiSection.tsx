@@ -273,10 +273,18 @@ function PairedDots({ ctx, rows: all, names }: { ctx: ViewContext; rows: { key: 
 					);
 				})}
 			</svg>
-			{hidden > 0 && (
-				<span className="text-sm text-brand-text-muted">
-					{tr(ctx.t, "dashboard.sfm_hazards_not_shown", "{n} hazard types with no reported deaths or missing persons are not shown. The data table and the download list every one.", { n: hidden })}
-				</span>
+			{rows.length === 0 ? (
+				<p role="status" className="m-0 text-sm">
+					{tr(ctx.t, "dashboard.no_rows_drawn", "No item in scope has a reported figure.")}
+				</p>
+			) : (
+				hidden > 0 && (
+					<span className="text-sm text-brand-text-muted">
+						{hidden === 1
+							? tr(ctx.t, "dashboard.sfm_hazard_not_shown_one", "1 hazard type with no reported deaths or missing persons is not shown. The data table and the download list every one.")
+							: tr(ctx.t, "dashboard.sfm_hazards_not_shown", "{n} hazard types with no reported deaths or missing persons are not shown. The data table and the download list every one.", { n: hidden })}
+					</span>
+				)
 			)}
 		</div>
 	);

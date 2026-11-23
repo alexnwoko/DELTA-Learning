@@ -28,6 +28,14 @@ describe("RowBars draws no zero or no-data item", () => {
 		expect(h).toContain("2 items with no reported figure not shown (3 in all).");
 	});
 
+	it("says only that nothing has a figure when every row is left out", () => {
+		const h = renderToString(
+			<RowBars ctx={ctx} label="x" rows={[{ key: "b", label: "Beta", bars: [{ cell: zero }] }]} />,
+		).replace(/<!-- -->/g, "");
+		expect(h).toContain("No item in scope has a reported figure.");
+		expect(h).not.toContain("not shown");
+	});
+
 	it("drops a multi-series row only when every slot is empty; an empty slot draws nothing", () => {
 		const s = [{ name: "Destroyed", fill: "#111" }, { name: "Damaged", fill: "#222" }];
 		const h = renderToString(
@@ -87,5 +95,17 @@ describe("ShadedTable shows no zero or no-data item", () => {
 		expect(blank).not.toContain(SHADE_STEPS[0]);
 		expect(table).not.toContain("No data");
 		expect(table).not.toContain("Zero, confirmed");
+	});
+});
+
+describe("ShadedTable with nothing to show", () => {
+	it("says so in one line, with no empty table", () => {
+		const h = renderToString(
+			<ShadedTable ctx={ctx} caption="c" rowHeader="Hazard" normalise="table" columns={["Housing"]}
+				rows={[{ key: "a", label: "Flood", cells: [zero] }]} />,
+		);
+		expect(h).toContain("No item in scope has a reported figure.");
+		expect(h).not.toContain("<table");
+		expect(h).not.toContain("left blank or not shown");
 	});
 });

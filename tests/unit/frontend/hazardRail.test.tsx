@@ -111,3 +111,20 @@ describe("left hazard rail when no hazard is recorded", () => {
 		expect(html.match(/type="radio"/g)).toHaveLength(1);
 	});
 });
+
+// Release 20 (PMO side finding a): a cluster or hazard filter lights its type on the rail.
+import { railTypeOf } from "~/frontend/analytics/dashboard/HazardRail";
+describe("railTypeOf", () => {
+	const tree: HazardTree = {
+		types: TREE.types,
+		clusters: [{ id: "c1", name: "Plant Diseases", recordCountSubtree: 1, typeId: "1037" } as HazardTree["clusters"][number]],
+		hazards: [{ id: "h1", name: "Rust", recordCountSubtree: 1, clusterId: "c1", code: "BI0001" } as HazardTree["hazards"][number]],
+	};
+	it("takes the type, else the cluster's type, else the hazard's cluster's type", () => {
+		expect(railTypeOf({ typeId: "1042" }, tree)).toBe("1042");
+		expect(railTypeOf({ clusterId: "c1" }, tree)).toBe("1037");
+		expect(railTypeOf({ hazardId: "h1" }, tree)).toBe("1037");
+		expect(railTypeOf(undefined, tree)).toBeNull();
+		expect(railTypeOf({ clusterId: "unknown" }, tree)).toBeNull();
+	});
+});
