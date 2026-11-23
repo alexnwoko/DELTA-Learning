@@ -108,7 +108,7 @@ async function computeGetHazardEventPanels1to7(
 		hipTypeLabels(),
 	]);
 	const typeLabel = (id: string | null) =>
-		id === null ? "Hazard not coded" : (labels.get(id) ?? `HIPs type ${id}`);
+		id === null ? "Hazard not coded" : (labels.get(id) ?? `Hazard type ${id}`);
 	// A recorded "forecasted" status shows to signed-in readers only (D1
 	// brief v0.2, section 3, panel 2). It is never sent to public readers.
 	const shownStatus = (status: unknown) =>

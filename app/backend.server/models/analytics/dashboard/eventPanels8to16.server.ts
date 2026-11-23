@@ -60,8 +60,8 @@ const COMPLETENESS_LABELS: Record<
 	start_day: "Start date to the day",
 	start_year_only: "Start year only",
 	end_date: "End date",
-	hazard_type: "HIPs type",
-	specific_hazard: "Specific HIPs hazard",
+	hazard_type: "Hazard type",
+	specific_hazard: "Specific hazard",
 	glide: "GLIDE number",
 	national_id: "National disaster ID",
 	linked_records: "At least one linked disaster record",
@@ -149,7 +149,7 @@ async function computeGetEventPanels8to16(
 
 	const total = perEvent.length;
 	const typeLabel = (id: string | null) =>
-		id === null ? "Hazard not coded" : (labels.get(id) ?? `HIPs type ${id}`);
+		id === null ? "Hazard not coded" : (labels.get(id) ?? `Hazard type ${id}`);
 	const day = (d: unknown) =>
 		typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d);
 	const yearOnly = (d: unknown) => typeof d === "string" && /^\d{4}$/.test(d);
@@ -229,7 +229,7 @@ async function computeGetEventPanels8to16(
 
 	// DE-20: hazard mix per event; co-occurrence only, never a cascade.
 	const clusterLabel = (id: string) =>
-		clusterNames.get(id) || `HIPs cluster ${id}`;
+		clusterNames.get(id) || `Hazard cluster ${id}`;
 	const lists = eventClusters.map((r) =>
 		((r.clusters as string[] | null) ?? []).slice().sort(),
 	);

@@ -246,7 +246,7 @@ async function computeGetSectorPanels1to7(
 	const damageCell = (id: string) =>
 		flagCell(bySector.get(id)?.dmg_yes, bySector.get(id)?.dmg_no, total);
 	const typeLabel = (id: string | null) =>
-		id === null ? "No HIPs type" : (labels.get(id) ?? `HIPs type ${id}`);
+		id === null ? "Hazard type not recorded" : (labels.get(id) ?? `Hazard type ${id}`);
 
 	// Ranked by divisions: records reporting sector damage per level-1 division.
 	const divRows = byDivision

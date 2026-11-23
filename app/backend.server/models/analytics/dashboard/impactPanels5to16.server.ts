@@ -310,7 +310,7 @@ export async function computeGetImpactPanels5to16(
 		divisionNames(ctx.countryAccountsId, showByLevel(query)),
 	]);
 	const typeLabel = (id: string | null) =>
-		id === null ? "No HIPs type" : (labels.get(id) ?? `HIPs type ${id}`);
+		id === null ? "Hazard type not recorded" : (labels.get(id) ?? `Hazard type ${id}`);
 	const headCell = headline.measures[measure];
 	const coverageText = `Based on ${headCell.recordsReported + headCell.recordsZeroConfirmed} of ${headCell.recordsTotal} records`;
 	const typeOrder = [...byType]
@@ -536,7 +536,7 @@ export async function computeGetImpactPanels5to16(
 				FROM "disaster_records_division" drd
 				JOIN "division" dv ON dv."id" = drd."division_id"
 				WHERE drd."disaster_record_id" = rec."id") AS division_name,
-			COALESCE(hh."name_en", hc."name_en", ht."name_en", 'No HIPs type') AS hazard_label,
+			COALESCE(hh."name_en", hc."name_en", ht."name_en", 'Hazard type not recorded') AS hazard_label,
 			v.value,
 			${plausibilityFlagged(sql`rec."legacy_data"`, [measure])} AS flagged,
 			${aboveCeiling(measure, sql`v.value`)} AS above,
@@ -625,7 +625,7 @@ export async function computeGetImpactPanels5to16(
 					],
 					["startMonth", "Start date to the month", comp?.with_month],
 					["division", "Division recorded", comp?.with_division],
-					["hipType", "HIPs type recorded", comp?.with_type],
+					["hipType", "Hazard type recorded", comp?.with_type],
 				] as const
 			).map(([key, label, n]) => ({
 				key,

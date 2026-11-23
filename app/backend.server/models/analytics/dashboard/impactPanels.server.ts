@@ -164,7 +164,7 @@ export async function computeImpactPanels1to4(
 		.map((y, i) => ({ year: y.year, label: ranks[i] }));
 
 	const typeLabel = (id: string | null) =>
-		id === null ? "No HIPs type" : (labels.get(id) ?? `HIPs type ${id}`);
+		id === null ? "Hazard type not recorded" : (labels.get(id) ?? `Hazard type ${id}`);
 
 	const typeIds = [...new Set(byTypeYear.map((r) => r.hipTypeId))];
 	const byHazard = typeIds.map((id) => ({
@@ -203,8 +203,8 @@ export async function computeImpactPanels1to4(
 					level === "none"
 						? "Hazard not coded"
 						: level === "hazard"
-							? (hazard?.label ?? `HIPs hazard ${key}`)
-							: `${cluster?.label ?? `HIPs cluster ${clusterId}`} (specific hazard not recorded)`,
+							? (hazard?.label ?? `Hazard ${key}`)
+							: `${cluster?.label ?? `Hazard cluster ${clusterId}`} (specific hazard not recorded)`,
 				cell: r.measures[measure],
 			};
 		})

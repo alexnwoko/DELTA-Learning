@@ -130,7 +130,7 @@ export async function computeSendai(
 
 	const m = headline.measures;
 	const typeLabel = (id: string | null) =>
-		id === null ? "No HIPs type" : (labels.get(id) ?? `HIPs type ${id}`);
+		id === null ? "Hazard type not recorded" : (labels.get(id) ?? `Hazard type ${id}`);
 	const years = byYear
 		.filter((r) => r.year !== null)
 		.map((r) => r.year as number)

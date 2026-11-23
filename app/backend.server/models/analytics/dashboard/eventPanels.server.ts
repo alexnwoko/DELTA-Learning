@@ -194,7 +194,7 @@ async function computeGetEventPanels1to7(
 	);
 
 	const typeLabel = (id: string | null) =>
-		id === null ? "Hazard not coded" : (labels.get(id) ?? `HIPs type ${id}`);
+		id === null ? "Hazard not coded" : (labels.get(id) ?? `Hazard type ${id}`);
 	const byEvent = new Map(
 		perEvent.map((r) => [
 			r.event_id as string,
