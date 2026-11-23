@@ -10,21 +10,14 @@ import { getEventMap } from "~/backend.server/models/analytics/dashboard/eventMa
 import { getTenantOutline, neighbourOutlines, worldBoundariesUrl } from "~/backend.server/models/geo/tenantExtent";
 import { getEventPanels1to7 } from "~/backend.server/models/analytics/dashboard/eventPanels.server";
 import { getEventPanels8to16 } from "~/backend.server/models/analytics/dashboard/eventPanels8to16.server";
-import { getImpactSources } from "~/backend.server/models/analytics/dashboard/impactSources.server";
 import { getHazardMonth } from "~/backend.server/models/analytics/dashboard/hazardMonth.server";
-import { getEstimatedDisaggregation } from "~/backend.server/models/analytics/dashboard/estimatedDisaggregation.server";
-import { getCostPanels } from "~/backend.server/models/analytics/dashboard/costPanels.server";
 import { showByLevels } from "~/backend.server/models/analytics/dashboard/impactPanels5to16.server";
 import { levelAwareContext } from "~/frontend/analytics/dashboard/showBy";
 import { getRecordsByApproval } from "~/backend.server/models/analytics/dashboard/recordsByApproval.server";
 import { getSendaiSection } from "~/backend.server/models/analytics/dashboard/sendaiPanels.server";
 import { getHazardEventPanels1to7 } from "~/backend.server/models/analytics/dashboard/hazardEventPanels.server";
 import { getSectorPanels1to7 } from "~/backend.server/models/analytics/dashboard/sectorPanels.server";
-import { getImpactPanels1to4 } from "~/backend.server/models/analytics/dashboard/impactPanels.server";
-import {
-	getImpactMap,
-	getImpactPanels5to16,
-} from "~/backend.server/models/analytics/dashboard/impactPanels5to16.server";
+import { getImpactPageData } from "~/backend.server/models/analytics/dashboard/impactPage.server";
 import { AboutTheData } from "~/frontend/analytics/dashboard/AboutTheData";
 import { HazardRail, withHazardType } from "~/frontend/analytics/dashboard/HazardRail";
 import { chipsFor, measuresFor } from "~/frontend/analytics/dashboard/filterDefinitions";
@@ -118,19 +111,7 @@ export const loader = authLoaderPublicOrWithPerm("ViewData", async ({ request, p
 	// Only the chosen view is read; the others load when their button is pressed.
 	const impact =
 		view === "disaster_impact"
-			? await Promise.all([
-					getImpactPanels1to4(query, ctx),
-					getImpactPanels5to16(query, ctx),
-					getImpactMap(query, ctx),
-					// DI-18 Reporting sources (Analytics fe24a633).
-					getImpactSources(query, ctx),
-					// Hazard by month, records (Alex, 2026-10-19; Analytics 0071b980).
-					getHazardMonth(query, ctx, "disaster_record"),
-					// Estimated sex and age split (Analytics 40a0d72b).
-					getEstimatedDisaggregation(query, ctx),
-					// Disaster cost (Alex, 2026-10-22; Analytics 4b91b9ad, 183fbf12).
-					getCostPanels(query, ctx),
-				])
+			? await getImpactPageData(query, ctx)
 			: null;
 	const events = view === "disaster_event" ? await getEventPanels1to7(query, ctx) : null;
 	// Panels 11, 12, 13 and 16 (Analytics ee73e61f); none while the view is empty.

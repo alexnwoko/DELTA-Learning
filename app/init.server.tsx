@@ -14,6 +14,10 @@ import { cleanupOpenApiDoc } from "nestjs-zod";
 import { initDB, endDB } from "./db.server";
 import { initCookieStorage } from "./utils/session";
 import { createTranslationGetter } from "~/backend.server/translations";
+import {
+	startDashboardWarmUp,
+	stopDashboardWarmUp,
+} from "~/backend.server/models/analytics/dashboard/dashboardWarm.server";
 import { importTranslationsIfNeeded } from "./backend.server/services/translationDBUpdates/update";
 import type {} from "~/types/createTranslationGetter.d";
 import { CoreModule } from "~/infrastructure/CoreModule.server";
@@ -160,6 +164,9 @@ export function initServer(): Promise<void> {
 			globalThis.createTranslationGetter = createTranslationGetter;
 
 			importTranslationsIfNeeded();
+
+			// Default Analysis views of large countries, kept warm (PD-DEC-153).
+			if (startDashboardWarmUp()) console.log("Analysis warm-up on");
 		})();
 	}
 	return readyPromise.catch((err) => {
@@ -191,6 +198,7 @@ export function getAppContext(): INestApplicationContext {
  */
 export async function endServer() {
 	console.log("init.serve.tsx:end");
+	stopDashboardWarmUp();
 	// Wait for any in-flight bootstrap to settle before reading httpApp
 	if (httpBootstrapPromise) {
 		try {
