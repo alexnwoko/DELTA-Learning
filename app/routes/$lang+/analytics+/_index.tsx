@@ -4,7 +4,8 @@
 // (`dim`) plus `view=sectors`, so every view has a shareable link.
 // Each view reads its own Analytics loader, only when it is shown.
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { useLoaderData, useSearchParams } from "react-router";
+import { useLoaderData, useLocation, useNavigation, useSearchParams } from "react-router";
+import { rebaseOnPending, stateFromSearch } from "~/frontend/analytics/dashboard/pendingNav";
 import { approvalAudienceForBasis } from "~/backend.server/approvalAudience.server";
 import { getEventMap } from "~/backend.server/models/analytics/dashboard/eventMap.server";
 import { getTenantOutline, neighbourOutlines, worldBoundariesUrl } from "~/backend.server/models/geo/tenantExtent";
@@ -208,10 +209,22 @@ export default function AnalysisDashboard() {
 	// Each move, the Sendai toggle included, pushes a history entry: the
 	// toggle swaps the whole content like the view buttons do, so Back
 	// returns the reader to the page as they last saw it.
-	const go = (q: DeltaQuery, v: DashboardView, sfmOn = sfm) =>
-		setSearchParams(searchFor(q, v, sfmOn), { preventScrollReset: true });
 	const query = ld.query as DeltaQuery;
 	const view = ld.view as DashboardView;
+	// A move to another view or filter still loading (the menu, a slow
+	// first view): its target, so moves made meanwhile build on it and the
+	// tabs show it at once (release 20).
+	const navigation = useNavigation();
+	const location = useLocation();
+	const pendingSearch =
+		navigation.state === "loading" && navigation.location?.pathname === location.pathname
+			? navigation.location.search
+			: null;
+	const pending = pendingSearch !== null ? stateFromSearch(pendingSearch) : null;
+	const go = (q: DeltaQuery, v: DashboardView, sfmOn = sfm) => {
+		const r = rebaseOnPending({ query: q, view: v, sfm: sfmOn }, { query, view, sfm }, pending);
+		setSearchParams(searchFor(r.query, r.view, r.sfm), { preventScrollReset: true });
+	};
 	const source = `DELTA ${ld.country}`.trim();
 	const filterOptions = ld.filterOptions as DashboardFilterOptions;
 	// Titles that name the division level follow "Show by" ("Ranked by districts").
@@ -287,10 +300,19 @@ export default function AnalysisDashboard() {
 	const panels = sendai ? viewPanels.filter((p) => p.id !== "impact-5") : viewPanels;
 
 	return (
-		<div className="mg-container py-4">
+		<div className="mg-container py-4" aria-busy={pending ? true : undefined}>
+			{pending && (
+				<>
+					{/* A thin line at the top of the window, out of the page flow: no shift. */}
+					<div aria-hidden="true" data-loading-line="" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] animate-pulse bg-brand-interactive" />
+					<span role="status" className="sr-only">
+						{ctx.t({ code: "dashboard.loading", msg: "Loading…" })}
+					</span>
+				</>
+			)}
 			<DashboardShell
 				ctx={ctx}
-				view={view}
+				view={pending?.view ?? view}
 				onViewChange={setView}
 				onFilterRow={(kind, id) =>
 					kind === "division" ? selectDivision(id) : go(withHazardType(query, query.where.hazard?.typeId === id ? null : id), view)
