@@ -65,10 +65,11 @@ describe("buildLocationSummary", () => {
 		expect(buildLocationSummary(footprint, [], null).rows).toEqual([]);
 	});
 
-	it("not reported is null, never 0; reported without a figure is true", () => {
+	it("not reported is null, never 0; Yes without a figure only on the record total", () => {
 		const rows = [presence("d-st-thomas", { deaths: null })];
 		const s = buildLocationSummary(footprint, rows, presence(null, { deaths: null }));
-		expect(s.rows[0].cells.deaths).toBe(true);
+		expect(s.total.deaths).toBe(true);
+		expect(s.rows[0].cells.deaths).toBeNull();
 		expect(s.rows[0].cells.injured).toBeNull();
 		expect(s.rows[1].cells.deaths).toBeNull();
 		// No not-specified row when it holds nothing.
@@ -84,5 +85,28 @@ describe("buildLocationSummary", () => {
 		const s = buildLocationSummary(footprint, rows, presence(null, { deaths: 6 }));
 		const unspec = s.rows.find((r) => r.divisionId === null);
 		expect(unspec?.cells.deaths).toBe(3);
+	});
+
+	it("rehearsal F1: a record-level Yes with no figure does not show on the not-specified row", () => {
+		const rows = [
+			presence("d-st-thomas", { deaths: 13, injured: 11 }),
+			// Not-specified presence row: deaths by hand, injured flagged Yes, no figure.
+			presence(null, { deaths: 30, injured: null }),
+		];
+		const s = buildLocationSummary(
+			footprint,
+			rows,
+			presence(null, { deaths: 43, injured: 11 }),
+		);
+		const unspec = s.rows.find((r) => r.divisionId === null);
+		expect(unspec?.cells.deaths).toBe(30);
+		expect(unspec?.cells.injured).toBeNull();
+		expect(s.total.injured).toBe(11);
+	});
+
+	it("legacy record with only Yes flags shows no not-specified row", () => {
+		const s = buildLocationSummary(footprint, [], presence(null, { deaths: null }));
+		expect(s.rows).toEqual([]);
+		expect(s.total.deaths).toBe(true);
 	});
 });

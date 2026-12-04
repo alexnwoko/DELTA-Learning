@@ -3,9 +3,10 @@
 // record total. Pure so it can be unit tested; the loader is
 // loadLocationSummary in ~/backend.server/models/human_effects/by_location.ts.
 //
-// Cell rule, the same as the record page summary row: a figure shows as the
-// figure; reported with no figure shows "Yes"; anything else shows "-" (never
-// 0, TR-076).
+// Cell rule: a figure shows as the figure; anything else shows "-" (never 0,
+// TR-076). "Yes" (reported, no figure) shows only on the Record total row,
+// the same as the record page summary row; a place or not-specified row with
+// no figure shows "-", as on the entry page (rehearsal finding F1).
 
 import { mergePresence, sumTotals } from "./locationGrid";
 
@@ -45,10 +46,14 @@ function cellOf(present: unknown, total: unknown): SummaryCell {
 	return n === null ? true : n;
 }
 
-function cellsOf(row: PresenceRow | null | undefined): Record<SummaryEffectKey, SummaryCell> {
+function cellsOf(
+	row: PresenceRow | null | undefined,
+	figuresOnly = false,
+): Record<SummaryEffectKey, SummaryCell> {
 	const out = {} as Record<SummaryEffectKey, SummaryCell>;
 	for (const e of SUMMARY_EFFECTS) {
-		out[e.key] = row ? cellOf(row[e.stem], row[e.stem + "_total"]) : null;
+		const c = row ? cellOf(row[e.stem], row[e.stem + "_total"]) : null;
+		out[e.key] = figuresOnly && c === true ? null : c;
 	}
 	return out;
 }
@@ -82,8 +87,9 @@ export function buildLocationSummary(
 
 	if (!divisionRows.length) {
 		// A record saved before figures by location: all of it is not specified.
-		if (hasFigures(total)) {
-			rows.push({ divisionId: null, name: null, cells: { ...total } });
+		const cells = cellsOf(recordRow, true);
+		if (hasFigures(cells)) {
+			rows.push({ divisionId: null, name: null, cells });
 		}
 		return { rows, total };
 	}
@@ -91,13 +97,13 @@ export function buildLocationSummary(
 	const inFootprint = new Set(footprint.map((f) => f.divisionId));
 	for (const f of footprint) {
 		const r = divisionRows.find((x) => (x.division_id ?? null) === f.divisionId);
-		rows.push({ divisionId: f.divisionId, name: f.name, cells: cellsOf(r) });
+		rows.push({ divisionId: f.divisionId, name: f.name, cells: cellsOf(r, true) });
 	}
 	// Figures on a place no longer in the footprint count as not specified.
 	const unspec = mergeRows(
 		divisionRows.filter((x) => x.division_id == null || !inFootprint.has(String(x.division_id))),
 	);
-	const unspecCells = cellsOf(unspec);
+	const unspecCells = cellsOf(unspec, true);
 	if (hasFigures(unspecCells)) {
 		rows.push({ divisionId: null, name: null, cells: unspecCells });
 	}
