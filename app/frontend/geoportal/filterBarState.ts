@@ -273,3 +273,68 @@ export function placeLevels(
 	}
 	return { first: `d:${id}`, second: null };
 }
+
+export interface HazardSearchTree {
+	types: { id: string; name: string }[];
+	clusters: { id: string; name: string; typeId: string }[];
+	hazards: {
+		id: string;
+		name: string;
+		code: string;
+		clusterId: string;
+		recordCountSubtree: number;
+	}[];
+}
+
+export interface HazardSearchOption {
+	id: string;
+	name: string;
+	code: string;
+	count: number;
+	clusterId: string;
+	clusterName: string;
+	typeId: string;
+	typeName: string;
+}
+
+const fold = (s: string) =>
+	s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/**
+ * The specific hazards the Hazard field offers (release 20, Alex 4 Dec 2026):
+ * every hazard in the tree, so nobody has to know the type and cluster
+ * first. A chosen type or cluster narrows the list. Text matches the
+ * hazard's name or code, or its cluster's name ("flood" finds every hazard
+ * in the Flood cluster), ignoring case and accents. Each option carries its
+ * cluster and type, which the bar shows as filled in once one is picked.
+ */
+export function hazardSearchOptions(
+	tree: HazardSearchTree | null | undefined,
+	text: string,
+	narrow: { typeId?: string; clusterId?: string } = {},
+): HazardSearchOption[] {
+	if (!tree) return [];
+	const clusters = new Map(tree.clusters.map((c) => [c.id, c]));
+	const types = new Map(tree.types.map((t) => [t.id, t]));
+	const words = fold(text).split(/\s+/).filter(Boolean);
+	const out: HazardSearchOption[] = [];
+	for (const h of tree.hazards) {
+		const c = clusters.get(h.clusterId);
+		if (!c) continue;
+		if (narrow.clusterId && c.id !== narrow.clusterId) continue;
+		if (narrow.typeId && c.typeId !== narrow.typeId) continue;
+		const hay = fold(`${h.name} ${h.code} ${c.name}`);
+		if (!words.every((w) => hay.includes(w))) continue;
+		out.push({
+			id: h.id,
+			name: h.name,
+			code: h.code,
+			count: h.recordCountSubtree,
+			clusterId: c.id,
+			clusterName: c.name,
+			typeId: c.typeId,
+			typeName: types.get(c.typeId)?.name ?? "",
+		});
+	}
+	return out;
+}

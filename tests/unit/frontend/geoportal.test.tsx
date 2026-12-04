@@ -467,7 +467,8 @@ describe("question bar (review R05)", () => {
 			/>,
 		);
 		expect(html).toContain("Cluster");
-		expect(html).toContain("MH0300 Cyclone (900)");
+		// Release 20: the Hazard field is a search box showing the chosen name.
+		expect(html).toMatch(/<input[^>]*value="Cyclone"/);
 	});
 });
 
@@ -885,7 +886,8 @@ describe("hazard tree from G6 (nested) to the bar's flat lists", () => {
 			/>,
 		);
 		expect(html).toContain("Cluster");
-		expect(html).toContain("MH0600");
+		// Release 20: the Hazard field is a search box showing the chosen name.
+		expect(html).toMatch(/<input[^>]*value="Flash flood"/);
 	});
 });
 

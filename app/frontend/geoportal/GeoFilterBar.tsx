@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
 	Button,
 	Checkbox,
+	ComboBox,
 	FieldError,
 	Header,
 	Input,
@@ -17,6 +18,7 @@ import {
 	Popover,
 	Select,
 	SelectValue,
+	Text,
 	TextField,
 	ToggleButton,
 	ToggleButtonGroup,
@@ -34,6 +36,7 @@ import { fmt, plainT, type GeoT } from "~/frontend/geoportal/i18n";
 import {
 	applyChips,
 	applyPlace,
+	hazardSearchOptions,
 	lockedFacets,
 	periodPresets,
 	yearOptions,
@@ -187,6 +190,124 @@ function SelectField(props: {
 				</ListBox>
 			</Popover>
 		</Select>
+	);
+}
+
+/**
+ * The Hazard field (release 20, Alex 4 Dec 2026): search every specific
+ * hazard by name, code or cluster, without choosing a type and cluster
+ * first. Picking one sets only the hazard; the bar then shows its cluster
+ * and type as filled in, as the data-entry hazard picker does. A chosen type
+ * or cluster still narrows the list.
+ */
+function HazardSearchField(props: {
+	label: string;
+	tree: HazardTree;
+	value: string | undefined;
+	narrow: { typeId?: string; clusterId?: string };
+	onChange: (hazardId: string | undefined) => void;
+	isDisabled?: boolean;
+	t: GeoT;
+}) {
+	const { t } = props;
+	const selected = props.value
+		? props.tree.hazards.find((h) => h.id === props.value)
+		: undefined;
+	const [input, setInput] = useState(selected?.name ?? "");
+	const [showAll, setShowAll] = useState(true);
+	useEffect(() => {
+		setInput(selected?.name ?? "");
+		setShowAll(true);
+	}, [props.value, selected?.name]);
+	const all = {
+		id: ALL,
+		name: t({ code: "geoportal.row.all_hazards", msg: "All hazards" }),
+		code: "",
+		count: -1,
+		clusterName: "",
+		typeName: "",
+	};
+	const found = hazardSearchOptions(props.tree, showAll ? "" : input, props.narrow);
+	const items = showAll || input === "" ? [all, ...found] : found;
+	return (
+		<ComboBox
+			isDisabled={props.isDisabled}
+			items={items}
+			inputValue={input}
+			selectedKey={props.value ?? null}
+			disabledKeys={found.filter((o) => o.count === 0).map((o) => o.id)}
+			allowsEmptyCollection
+			onInputChange={(v) => {
+				setInput(v);
+				setShowAll(false);
+				if (v === "" && props.value) props.onChange(undefined);
+			}}
+			onOpenChange={(open, trigger) => {
+				if (open && trigger === "manual") setShowAll(true);
+			}}
+			onSelectionChange={(k: Key | null) => {
+				if (k === null) return;
+				const id = String(k);
+				if (id === ALL) {
+					setInput("");
+					setShowAll(true);
+					props.onChange(undefined);
+				} else {
+					props.onChange(id);
+				}
+			}}
+			className="flex flex-col gap-1 min-w-0"
+		>
+			<Label className="text-[0.8125rem] font-bold text-data-dashboard-ink">{props.label}</Label>
+			<div className="flex">
+				<Input
+					placeholder={t({
+						code: "geoportal.hazard.search_placeholder",
+						msg: "Search, e.g. flood",
+					})}
+					className="border border-brand-border-control geo-control rounded-s-[8px] border-e-0 px-2 py-1 min-h-[40px] min-w-44 max-w-64 bg-brand-surface data-[hovered]:border-data-dashboard-hover data-[focused]:outline data-[focused]:outline-2 data-[focused]:outline-offset-2 data-[focused]:outline-brand-focus-ring"
+				/>
+				<Button
+					aria-label={t({
+						code: "geoportal.hazard.show_all",
+						msg: "Show all hazards",
+					})}
+					className="border border-brand-border-control geo-control rounded-e-[8px] px-2 min-h-[40px] bg-brand-surface data-[hovered]:bg-data-dashboard-tint data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-brand-focus-ring"
+				>
+					<span aria-hidden="true">▾</span>
+				</Button>
+			</div>
+			<Popover className="bg-brand-surface border border-brand-border-control rounded shadow min-w-[--trigger-width]">
+				<ListBox
+					className="max-h-72 overflow-auto"
+					renderEmptyState={() => (
+						<div className="px-2 py-1 text-brand-text-muted">
+							{t({
+								code: "geoportal.hazard.no_match",
+								msg: "No hazard matches",
+							})}
+						</div>
+					)}
+				>
+					{(o: (typeof items)[number]) => (
+						<ListBoxItem
+							id={o.id}
+							textValue={o.id === ALL ? "" : o.name}
+							className="px-2 py-1 cursor-pointer data-[focused]:bg-brand-surface-subtle data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-brand-focus-ring data-[selected]:font-semibold data-[disabled]:text-brand-text-muted data-[disabled]:opacity-60 data-[disabled]:cursor-default"
+						>
+							<Text slot="label">
+								{o.id === ALL ? o.name : `${o.name} (${fmt(o.count)})`}
+							</Text>
+							{o.id !== ALL && (
+								<Text slot="description" className="block text-xs text-brand-text-muted">
+									{`${o.clusterName} · ${o.typeName} · ${o.code}`}
+								</Text>
+							)}
+						</ListBoxItem>
+					)}
+				</ListBox>
+			</Popover>
+		</ComboBox>
 	);
 }
 
@@ -583,23 +704,16 @@ export function GeoFilterBar(props: GeoFilterBarProps) {
 									setHazard(id === ALL ? { typeId } : { clusterId: id })
 								}
 							/>
-							<SelectField
+							<HazardSearchField
 								label={t({ code: "geoportal.hazard.hazard", msg: "Hazard" })}
-								value={hz.hazardId ?? ALL}
-								isDisabled={!clusterId || locks.has("hazard")}
-								options={[
-									allLabel("geoportal.row.all_hazards", "All hazards"),
-									...tree.hazards
-										.filter((h) => h.clusterId === clusterId)
-										.map((n) => ({
-											id: n.id,
-											label: `${n.code} ${count(n)}`,
-											disabled: n.recordCountSubtree === 0,
-										})),
-								]}
+								tree={tree}
+								value={hz.hazardId}
+								narrow={{ typeId: hz.typeId, clusterId: hz.clusterId }}
+								isDisabled={locks.has("hazard")}
 								onChange={(id) =>
-									setHazard(id === ALL ? { clusterId } : { hazardId: id })
+									setHazard(id ? { hazardId: id } : { typeId: hz.typeId, clusterId: hz.clusterId })
 								}
+								t={t}
 							/>
 						</>
 					)}
@@ -810,31 +924,16 @@ export function GeoFilterBar(props: GeoFilterBarProps) {
 								}
 							/>
 						)}
-						{clusterId && (
-							<SelectField
-								label={t({ code: "geoportal.hazard.hazard", msg: "Hazard" })}
-								value={hz.hazardId ?? ALL}
-								options={[
-									{
-										id: ALL,
-										label: t({
-											code: "geoportal.hazard.all_in_cluster",
-											msg: "All in this cluster",
-										}),
-									},
-									...tree.hazards
-										.filter((h) => h.clusterId === clusterId)
-										.map((n) => ({
-											id: n.id,
-											label: `${n.code} ${count(n)}`,
-											disabled: n.recordCountSubtree === 0,
-										})),
-								]}
-								onChange={(id) =>
-									setHazard(id === ALL ? { clusterId } : { hazardId: id })
-								}
-							/>
-						)}
+						<HazardSearchField
+							label={t({ code: "geoportal.hazard.hazard", msg: "Hazard" })}
+							tree={tree}
+							value={hz.hazardId}
+							narrow={{ typeId: hz.typeId, clusterId: hz.clusterId }}
+							onChange={(id) =>
+								setHazard(id ? { hazardId: id } : { typeId: hz.typeId, clusterId: hz.clusterId })
+							}
+							t={t}
+						/>
 					</Group>
 				)}
 

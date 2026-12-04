@@ -9446,5 +9446,20 @@
     "id": "geoportal.unattributed.note",
     "translation": "shown here, never redistributed:",
     "description": "File: app/routes/$lang+/geoportal+/_index.tsx:280"
+  },
+  {
+    "id": "geoportal.hazard.search_placeholder",
+    "translation": "Search, e.g. flood",
+    "description": "File: app/frontend/geoportal/GeoFilterBar.tsx"
+  },
+  {
+    "id": "geoportal.hazard.show_all",
+    "translation": "Show all hazards",
+    "description": "File: app/frontend/geoportal/GeoFilterBar.tsx"
+  },
+  {
+    "id": "geoportal.hazard.no_match",
+    "translation": "No hazard matches",
+    "description": "File: app/frontend/geoportal/GeoFilterBar.tsx"
   }
 ]
