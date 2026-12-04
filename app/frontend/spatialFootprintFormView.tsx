@@ -316,6 +316,95 @@ export function SpatialFootprintFormView({
 
 	const effectiveTreeData = lazyTreeData ?? treeData ?? [];
 
+	// "Add several places": tick any number of geographic levels and add one
+	// footprint row per place in one go (PD-DEC-172).
+	const latestItemsRef = useRef<any[]>(parsedData);
+	const [multiOpen, setMultiOpen] = useState(false);
+	const [multiFilter, setMultiFilter] = useState("");
+	const [multiChecked, setMultiChecked] = useState<Record<string, any>>({});
+	const [multiBusy, setMultiBusy] = useState(false);
+	const flatTree = useMemo(() => {
+		const out: { node: any; depth: number; path: string }[] = [];
+		const walk = (nodes: any[], depth: number, path: string) => {
+			for (const n of nodes || []) {
+				out.push({ node: n, depth, path });
+				walk(n.children, depth + 1, path ? path + " / " + n.name : n.name);
+			}
+		};
+		walk(effectiveTreeData, 0, "");
+		return out;
+	}, [effectiveTreeData]);
+	const existingDivisionIds = () =>
+		new Set(
+			(latestItemsRef.current || [])
+				.filter((it: any) => it?.map_option === "Geographic level")
+				.map((it: any) => String(it?.geojson?.properties?.division_id ?? "")),
+		);
+	const openMulti = async () => {
+		try {
+			await ensureTreeDataLoaded();
+		} catch (err) {
+			console.error(err);
+		}
+		setMultiChecked({});
+		setMultiFilter("");
+		setMultiOpen(true);
+	};
+	const applyMulti = async () => {
+		const have = existingDivisionIds();
+		const picked = Object.values(multiChecked).filter(
+			(n: any) => !have.has(String(n.id)),
+		);
+		const seen = new Set<string>();
+		const unique = picked.filter((n: any) =>
+			seen.has(String(n.id)) ? false : (seen.add(String(n.id)), true),
+		);
+		if (!unique.length) {
+			setMultiOpen(false);
+			return;
+		}
+		setMultiBusy(true);
+		try {
+			const items = await Promise.all(
+				unique.map(async (n: any) => {
+					let geometry: any = null;
+					try {
+						const res = await fetch(`/${ctx.lang}/api/geojson/${n.id}`);
+						if (res.ok) geometry = (await res.json())?.geojson ?? null;
+					} catch (err) {
+						console.error("Error fetching GeoJSON", err);
+					}
+					const h = n.hiddenData || {};
+					let geojson: any = {
+						type: "Feature",
+						geometry,
+						properties: {
+							division_id: n.id,
+							division_ids: n.ids ? String(n.ids).split(",") : [n.id],
+							import_id: h.importId ?? null,
+							level: h.level ?? null,
+							name: h.name ?? null,
+							national_id: h.nationalId ?? null,
+						},
+					};
+					if (geojson?.geometry?.type) geojson = rewindGeoJSON(geojson);
+					return {
+						title: n.name,
+						map_option: "Geographic level",
+						geographic_level: n.path || n.name,
+						geojson,
+					};
+				}),
+			);
+			contentRepeaterRef.current?.addItems?.(items);
+			setMultiOpen(false);
+		} finally {
+			setMultiBusy(false);
+		}
+	};
+	const multiCount = Object.keys(multiChecked).length;
+	const filterText = multiFilter.trim().toLowerCase();
+
 	return (
 		<>
 			<ContentRepeater
@@ -334,12 +423,112 @@ export function SpatialFootprintFormView({
 				data={parsedData}
 				onChange={(items: any) => {
 					try {
+						latestItemsRef.current = Array.isArray(items) ? items : [];
 						onChange?.(Array.isArray(items) ? items : []);
 					} catch {
 						console.error("Failed to process items.");
 					}
 				}}
 			/>
+			<div className="mt-2">
+				<Button
+					type="button"
+					outlined
+					label={ctx.t({
+						code: "spatial_footprint.add_several",
+						msg: "Add several places",
+					})}
+					onClick={openMulti}
+				/>
+			</div>
+			<Dialog
+				visible={multiOpen}
+				onHide={() => setMultiOpen(false)}
+				modal
+				baseZIndex={4000}
+				header={ctx.t({
+					code: "spatial_footprint.add_several_title",
+					msg: "Tick every place affected",
+				})}
+				style={{ width: "min(92vw, 48rem)" }}
+				footer={
+					<div className="flex gap-2 justify-end">
+						<Button
+							type="button"
+							outlined
+							label={ctx.t({ code: "common.cancel", msg: "Cancel" })}
+							onClick={() => setMultiOpen(false)}
+						/>
+						<Button
+							type="button"
+							disabled={!multiCount || multiBusy}
+							label={ctx.t(
+								{
+									code: "spatial_footprint.add_n_places",
+									msg: "Add {n} places to the footprint",
+								},
+								{ n: multiCount },
+							)}
+							onClick={applyMulti}
+						/>
+					</div>
+				}
+			>
+				<p className="mb-2">
+					{ctx.t({
+						code: "spatial_footprint.add_several_note",
+						msg: "Each ticked place becomes its own footprint row. Places already in the footprint are not added twice. Save the record afterwards.",
+					})}
+				</p>
+				<label htmlFor="sf-multi-filter" className="mr-2">
+					{ctx.t({ code: "common.filter", msg: "Filter" })}
+				</label>
+				<InputText
+					id="sf-multi-filter"
+					value={multiFilter}
+					onChange={(e) => setMultiFilter(e.target.value)}
+				/>
+				<ul
+					className="mt-3"
+					style={{ listStyle: "none", padding: 0, maxHeight: "50vh", overflow: "auto" }}
+				>
+					{flatTree
+						.filter(
+							({ node, path }) =>
+								!filterText ||
+								String(node.name).toLowerCase().includes(filterText) ||
+								path.toLowerCase().includes(filterText),
+						)
+						.map(({ node, depth, path }) => {
+							const id = "sf-multi-" + node.id;
+							return (
+								<li key={node.id} style={{ paddingLeft: depth * 20 }}>
+									<label
+										htmlFor={id}
+										style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 28, cursor: "pointer" }}
+									>
+										<input
+											type="checkbox"
+											id={id}
+											style={{ width: 18, height: 18 }}
+											checked={!!multiChecked[node.id]}
+											onChange={(e) =>
+												setMultiChecked((prev) => {
+													const next = { ...prev };
+													if (e.target.checked) next[node.id] = { ...node, path: path ? path + " / " + node.name : node.name };
+													else delete next[node.id];
+													return next;
+												})
+											}
+										/>
+										{node.name}
+										{filterText && path ? <span style={{ color: "#5b6776" }}> ({path})</span> : null}
+									</label>
+								</li>
+							);
+						})}
+				</ul>
+			</Dialog>
 			<Dialog
 				visible={isTreeDialogOpen}
 				onHide={treeViewDiscard}

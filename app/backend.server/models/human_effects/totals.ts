@@ -88,8 +88,11 @@ async function deleteTotal(
 
 	let hd = humanDsgTable;
 
+	// Rows per location (PD-DEC-172) have their own total rows; this editor
+	// handles "location not specified" only.
 	let where = [
 		eq(hd.recordId, recordId),
+		isNull(hd.divisionId),
 		isNull(hd.sex),
 		isNull(hd.age),
 		isNull(hd.disability),
@@ -301,6 +304,7 @@ export async function getTotalDsgTable(
 		.where(
 			and(
 				eq(h.recordId, recordId),
+				isNull(h.divisionId),
 				isNull(h.sex),
 				isNull(h.age),
 				isNull(h.disability),

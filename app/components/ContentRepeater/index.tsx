@@ -1565,8 +1565,20 @@ export const ContentRepeater = forwardRef<HTMLDivElement, ContentRepeaterProps>(
 					return formData;
 				},
 				handleFieldChange: handleFieldChange,
+				// Adds several items at once, for example one footprint row per
+				// place ticked in "Add several places" (PD-DEC-172).
+				addItems: (newItems: Record<string, any>[]) => {
+					const updated = { ...items };
+					const base = Date.now();
+					newItems.forEach((it, i) => {
+						const newId = (base + i).toString();
+						updated[newId] = { id: newId, ...it };
+					});
+					setItems(updated);
+					onChange(Object.values(updated));
+				},
 			}),
-			[formData, handleFieldChange],
+			[formData, handleFieldChange, items, onChange],
 		);
 
 		const handleDragStart = (index: number) => {
