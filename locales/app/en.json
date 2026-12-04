@@ -6485,6 +6485,36 @@
     "description": "File: app/frontend/human_effects/defs.ts:56"
   },
   {
+    "id": "human_effects.by_location",
+    "translation": "By location",
+    "description": "File: app/routes/$lang+/disaster-record+/$id.tsx"
+  },
+  {
+    "id": "human_effects.by_location_table",
+    "translation": "Human effects by location",
+    "description": "File: app/routes/$lang+/disaster-record+/$id.tsx"
+  },
+  {
+    "id": "human_effects.location",
+    "translation": "Location",
+    "description": "File: app/routes/$lang+/disaster-record+/$id.tsx"
+  },
+  {
+    "id": "human_effects.location_not_specified",
+    "translation": "Location not specified",
+    "description": "File: app/routes/$lang+/disaster-record+/$id.tsx"
+  },
+  {
+    "id": "human_effects.record_total",
+    "translation": "Record total",
+    "description": "File: app/routes/$lang+/disaster-record+/$id.tsx"
+  },
+  {
+    "id": "human_effects.affected_directly",
+    "translation": "Affected (directly)",
+    "description": "File: app/routes/$lang+/disaster-record+/$id.tsx"
+  },
+  {
     "id": "human_effects.error.disaggregation_min_options",
     "translation": "Disaggregation \"{disaggregation}\" must have at least 2 options.",
     "description": "File: app/routes/$lang+/settings+/human-effects-dsg+/custom.tsx:101"

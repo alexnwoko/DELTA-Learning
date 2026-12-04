@@ -11,6 +11,8 @@ import { disasterRecordsById } from "~/backend.server/models/disaster_record";
 import { nonecoLossesFilderBydisasterRecordsId } from "~/backend.server/models/noneco_losses";
 import { sectorsFilterByDisasterRecordId } from "~/backend.server/models/disaster_record__sectors";
 import { getAffectedByDisasterRecord } from "~/backend.server/models/analytics/affected-people-by-disaster-record";
+import { loadLocationSummary } from "~/backend.server/models/human_effects/by_location";
+import { SUMMARY_EFFECTS } from "~/frontend/human_effects/locationSummary";
 import { loadData as loadHumanEffectsData } from "~/backend.server/handlers/human_effects";
 import AuditLogHistory from "~/components/AuditLogHistory";
 import { disasterRecordsTable } from "~/drizzle/schema/disasterRecordsTable";
@@ -212,6 +214,8 @@ export const loader = async (args: LoaderFunctionArgs) => {
 		dr,
 		id,
 	);
+	// Human effects by location (PD-DEC-173), shown above the overall breakdown.
+	const humanEffectsByLocation = await loadLocationSummary(dr, id, ctx.lang);
 	const humanEffectsDisaggregation = await Promise.all(
 		HUMAN_EFFECT_TABLE_IDS.map(async (tableId) => {
 			const tableData = await loadHumanEffectsData(
@@ -278,6 +282,7 @@ export const loader = async (args: LoaderFunctionArgs) => {
 		recordsNonecoLosses: dbNonecoLosses,
 		recordsDisRecSectors: dbDisRecSectors,
 		dbDisRecHumanEffectsSummaryTable,
+		humanEffectsByLocation,
 		humanEffectsDisaggregation,
 	};
 };
@@ -330,6 +335,95 @@ export default function Screen() {
 								</div>
 
 								<div className="border-0">
+									{ld.humanEffectsByLocation.rows.length > 0 && (
+										<div className="mb-5">
+											<p className="mb-2 text-sm font-extrabold text-gray-700">
+												{ctx.t({ code: "human_effects.by_location", msg: "By location" })}
+											</p>
+											<div className="overflow-x-auto">
+												<table
+													className="w-full border border-gray-300 text-sm"
+													aria-label={ctx.t({
+														code: "human_effects.by_location_table",
+														msg: "Human effects by location",
+													})}
+												>
+													<thead className="bg-gray-50 text-gray-700">
+														<tr>
+															<th scope="col" className="border border-gray-300 px-3 py-2 text-left font-medium">
+																{ctx.t({ code: "human_effects.location", msg: "Location" })}
+															</th>
+															{[
+																ctx.t({ code: "human_effects.deaths", msg: "Deaths" }),
+																ctx.t({ code: "human_effects.injured", msg: "Injured" }),
+																ctx.t({ code: "human_effects.missing", msg: "Missing" }),
+																ctx.t({
+																	code: "human_effects.affected_directly",
+																	msg: "Affected (directly)",
+																}),
+																ctx.t({ code: "human_effects.displaced", msg: "Displaced" }),
+															].map((label, i) => (
+																<th
+																	key={SUMMARY_EFFECTS[i].key}
+																	scope="col"
+																	className="border border-gray-300 px-3 py-2 text-left font-medium"
+																>
+																	{label}
+																</th>
+															))}
+														</tr>
+													</thead>
+													<tbody>
+														{[
+															...ld.humanEffectsByLocation.rows.map((r) => ({
+																key: r.divisionId ?? "__not_specified",
+																name:
+																	r.name ??
+																	ctx.t({
+																		code: "human_effects.location_not_specified",
+																		msg: "Location not specified",
+																	}),
+																cells: r.cells,
+																isTotal: false,
+															})),
+															{
+																key: "__record_total",
+																name: ctx.t({ code: "human_effects.record_total", msg: "Record total" }),
+																cells: ld.humanEffectsByLocation.total,
+																isTotal: true,
+															},
+														].map((row) => (
+															<tr
+																key={row.key}
+																className={row.isTotal ? "bg-gray-50 font-bold" : "hover:bg-gray-50"}
+															>
+																<th
+																	scope="row"
+																	className={`border border-gray-300 px-3 py-2 text-left ${row.isTotal ? "font-bold" : "font-medium"}`}
+																>
+																	{row.name}
+																</th>
+																{SUMMARY_EFFECTS.map(({ key }) => {
+																	const v = row.cells[key];
+																	return (
+																		<td key={key} className="border border-gray-300 px-3 py-2">
+																			{typeof v === "number" ? (
+																				v
+																			) : v === true ? (
+																				ctx.t({ code: "common.yes", msg: "Yes" })
+																			) : (
+																				<span className="text-gray-400">-</span>
+																			)}
+																		</td>
+																	);
+																})}
+															</tr>
+														))}
+													</tbody>
+												</table>
+											</div>
+										</div>
+									)}
 									<div className="overflow-x-auto">
 										<table className="w-full border border-gray-300 text-sm">
 											<thead className="bg-gray-50 text-gray-700">

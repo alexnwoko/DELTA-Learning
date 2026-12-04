@@ -31,6 +31,10 @@ import {
 	validateGrid,
 	GridError,
 } from "~/frontend/human_effects/locationGrid";
+import {
+	LocationSummary,
+	buildLocationSummary,
+} from "~/frontend/human_effects/locationSummary";
 
 export const LOCATION_TABLES: HumanEffectsTable[] = [
 	"Deaths",
@@ -463,4 +467,18 @@ export async function moveRemovedLocations(tx: Tx, recordId: string) {
 		WHERE "record_id" = ${recordId} AND "division_id" IS NOT NULL
 		AND NOT (${keep.size ? sql`"division_id" IN (${sql.join([...keep].map((k) => sql`${k}::uuid`), sql`, `)})` : sql`FALSE`})`);
 	for (const t of LOCATION_TABLES) await syncRecordLevel(tx, recordId, t);
+}
+
+/** Human effects by location for the record page (PD-DEC-173). */
+export async function loadLocationSummary(
+	tx: Tx,
+	recordId: string,
+	lang: string,
+): Promise<LocationSummary> {
+	const [footprint, divisionRows, recordRow] = await Promise.all([
+		footprintLocations(tx, recordId, lang),
+		presenceRows(tx, recordId),
+		recordPresenceRow(tx, recordId),
+	]);
+	return buildLocationSummary(footprint, divisionRows, recordRow);
 }
