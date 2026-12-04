@@ -281,6 +281,14 @@ export function sharedDefsAll(ctx: BackendContext): Def[] {
 						msg: "Others",
 					}),
 				},
+				{
+					key: "with_disability_unspecified",
+					label: ctx.t({
+						code: "human_effects.disability.with_disability_unspecified",
+						desc: "Person with a disability, type not recorded (simple grid, PD-DEC-171).",
+						msg: "With disability (type not stated)",
+					}),
+				},
 			],
 		},
 		{

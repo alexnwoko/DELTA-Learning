@@ -1,6 +1,7 @@
 import { pgTable, uuid, AnyPgColumn, text, jsonb } from "drizzle-orm/pg-core";
 import { ourRandomUUID } from "../../utils/drizzleUtil";
 import { disasterRecordsTable } from "./disasterRecordsTable";
+import { divisionTable } from "./divisionTable";
 
 // Common disaggregation data (dsg) for human effects on disaster records
 
@@ -9,6 +10,11 @@ export const humanDsgTable = pgTable("human_dsg", {
 	recordId: uuid("record_id")
 		.references((): AnyPgColumn => disasterRecordsTable.id)
 		.notNull(),
+	// Location of these figures (PD-DEC-172). NULL means "Location not
+	// specified", which is also where every row saved before 4 Dec 2026 sits.
+	divisionId: uuid("division_id").references(
+		(): AnyPgColumn => divisionTable.id,
+	),
 	sex: text("sex", {
 		enum: ["m", "f", "o"],
 	}),
@@ -33,6 +39,9 @@ export const humanDsgTable = pgTable("human_dsg", {
 			"multiple_deaf_blindness",
 			"multiple_other_multiple",
 			"others",
+			// "With disability" from the simple grid, type not recorded
+			// (PD-DEC-171).
+			"with_disability_unspecified",
 		],
 	}),
 	globalPovertyLine: text("global_poverty_line", { enum: ["below", "above"] }),

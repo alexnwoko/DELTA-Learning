@@ -6390,6 +6390,11 @@
     "description": "File: app/backend.server/models/human_effects/defs.ts:159"
   },
   {
+    "id": "human_effects.disability.with_disability_unspecified",
+    "translation": "With disability (type not stated)",
+    "description": "Person with a disability, type not recorded (simple grid, PD-DEC-171). File: app/backend.server/models/human_effects/defs.ts"
+  },
+  {
     "id": "human_effects.disability.others",
     "translation": "Others",
     "description": "Type of disability. File: app/backend.server/models/human_effects/defs.ts:278"
