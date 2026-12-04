@@ -554,6 +554,13 @@
       "when": 1792836000000,
       "tag": "20261122100000_geo_date_functions_parallel_safe",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796403600000,
+      "tag": "20261204170000_human_effects_by_location",
+      "breakpoints": true
     }
   ]
 }

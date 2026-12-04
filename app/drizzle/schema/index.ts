@@ -42,6 +42,7 @@ export * from "./hipClusterTable";
 export * from "./hipHazardTable";
 export * from "./hipTypeTable";
 export * from "./humanCategoryPresenceTable";
+export * from "./humanCategoryPresenceDivisionTable";
 export * from "./humanDsgConfigTable";
 export * from "./humanDsgTable";
 export * from "./injuredTable";
