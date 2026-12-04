@@ -259,6 +259,9 @@ const ALL_DSG_DIMS = [
  * The breakdown rows of the chosen effect with each row's split pattern, and
  * a CTE per figure that keeps, for every record, the one split holding the
  * required dimensions with the fewest others (PD-DEC-128 counting rule).
+ * Among splits with as many dimensions, one without a poverty line wins: a
+ * poverty-line split covers only the people whose poverty status was entered
+ * (PD-DEC-170 grid), while the sex split covers everyone counted.
  */
 export function dsgSplitCtes(srcTable: SQL, srcCol: SQL, relocatedOut: SQL) {
 	const dims = ALL_DSG_DIMS.map((d) => sql.raw(`hd."${d}"`));
@@ -282,7 +285,7 @@ export function dsgSplitCtes(srcTable: SQL, srcCol: SQL, relocatedOut: SQL) {
 			SELECT p.* FROM dsg_pat p
 			JOIN (
 				SELECT DISTINCT ON ("record_id") "record_id", pattern FROM dsg_pat
-				WHERE ${need} ORDER BY "record_id", k, pattern
+				WHERE ${need} ORDER BY "record_id", k, (pattern LIKE '%poverty_line%'), pattern
 			) c ON c."record_id" = p."record_id" AND c.pattern = p.pattern
 		)`;
 	};
