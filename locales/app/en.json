@@ -9503,13 +9503,13 @@
     "description": "File: app/frontend/geoportal/GeoFilterBar.tsx"
   },
   {
-    "id": "human_effects.enter_figures",
-    "translation": "Enter figures",
+    "id": "human_effects.add_records",
+    "translation": "Add records",
     "description": "File: app/routes/$lang+/disaster-record+/$id.tsx"
   },
   {
-    "id": "human_effects.enter_figures_for",
-    "translation": "Enter figures for {location}",
+    "id": "human_effects.add_records_for",
+    "translation": "Add records for {location}",
     "description": "File: app/routes/$lang+/disaster-record+/$id.tsx"
   }
 ]

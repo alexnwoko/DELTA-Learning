@@ -312,7 +312,7 @@ export const action = authActionWithPerm("EditData", async (actionArgs) => {
 export default function Screen() {
 	const ld = useLoaderData<typeof loader>();
 	const ctx = new ViewContext();
-	// "Enter figures" beside each place (PD-DEC-174): only for users who may
+	// "Add records" beside each place (PD-DEC-174): only for users who may
 	// edit this record in its current status (roles.ts canEditDataCollectionRecord).
 	const canEnterByLocation = canEditDataCollectionRecord(
 		ctx.user?.role ?? null,
@@ -420,15 +420,15 @@ export default function Screen() {
 																				className="rounded border border-gray-400 px-2 py-0.5 text-xs font-normal text-accent hover:bg-gray-100"
 																				aria-label={ctx.t(
 																					{
-																						code: "human_effects.enter_figures_for",
-																						msg: "Enter figures for {location}",
+																						code: "human_effects.add_records_for",
+																						msg: "Add records for {location}",
 																					},
 																					{ location: row.name },
 																				)}
 																			>
 																				{ctx.t({
-																					code: "human_effects.enter_figures",
-																					msg: "Enter figures",
+																					code: "human_effects.add_records",
+																					msg: "Add records",
 																				})}
 																			</LangLink>
 																		)}
