@@ -537,6 +537,7 @@ const CSS = `
 .he-loc-grid th, .he-loc-grid td { border: 1px solid #cfd6de; padding: 4px 6px; }
 .he-loc-grid th { background: #e6eef6; font-weight: 600; }
 .he-loc-grid th.grp { text-align: center; }
+.he-loc-grid tbody th[scope=row] { min-width: 7ch; white-space: nowrap; text-align: center; }
 .he-loc-grid .bd { background: #f7f9fc; }
 .he-loc-grid th.bd { background: #eef3ea; }
 .he-loc-grid td.tot { background: #f3f6f9; font-weight: 600; text-align: right; }
