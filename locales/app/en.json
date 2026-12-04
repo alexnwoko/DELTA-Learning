@@ -5865,6 +5865,11 @@
     "description": "Reason a record is not on the map at a finer Analysis level. File: app/routes/$lang+/geoportal+/_index.tsx"
   },
   {
+    "id": "geoportal.unplaced.location_not_specified",
+    "translation": "figures entered without a location",
+    "description": "Reason part of a record's human effects is not on the map: they were entered under Location not specified. File: app/routes/$lang+/geoportal+/_index.tsx"
+  },
+  {
     "id": "geoportal.unplaced.undated",
     "translation": "no start date, so outside any chosen period",
     "description": "Reason a record is not on the map when a period is set. File: app/routes/$lang+/geoportal+/_index.tsx"

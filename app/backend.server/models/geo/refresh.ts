@@ -31,6 +31,11 @@ export interface GeoRefreshResult {
  *   division at the tenant's finest level, touching no other (derivation
  *   footprint_intersect).
  * - Otherwise the record is unattributed, with the reason, and still counted.
+ * - as_located (PD-DEC-172): human effects entered per footprint division
+ *   go to that division with that division's figure (B or C); the figure
+ *   entered under "Location not specified" stays unplaced
+ *   (location_not_specified), so the atoms of a measure add up to the record
+ *   total.
  * Downward split (D) is never produced.
  *
  * Dates: an impossible start date makes the record undated, never aborts the
@@ -319,6 +324,61 @@ export async function refreshGeoReadModel(
 				UNION ALL
 				SELECT rec.id, 'records', 'reported', 1::numeric, ARRAY[]::text[]
 				FROM rec
+			),
+			-- Human effects entered per footprint division (PD-DEC-172). A record
+			-- and measure with located figures gets one atom per division with
+			-- that division's figure, and its remainder (figures entered under
+			-- "Location not specified") stays unplaced. Never split downward.
+			located AS (
+				SELECT hpd.record_id, d.id AS division_id, d.level::int AS admin_level,
+					CASE WHEN COALESCE(d.national_id, '') <> '' THEN 'B' ELSE 'C' END AS att_grade,
+					'L' || d.level::text AS geo_precision,
+					lm.measure, lm.total
+				FROM public.human_category_presence_division hpd
+				JOIN rec ON rec.id = hpd.record_id
+				JOIN public.division d
+					ON d.id = hpd.division_id AND d.country_accounts_id = ${t}
+				CROSS JOIN LATERAL (VALUES
+					('deaths'::text, hpd."deaths", hpd."deaths_total"::numeric),
+					('injured', hpd."injured", hpd."injured_total"::numeric),
+					('missing', hpd."missing", hpd."missing_total"::numeric),
+					('affected_direct', hpd."affected_direct", hpd."affected_direct_total"::numeric),
+					('affected_indirect', hpd."affected_indirect", hpd."affected_indirect_total"::numeric),
+					('displaced', hpd."displaced", hpd."displaced_total"::numeric)
+				) AS lm(measure, flag, total)
+				WHERE lm.flag IS TRUE AND lm.total IS NOT NULL AND lm.total >= 0
+			),
+			located_rec AS (
+				SELECT record_id, measure, SUM(total) AS located_sum
+				FROM located GROUP BY record_id, measure
+			),
+			atoms AS (
+				SELECT rec.id AS record_id, a.division_id, a.admin_level, a.unattributed_reason,
+					a.att_grade, a.geo_precision, a.derivation,
+					ms.measure, ms.value, ms.value_state, ms.plausibility_flags
+				FROM rec
+				JOIN attrib a ON a.record_id = rec.id
+				JOIN measured ms ON ms.record_id = rec.id
+				WHERE NOT EXISTS (
+					SELECT 1 FROM located_rec lr
+					WHERE lr.record_id = rec.id AND lr.measure = ms.measure
+				)
+				UNION ALL
+				SELECT l.record_id, l.division_id, l.admin_level, NULL::text,
+					l.att_grade, l.geo_precision, 'as_located',
+					l.measure,
+					CASE WHEN l.total > 0 THEN l.total ELSE 0 END,
+					CASE WHEN l.total > 0 THEN 'reported' ELSE 'zero_confirmed' END,
+					COALESCE(ms.plausibility_flags, ARRAY[]::text[])
+				FROM located l
+				LEFT JOIN measured ms ON ms.record_id = l.record_id AND ms.measure = l.measure
+				UNION ALL
+				SELECT lr.record_id, NULL::uuid, NULL::int, 'location_not_specified',
+					NULL::text, NULL::text, 'as_recorded',
+					lr.measure, ms.value - lr.located_sum, 'reported', ms.plausibility_flags
+				FROM located_rec lr
+				JOIN measured ms ON ms.record_id = lr.record_id AND ms.measure = lr.measure
+				WHERE ms.value_state = 'reported' AND ms.value > lr.located_sum
 			)
 			INSERT INTO geo.impact_atom (
 				country_accounts_id, disaster_record_id, disaster_event_id, hazardous_event_id,
@@ -331,19 +391,18 @@ export async function refreshGeoReadModel(
 			)
 			SELECT
 				${t}::uuid, rec.id, rec.disaster_event_id, rec.hazardous_event_id,
-				a.division_id, a.admin_level, a.unattributed_reason, a.att_grade, a.geo_precision, a.derivation,
-				ms.measure, 'extensive', ms.value, ms.value_state,
+				at.division_id, at.admin_level, at.unattributed_reason, at.att_grade, at.geo_precision, at.derivation,
+				at.measure, 'extensive', at.value, at.value_state,
 				rec.hip_type_id, rec.hip_cluster_id, rec.hip_hazard_id,
 				rec.start_instant, rec.end_instant, rec.end_from_start, rec.date_precision,
 				rec.record_status, rec.event_status, rec.hazard_status,
 				rec.mig IS NOT NULL AND rec.record_status <> 'published',
-				rec.retired, rec.mig ->> 'run_id', ms.plausibility_flags, ${GEO_METHOD_VERSION}
+				rec.retired, rec.mig ->> 'run_id', at.plausibility_flags, ${GEO_METHOD_VERSION}
 			FROM rec
-			JOIN attrib a ON a.record_id = rec.id
-			JOIN measured ms ON ms.record_id = rec.id
+			JOIN atoms at ON at.record_id = rec.id
 			-- One measure's atoms sit together on disk, so a map of one measure
 			-- reads a fraction of the tenant's pages (I-6, NFR-113).
-			ORDER BY ms.measure, a.division_id, rec.id
+			ORDER BY at.measure, at.division_id, rec.id
 		`);
 
 		// Event dimensions (I-1). A division link is used as recorded; an event

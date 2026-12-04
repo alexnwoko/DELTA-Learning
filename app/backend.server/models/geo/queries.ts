@@ -358,26 +358,51 @@ export async function aggregate(
 	const restrict = restrictToDivision
 		? sql`AND da.ancestor_id = ${restrictToDivision}`
 		: sql``;
-	const placedRows = collapseTo
-		? sql`
-			SELECT DISTINCT ON (g.measure, g.disaster_record_id)
-				g.measure, ${collapseTo}::uuid AS division_id, g.disaster_record_id,
-				g.value, g.value_state, g.att_grade, g.geo_precision,
-				g.plausibility_flags, g.record_status, g.migration_run_id, g.derivation
-			FROM graded g
-			ORDER BY g.measure, g.disaster_record_id, g.att_grade`
-		: sql`
-			SELECT DISTINCT ON (g.measure, da.ancestor_id, g.disaster_record_id)
-				g.measure, da.ancestor_id AS division_id, g.disaster_record_id,
-				g.value, g.value_state, g.att_grade, g.geo_precision,
-				g.plausibility_flags, g.record_status, g.migration_run_id, g.derivation
-			FROM graded g
+	// A whole-record atom counts once per target area (DISTINCT ON). Atoms
+	// 'as_located' each carry one division's share of the record (PD-DEC-172),
+	// so they are added up per target area instead.
+	const locatedSum = (target: SQL, join: SQL) => sql`
+			SELECT g.measure, ${target} AS division_id, g.disaster_record_id,
+				SUM(g.value) AS value,
+				CASE WHEN SUM(g.value) > 0 THEN 'reported' ELSE 'zero_confirmed' END AS value_state,
+				min(g.att_grade) AS att_grade, min(g.geo_precision) AS geo_precision,
+				min(g.plausibility_flags) AS plausibility_flags, min(g.record_status) AS record_status,
+				min(g.migration_run_id) AS migration_run_id, 'as_located'::text AS derivation
+			FROM graded g ${join}
+			WHERE g.derivation = 'as_located'
+			GROUP BY g.measure, ${target}, g.disaster_record_id`;
+	const ancestorJoin = sql`
 			JOIN geo.division_ancestor da
 				ON da.division_id = g.division_id
 				AND da.country_accounts_id = ${t}
 				AND da.ancestor_level = ${level}
-				${restrict}
-			ORDER BY g.measure, da.ancestor_id, g.disaster_record_id, g.att_grade`;
+				${restrict}`;
+	const placedRows = collapseTo
+		? sql`
+			SELECT * FROM (
+				SELECT DISTINCT ON (g.measure, g.disaster_record_id)
+					g.measure, ${collapseTo}::uuid AS division_id, g.disaster_record_id,
+					g.value, g.value_state, g.att_grade, g.geo_precision,
+					g.plausibility_flags, g.record_status, g.migration_run_id, g.derivation
+				FROM graded g
+				WHERE g.derivation <> 'as_located'
+				ORDER BY g.measure, g.disaster_record_id, g.att_grade
+			) w
+			UNION ALL
+			${locatedSum(sql`${collapseTo}::uuid`, sql``)}`
+		: sql`
+			SELECT * FROM (
+				SELECT DISTINCT ON (g.measure, da.ancestor_id, g.disaster_record_id)
+					g.measure, da.ancestor_id AS division_id, g.disaster_record_id,
+					g.value, g.value_state, g.att_grade, g.geo_precision,
+					g.plausibility_flags, g.record_status, g.migration_run_id, g.derivation
+				FROM graded g
+				${ancestorJoin}
+				WHERE g.derivation <> 'as_located'
+				ORDER BY g.measure, da.ancestor_id, g.disaster_record_id, g.att_grade
+			) w
+			UNION ALL
+			${locatedSum(sql`da.ancestor_id`, ancestorJoin)}`;
 
 	const res = await geoRead(sql`
 		WITH scope AS (
@@ -471,7 +496,8 @@ export async function aggregate(
 			(SELECT COALESCE(jsonb_agg(DISTINCT migration_run_id), '[]'::jsonb)
 				FROM placed WHERE migration_run_id IS NOT NULL) AS run_ids,
 			(SELECT COUNT(*) FROM (
-				SELECT disaster_record_id FROM placed WHERE measure = ${m0}
+				SELECT disaster_record_id FROM placed
+				WHERE measure = ${m0} AND derivation <> 'as_located'
 				GROUP BY disaster_record_id HAVING COUNT(*) > 1) m) AS multi_division,
 			(SELECT COALESCE(bool_or(record_status <> 'published'), false) FROM placed) AS provisional,
 			(SELECT COALESCE(jsonb_object_agg(derivation, n), '{}'::jsonb)
@@ -1335,11 +1361,9 @@ async function getCountryDossierUncached(
 		(nameRes.rows[0] as { name: string } | undefined)?.name ?? null;
 
 	const res = await geoRead(sql`
-		WITH scope AS (
-			SELECT DISTINCT ON (a.measure, a.disaster_record_id)
-				a.measure, a.disaster_record_id, a.value, a.value_state, a.att_grade,
-				a.geo_precision, a.plausibility_flags, a.record_status,
-				a.migration_run_id, a.start_instant, a.hip_type_id
+		WITH base AS (
+			SELECT a.*,
+				bool_or(a.derivation = 'as_located') OVER (PARTITION BY a.measure, a.disaster_record_id) AS split
 			FROM geo.impact_atom a
 			WHERE ${scopeFilters(t, req)}
 				AND a.measure IN (${sql.join(
@@ -1348,7 +1372,27 @@ async function getCountryDossierUncached(
 				)})
 				AND ${ranged ? dateInRange(req) : sql`true`}
 				AND ${floor ? sql`(a.att_grade IS NULL OR a.att_grade <= ${floor})` : sql`true`}
-			ORDER BY a.measure, a.disaster_record_id, a.att_grade NULLS LAST
+		),
+		-- One row per record and measure: a whole-record atom once, or the sum
+		-- of a record's located shares and its unplaced remainder (PD-DEC-172).
+		scope AS (
+			SELECT * FROM (
+				SELECT DISTINCT ON (a.measure, a.disaster_record_id)
+					a.measure, a.disaster_record_id, a.value, a.value_state, a.att_grade,
+					a.geo_precision, a.plausibility_flags, a.record_status,
+					a.migration_run_id, a.start_instant, a.hip_type_id
+				FROM base a
+				WHERE NOT a.split
+				ORDER BY a.measure, a.disaster_record_id, a.att_grade NULLS LAST
+			) w
+			UNION ALL
+			SELECT a.measure, a.disaster_record_id, SUM(a.value),
+				CASE WHEN SUM(a.value) > 0 THEN 'reported' ELSE 'zero_confirmed' END,
+				min(a.att_grade), min(a.geo_precision), min(a.plausibility_flags), min(a.record_status),
+				min(a.migration_run_id), min(a.start_instant), min(a.hip_type_id)
+			FROM base a
+			WHERE a.split
+			GROUP BY a.measure, a.disaster_record_id
 		),
 		recs AS (SELECT * FROM scope WHERE measure = 'records'),
 		agg AS (

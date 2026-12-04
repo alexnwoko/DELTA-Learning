@@ -415,6 +415,10 @@ const UNPLACED_REASONS: Record<string, { code: string; msg: string }> = {
 		code: "geoportal.unplaced.coarser",
 		msg: "recorded only at a coarser level than this map",
 	},
+	location_not_specified: {
+		code: "geoportal.unplaced.location_not_specified",
+		msg: "figures entered without a location",
+	},
 	undated: {
 		code: "geoportal.unplaced.undated",
 		msg: "no start date, so outside any chosen period",

@@ -561,6 +561,13 @@
       "when": 1796403600000,
       "tag": "20261204170000_human_effects_by_location",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796407200000,
+      "tag": "20261204180000_geo_atom_as_located",
+      "breakpoints": true
     }
   ]
 }
