@@ -1,8 +1,9 @@
 // Human effects by location: the entry screen (PD-DEC-168 to 172).
-// One tab per footprint place plus "Location not specified"; in each, one
-// section per effect with its grid. "Category presence" is asked once per
+// A table of the footprint places plus "Location not specified" (one row per
+// place, one column per effect, search and filter for long lists); "Add
+// records" on a row opens that place's effect sections below (PD-DEC-176). "Category presence" is asked once per
 // effect for the record (variant 1). Grid rules: ./locationGrid.ts.
-import { useMemo, useRef, useState, KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ViewContext } from "~/frontend/context";
 import {
 	AGES,
@@ -66,27 +67,23 @@ export function LocationEntry(props: Props) {
 			? wanted
 			: locKey(props.locations[0]?.divisionId ?? null);
 	});
-	const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+	const panelHeadRef = useRef<HTMLHeadingElement | null>(null);
+	const [focusPanel, setFocusPanel] = useState(false);
+	const openPlace = (k: string) => {
+		setActive(k);
+		setFocusPanel(true);
+	};
+	useEffect(() => {
+		if (!focusPanel) return;
+		setFocusPanel(false);
+		panelHeadRef.current?.focus();
+		panelHeadRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+	}, [active, focusPanel]);
 
 	const sexLabel: Record<string, string> = {
 		m: ctx.t({ code: "human_effects.sex.male", msg: "Male" }),
 		f: ctx.t({ code: "human_effects.sex.female", msg: "Female" }),
 		o: ctx.t({ code: "he_loc.sex_other", msg: "Other or not stated" }),
-	};
-
-	const locTotal = (d: string | null) =>
-		effects.reduce((a, e) => {
-			const l = e.locations.find((x) => x.divisionId === d);
-			return a + (l?.total ?? 0);
-		}, 0);
-
-	const onTabKey = (ev: KeyboardEvent, i: number) => {
-		if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
-		const n = props.locations.length;
-		const j = (i + (ev.key === "ArrowRight" ? 1 : -1) + n) % n;
-		const k = locKey(props.locations[j].divisionId);
-		setActive(k);
-		tabRefs.current[k]?.focus();
 	};
 
 	const savePresence = async (table: string, value: Presence) => {
@@ -139,41 +136,58 @@ export function LocationEntry(props: Props) {
 			<p className="he-loc-note">
 				{ctx.t({
 					code: "he_loc.presence_note",
-					msg: "Effects marked Yes open a table in every location tab below. Entering figures sets Yes.",
+					msg: "Effects marked Yes open a table for every place. Choose Add records on a place to enter its figures. Entering figures sets Yes.",
 				})}
 			</p>
 
-			<div role="tablist" aria-label={ctx.t({ code: "he_loc.locations", msg: "Locations" })} className="he-loc-tabs">
-				{props.locations.map((l, i) => {
-					const k = locKey(l.divisionId);
-					const t = locTotal(l.divisionId);
-					return (
-						<button
-							key={k}
-							ref={(el) => {
-								tabRefs.current[k] = el;
-							}}
-							type="button"
-							role="tab"
-							id={"tab-" + k}
-							aria-selected={active === k}
-							aria-controls={"panel-" + k}
-							tabIndex={active === k ? 0 : -1}
-							onClick={() => setActive(k)}
-							onKeyDown={(ev) => onTabKey(ev, i)}
-						>
-							{l.name}
-							{t ? <span className="he-loc-tabtotal"> · {t}</span> : null}
-						</button>
-					);
-				})}
-			</div>
+			<PlacesTable
+				ctx={ctx}
+				effects={effects}
+				locations={props.locations}
+				active={active}
+				onOpen={openPlace}
+			/>
 
-			{props.locations.map((l) => {
+			{props.locations.map((l, i) => {
 				const k = locKey(l.divisionId);
 				if (k !== active) return null;
+				const prev = props.locations[i - 1];
+				const next = props.locations[i + 1];
 				return (
-					<div key={k} role="tabpanel" id={"panel-" + k} aria-labelledby={"tab-" + k}>
+					<section
+						key={k}
+						id={"panel-" + k}
+						className="he-loc-panel"
+						aria-labelledby={"panel-h-" + k}
+					>
+						<div className="he-loc-panelhead">
+							<h3 id={"panel-h-" + k} tabIndex={-1} ref={panelHeadRef}>
+								{ctx.t({ code: "he_loc.records_for", msg: "Records for {name}" }, { name: l.name })}
+							</h3>
+							<span className="he-loc-muted">
+								{ctx.t(
+									{ code: "he_loc.place_n_of", msg: "Place {i} of {n}" },
+									{ i: i + 1, n: props.locations.length },
+								)}
+							</span>
+							<span className="he-loc-spacer" />
+							<button
+								type="button"
+								className="he-loc-btn"
+								disabled={!prev}
+								onClick={() => prev && openPlace(locKey(prev.divisionId))}
+							>
+								{ctx.t({ code: "he_loc.prev_place", msg: "Previous place" })}
+							</button>
+							<button
+								type="button"
+								className="he-loc-btn"
+								disabled={!next}
+								onClick={() => next && openPlace(locKey(next.divisionId))}
+							>
+								{ctx.t({ code: "he_loc.next_place", msg: "Next place" })}
+							</button>
+						</div>
 						<p className="he-loc-note">
 							{l.divisionId === null
 								? ctx.t({
@@ -206,11 +220,9 @@ export function LocationEntry(props: Props) {
 								}
 							/>
 						))}
-					</div>
+					</section>
 				);
 			})}
-
-			<RecordTotals ctx={ctx} effects={effects} locations={props.locations} />
 		</div>
 	);
 }
@@ -475,38 +487,140 @@ function EffectSection(props: {
 	);
 }
 
-function RecordTotals(props: { ctx: ViewContext; effects: EntryEffect[]; locations: EntryLocation[] }) {
-	const { ctx } = props;
+function PlacesTable(props: {
+	ctx: ViewContext;
+	effects: EntryEffect[];
+	locations: EntryLocation[];
+	active: string;
+	onOpen: (k: string) => void;
+}) {
+	const { ctx, effects, locations } = props;
+	const [q, setQ] = useState("");
+	const [filter, setFilter] = useState<"all" | "with" | "empty">("all");
+	const cell = (e: EntryEffect, d: string | null) =>
+		e.locations.find((x) => x.divisionId === d)?.total ?? null;
+	const hasFigures = (d: string | null) => effects.some((e) => cell(e, d) !== null);
+	const needle = q.trim().toLowerCase();
+	const shown = locations.filter((l) => {
+		if (needle && !l.name.toLowerCase().includes(needle)) return false;
+		if (filter === "with" && !hasFigures(l.divisionId)) return false;
+		if (filter === "empty" && hasFigures(l.divisionId)) return false;
+		return true;
+	});
+	const withCount = locations.filter((l) => hasFigures(l.divisionId)).length;
 	return (
-		<section className="he-loc-summary" aria-labelledby="he-loc-sum-h">
-			<h3 id="he-loc-sum-h">{ctx.t({ code: "he_loc.summary_title", msg: "Record total = sum of locations + location not specified" })}</h3>
-			<div className="he-loc-scroll">
-				<table>
+		<section className="he-loc-places" aria-labelledby="he-loc-places-h">
+			<div className="he-loc-placeshead">
+				<h3 id="he-loc-places-h">{ctx.t({ code: "he_loc.places_title", msg: "Places" })}</h3>
+				<span className="he-loc-muted">
+					{ctx.t(
+						{ code: "he_loc.places_count", msg: "{n} places, {w} with figures" },
+						{ n: locations.length, w: withCount },
+					)}
+				</span>
+				<span className="he-loc-spacer" />
+				<button
+					type="button"
+					className="he-loc-btn"
+					disabled
+					aria-describedby="he-loc-bulk-note"
+				>
+					{ctx.t({ code: "he_loc.bulk_upload", msg: "Bulk upload (CSV)" })}
+				</button>
+				<span id="he-loc-bulk-note" className="he-loc-muted">
+					{ctx.t({ code: "he_loc.bulk_later", msg: "Available in a later release" })}
+				</span>
+			</div>
+			<div className="he-loc-filters">
+				<label>
+					{ctx.t({ code: "he_loc.search_places", msg: "Search places" })}{" "}
+					<input type="search" value={q} onChange={(ev) => setQ(ev.target.value)} />
+				</label>
+				<label>
+					{ctx.t({ code: "he_loc.show", msg: "Show" })}{" "}
+					<select value={filter} onChange={(ev) => setFilter(ev.target.value as typeof filter)}>
+						<option value="all">{ctx.t({ code: "he_loc.show_all", msg: "All places" })}</option>
+						<option value="with">{ctx.t({ code: "he_loc.show_with", msg: "With figures" })}</option>
+						<option value="empty">{ctx.t({ code: "he_loc.show_empty", msg: "No figures yet" })}</option>
+					</select>
+				</label>
+				<span className="he-loc-muted" role="status">
+					{ctx.t(
+						{ code: "he_loc.showing_n", msg: "Showing {s} of {n}" },
+						{ s: shown.length, n: locations.length },
+					)}
+				</span>
+			</div>
+			<div className="he-loc-scroll he-loc-placesscroll">
+				<table className="he-loc-placestable">
+					<caption className="he-loc-sr">
+						{ctx.t({ code: "he_loc.places_caption", msg: "Human effects by place. Choose Add records to enter a place's figures." })}
+					</caption>
 					<thead>
 						<tr>
 							<th scope="col">{ctx.t({ code: "he_loc.location", msg: "Location" })}</th>
-							{props.effects.map((e) => <th key={e.table} scope="col" className="num">{e.label}</th>)}
+							{effects.map((e) => (
+								<th key={e.table} scope="col" className="num">{e.label}</th>
+							))}
 						</tr>
 					</thead>
 					<tbody>
-						{props.locations.map((l) => (
-							<tr key={locKey(l.divisionId)}>
-								<th scope="row">{l.name}</th>
-								{props.effects.map((e) => {
-									const v = e.locations.find((x) => x.divisionId === l.divisionId)?.total;
-									return <td key={e.table} className="num">{v ?? "—"}</td>;
-								})}
+						{shown.map((l) => {
+							const k = locKey(l.divisionId);
+							const open = props.active === k;
+							return (
+								<tr key={k} className={open ? "open" : undefined}>
+									<th scope="row">
+										<span className="he-loc-placecell">
+											<span>{l.name}</span>
+											<button
+												type="button"
+												className="he-loc-btn he-loc-add"
+												aria-expanded={open}
+												aria-controls={"panel-" + k}
+												aria-label={ctx.t(
+													{ code: "he_loc.add_records_for", msg: "Add records for {name}" },
+													{ name: l.name },
+												)}
+												onClick={() => props.onOpen(k)}
+											>
+												{ctx.t({ code: "he_loc.add_records", msg: "Add records" })}
+											</button>
+										</span>
+									</th>
+									{effects.map((e) => {
+										const v = cell(e, l.divisionId);
+										return (
+											<td key={e.table} className="num">
+												{v ?? <span className="he-loc-dash">-</span>}
+											</td>
+										);
+									})}
+								</tr>
+							);
+						})}
+						{shown.length === 0 && (
+							<tr>
+								<td colSpan={effects.length + 1} className="he-loc-muted">
+									{ctx.t({ code: "he_loc.no_match", msg: "No place matches." })}
+								</td>
 							</tr>
-						))}
+						)}
+					</tbody>
+					<tfoot>
 						<tr className="he-loc-recordtotal">
 							<th scope="row">{ctx.t({ code: "he_loc.record_total", msg: "Record total" })}</th>
-							{props.effects.map((e) => <td key={e.table} className="num">{e.recordTotal ?? "—"}</td>)}
+							{effects.map((e) => (
+								<td key={e.table} className="num">
+									{e.recordTotal ?? <span className="he-loc-dash">-</span>}
+								</td>
+							))}
 						</tr>
-					</tbody>
+					</tfoot>
 				</table>
 			</div>
 			<p className="he-loc-note">
-				{ctx.t({ code: "he_loc.summary_note", msg: "A dash means not reported, never zero. A saved 0 means confirmed none." })}
+				{ctx.t({ code: "he_loc.summary_rule", msg: "Record total = sum of the places + Location not specified. A dash means not reported, never zero. A saved 0 means confirmed none." })}
 			</p>
 		</section>
 	);
@@ -520,10 +634,26 @@ const CSS = `
 .he-loc-presence caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
 .he-loc-presence th, .he-loc-presence td { padding: 4px 10px 4px 0; text-align: left; }
 .he-loc-presence select { min-height: 32px; }
-.he-loc-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 2px solid #004f91; margin: 14px 0; }
-.he-loc-tabs [role=tab] { background: #fff; color: #004f91; border: 1px solid #cfd6de; border-bottom: none; border-radius: 6px 6px 0 0; padding: 6px 12px; min-height: 32px; cursor: pointer; }
-.he-loc-tabs [role=tab][aria-selected=true] { background: #004f91; color: #fff; border-color: #004f91; }
-.he-loc-tabtotal { font-size: 12px; opacity: .85; }
+.he-loc-places { margin: 16px 0; }
+.he-loc-placeshead, .he-loc-panelhead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.he-loc-placeshead h3, .he-loc-panelhead h3 { margin: 0; font-size: 18px; }
+.he-loc-filters { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; font-size: 14px; }
+.he-loc-filters input, .he-loc-filters select { min-height: 32px; }
+.he-loc-placesscroll { max-height: 520px; overflow: auto; border: 1px solid #cfd6de; }
+.he-loc-placestable { border-collapse: collapse; width: 100%; font-size: 14px; }
+.he-loc-placestable th, .he-loc-placestable td { border-bottom: 1px solid #cfd6de; padding: 6px 10px; text-align: left; }
+.he-loc-placestable thead th { position: sticky; top: 0; background: #e6eef6; font-weight: 600; z-index: 1; }
+.he-loc-placestable tfoot th, .he-loc-placestable tfoot td { position: sticky; bottom: 0; background: #f3f6f9; font-weight: 700; }
+.he-loc-placestable td.num, .he-loc-placestable th.num { text-align: right; }
+.he-loc-placestable tbody th { font-weight: 500; }
+.he-loc-placestable tr.open th, .he-loc-placestable tr.open td { background: #eaf2fb; }
+.he-loc-placecell { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.he-loc-btn { border: 1px solid #8a96a3; border-radius: 4px; background: #fff; color: #004f91; padding: 4px 10px; min-height: 32px; cursor: pointer; font-size: 13px; }
+.he-loc-btn:disabled { color: #8a96a3; cursor: not-allowed; background: #f3f4f6; }
+.he-loc-btn:focus-visible { outline: 3px solid #004f91; outline-offset: 2px; }
+.he-loc-dash { color: #8a96a3; }
+.he-loc-panel { border-top: 3px solid #004f91; padding-top: 12px; margin-top: 8px; }
+.he-loc-panelhead h3:focus { outline: 3px solid #004f91; outline-offset: 2px; }
 .he-loc-effect { border: 1px solid #cfd6de; border-radius: 8px; margin-bottom: 12px; background: #fff; }
 .he-loc-head { display: flex; gap: 14px; align-items: center; padding: 10px 14px; flex-wrap: wrap; }
 .he-loc-head h3 { margin: 0; font-size: 16px; min-width: 110px; }
