@@ -5,6 +5,7 @@ import {
 	forwardRef,
 	useRef,
 	useCallback,
+	type PointerEvent as ReactPointerEvent,
 } from "react";
 import type { ValueState } from "~/utils/valueState";
 import {
@@ -709,52 +710,45 @@ const MapChart = forwardRef<MapChartRef, MapChartProps>(
 			iso3?: string | null;
 		} | null>(null);
 
-		const makeLegendDraggable = () => {
-			const legend = document.getElementById(`${componentId}_map-legend`);
-			if (!legend) return;
+		// Legend place (Alex, 4 Dec 2026): it opens top right, just under the
+		// layers button, and the user may drag it anywhere inside the map.
+		// null = the opening place; a drag sets left/top inside the wrapper.
+		const wrapRef = useRef<HTMLDivElement>(null);
+		const legendRef = useRef<HTMLDivElement>(null);
+		const [legendTop, setLegendTop] = useState<number | null>(null);
+		const [legendPos, setLegendPos] = useState<{ left: number; top: number } | null>(null);
 
-			let offsetX = 0,
-				offsetY = 0,
-				isDragging = false;
-			const legendWidth = legend.offsetWidth;
-			const legendHeight = legend.offsetHeight;
-			const legendLeft = legend.offsetLeft;
-			const legendTop = legend.offsetTop;
+		const placeLegendUnderLayers = useCallback(() => {
+			const mapEl = document.getElementById(componentId);
+			if (!mapEl) return;
+			const ctrl = mapEl.querySelector<HTMLElement>(".leaflet-top.leaflet-right");
+			const below = ctrl ? ctrl.offsetTop + ctrl.offsetHeight : 54;
+			setLegendTop(mapEl.offsetTop + below + 8);
+		}, [componentId]);
 
-			legend.style.position = "absolute";
-			legend.style.width = `${legendWidth}px`;
-			legend.style.top = legendTop + "px";
-			legend.style.left = legendLeft + "px";
-			legend.style.right = "auto";
-			legend.style.bottom = "auto";
-
-			legend.onmousedown = (e) => {
-				isDragging = true;
-				offsetX = e.clientX - legend.offsetLeft;
-				offsetY = e.clientY - legend.offsetTop;
-
-				document.onmousemove = (e) => {
-					if (!isDragging) return;
-
-					let newLeft = e.clientX - offsetX;
-					let newTop = e.clientY - offsetY;
-
-					const maxLeft = window.innerWidth - legendWidth;
-					const maxTop = window.innerHeight - legendHeight;
-
-					newLeft = Math.max(0, Math.min(newLeft, maxLeft));
-					newTop = Math.max(0, Math.min(newTop, maxTop));
-
-					legend.style.left = `${newLeft}px`;
-					legend.style.top = `${newTop}px`;
-				};
-
-				document.onmouseup = () => {
-					isDragging = false;
-					document.onmousemove = null;
-					document.onmouseup = null;
-				};
+		const startLegendDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+			const wrap = wrapRef.current;
+			const el = legendRef.current;
+			if (!wrap || !el || e.button !== 0) return;
+			e.preventDefault();
+			const w = wrap.getBoundingClientRect();
+			const r = el.getBoundingClientRect();
+			const dx = e.clientX - r.left;
+			const dy = e.clientY - r.top;
+			const mapEl = document.getElementById(componentId);
+			const minTop = mapEl ? mapEl.offsetTop : 0;
+			const maxTop = (mapEl ? mapEl.offsetTop + mapEl.offsetHeight : w.height) - r.height;
+			const move = (ev: PointerEvent) => {
+				const left = Math.max(0, Math.min(ev.clientX - w.left - dx, w.width - r.width));
+				const top = Math.max(minTop, Math.min(ev.clientY - w.top - dy, maxTop));
+				setLegendPos({ left, top });
 			};
+			const up = () => {
+				window.removeEventListener("pointermove", move);
+				window.removeEventListener("pointerup", up);
+			};
+			window.addEventListener("pointermove", move);
+			window.addEventListener("pointerup", up);
 		};
 
 		useEffect(() => {
@@ -1099,9 +1093,7 @@ const MapChart = forwardRef<MapChartRef, MapChartProps>(
 					setTimeout(() => {
 						adjustZoomBasedOnDistance(mapRef.current, geoJsonLayers);
 						setIsMapRendered(true);
-						setTimeout(() => {
-							makeLegendDraggable();
-						}, 1000);
+						placeLegendUnderLayers();
 					}, 500);
 				}, 500);
 			},
@@ -1145,7 +1137,7 @@ const MapChart = forwardRef<MapChartRef, MapChartProps>(
 		} as const;
 
 		return (
-			<div style={{ position: "relative" }}>
+			<div ref={wrapRef} style={{ position: "relative" }}>
 				{mapState && (scope || mapState.notApplied.length > 0) && (
 					<div style={{ fontSize: "13px", marginBottom: "6px" }}>
 						{scope && (
@@ -1182,10 +1174,18 @@ const MapChart = forwardRef<MapChartRef, MapChartProps>(
 				{showLegend && legend && (
 					<div
 						id={`${componentId}_map-legend`}
+						ref={legendRef}
+						onPointerDown={startLegendDrag}
 						style={{
 							position: "absolute",
-							bottom: "10px",
-							right: "10px",
+							...(legendPos
+								? { left: `${legendPos.left}px`, top: `${legendPos.top}px` }
+								: { right: "10px", top: legendTop !== null ? `${legendTop}px` : "64px" }),
+							// Above the map (its container is z-index 0), below page popovers.
+							zIndex: 1,
+							cursor: "move",
+							touchAction: "none",
+							userSelect: "none",
 							background: "white",
 							padding: "10px",
 							borderRadius: "5px",
