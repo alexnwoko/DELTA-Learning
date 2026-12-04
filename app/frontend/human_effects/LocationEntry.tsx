@@ -44,6 +44,8 @@ interface Props {
 	locations: EntryLocation[];
 	effects: EntryEffect[];
 	saveUrl: string;
+	/** Tab to open first: a division id, null for "Location not specified" (PD-DEC-174). */
+	initialDivisionId?: string | null;
 }
 
 const NS = "__not_specified";
@@ -56,7 +58,14 @@ function clone<T>(v: T): T {
 export function LocationEntry(props: Props) {
 	const { ctx } = props;
 	const [effects, setEffects] = useState<EntryEffect[]>(() => clone(props.effects));
-	const [active, setActive] = useState<string>(locKey(props.locations[0]?.divisionId ?? null));
+	const [active, setActive] = useState<string>(() => {
+		const keys = props.locations.map((l) => locKey(l.divisionId));
+		const wanted =
+			props.initialDivisionId === undefined ? undefined : locKey(props.initialDivisionId);
+		return wanted !== undefined && keys.includes(wanted)
+			? wanted
+			: locKey(props.locations[0]?.divisionId ?? null);
+	});
 	const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
 	const sexLabel: Record<string, string> = {

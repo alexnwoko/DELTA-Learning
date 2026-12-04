@@ -77,11 +77,14 @@ export const loader = authLoaderWithPerm("EditData", async (args) => {
 			recordId,
 			fp.map((l) => l.divisionId),
 		);
+		// ?loc=<division id> or ?loc=none opens that place's tab (PD-DEC-174).
+		const loc = url.searchParams.get("loc");
 		return {
 			view: "location" as const,
 			recordId,
 			locations: fp,
 			effects,
+			initialDivisionId: loc === null ? undefined : loc === "none" ? null : loc,
 		};
 	}
 
@@ -180,6 +183,7 @@ function ByLocationScreen(props: { ld: any }) {
 				locations={locations}
 				effects={effects}
 				saveUrl={"./human-effects/location-save"}
+				initialDivisionId={ld.initialDivisionId}
 			/>
 			<p className="mt-4">
 				<LangLink

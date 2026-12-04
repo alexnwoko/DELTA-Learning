@@ -13,6 +13,8 @@ import { sectorsFilterByDisasterRecordId } from "~/backend.server/models/disaste
 import { getAffectedByDisasterRecord } from "~/backend.server/models/analytics/affected-people-by-disaster-record";
 import { loadLocationSummary } from "~/backend.server/models/human_effects/by_location";
 import { SUMMARY_EFFECTS } from "~/frontend/human_effects/locationSummary";
+import { canEditDataCollectionRecord } from "~/frontend/user/roles";
+import { LangLink } from "~/utils/link";
 import { loadData as loadHumanEffectsData } from "~/backend.server/handlers/human_effects";
 import AuditLogHistory from "~/components/AuditLogHistory";
 import { disasterRecordsTable } from "~/drizzle/schema/disasterRecordsTable";
@@ -310,6 +312,12 @@ export const action = authActionWithPerm("EditData", async (actionArgs) => {
 export default function Screen() {
 	const ld = useLoaderData<typeof loader>();
 	const ctx = new ViewContext();
+	// "Enter figures" beside each place (PD-DEC-174): only for users who may
+	// edit this record in its current status (roles.ts canEditDataCollectionRecord).
+	const canEnterByLocation = canEditDataCollectionRecord(
+		ctx.user?.role ?? null,
+		(ld.item as any)?.approvalStatus,
+	);
 	const auditLogs = (ld as any).auditLogs as any[] | undefined;
 	const hasHumanEffectsDisaggregation = ld.humanEffectsDisaggregation.some(
 		(table) => table.rows.length > 0,
@@ -377,6 +385,7 @@ export default function Screen() {
 														{[
 															...ld.humanEffectsByLocation.rows.map((r) => ({
 																key: r.divisionId ?? "__not_specified",
+																divisionId: r.divisionId,
 																name:
 																	r.name ??
 																	ctx.t({
@@ -389,6 +398,7 @@ export default function Screen() {
 															{
 																key: "__record_total",
 																name: ctx.t({ code: "human_effects.record_total", msg: "Record total" }),
+																divisionId: null,
 																cells: ld.humanEffectsByLocation.total,
 																isTotal: true,
 															},
@@ -401,7 +411,28 @@ export default function Screen() {
 																	scope="row"
 																	className={`border border-gray-300 px-3 py-2 text-left ${row.isTotal ? "font-bold" : "font-medium"}`}
 																>
-																	{row.name}
+																	<span className="inline-flex flex-wrap items-center gap-2">
+																		<span>{row.name}</span>
+																		{!row.isTotal && canEnterByLocation && (
+																			<LangLink
+																				lang={ctx.lang}
+																				to={`/disaster-record/edit-sub/${ld.item.id}/human-effects?loc=${row.divisionId === null ? "none" : encodeURIComponent(row.divisionId)}`}
+																				className="rounded border border-gray-400 px-2 py-0.5 text-xs font-normal text-accent hover:bg-gray-100"
+																				aria-label={ctx.t(
+																					{
+																						code: "human_effects.enter_figures_for",
+																						msg: "Enter figures for {location}",
+																					},
+																					{ location: row.name },
+																				)}
+																			>
+																				{ctx.t({
+																					code: "human_effects.enter_figures",
+																					msg: "Enter figures",
+																				})}
+																			</LangLink>
+																		)}
+																	</span>
 																</th>
 																{SUMMARY_EFFECTS.map(({ key }) => {
 																	const v = row.cells[key];
