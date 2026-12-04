@@ -10,7 +10,7 @@ CREATE INDEX IF NOT EXISTS "human_dsg_record_division_idx" ON "human_dsg" ("reco
 -- join it on record_id are unchanged.
 CREATE TABLE IF NOT EXISTS "human_category_presence_division" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"record_id" uuid NOT NULL REFERENCES "disaster_records"("id"),
+	"record_id" uuid NOT NULL REFERENCES "disaster_records"("id") ON DELETE CASCADE,
 	"division_id" uuid REFERENCES "division"("id"),
 	"deaths" boolean,
 	"injured" boolean,
