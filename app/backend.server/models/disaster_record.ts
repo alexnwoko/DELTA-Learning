@@ -9,6 +9,7 @@ import { lossesTable } from "~/drizzle/schema/lossesTable";
 import { damagesTable } from "~/drizzle/schema/damagesTable";
 import { disruptionTable } from "~/drizzle/schema/disruptionTable";
 import { humanCategoryPresenceTable } from "~/drizzle/schema/humanCategoryPresenceTable";
+import { moveRemovedLocations } from "./human_effects/by_location";
 import { disasterEventTable } from "~/drizzle/schema/disasterEventTable";
 import { divisionTable } from "~/drizzle/schema/divisionTable";
 import { DisasterRecordsGeomRepository } from "~/db/queries/disasterRecordsGeomRepository";
@@ -580,6 +581,9 @@ export async function disasterRecordsUpdate(
 
 	if (shouldSyncSpatialFootprint) {
 		await syncDisasterRecordSpatialFootprint(tx, id, spatialFootprintValue);
+		// Human effects on a place taken out of the footprint move to
+		// "location not specified"; nothing is deleted (PD-DEC-172).
+		await moveRemovedLocations(tx, id);
 	}
 
 	await updateTotalsUsingDisasterRecordId(tx, idStr);

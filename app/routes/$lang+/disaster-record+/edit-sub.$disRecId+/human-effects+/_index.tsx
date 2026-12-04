@@ -26,6 +26,11 @@ import { LangLink } from "~/utils/link";
 import { disasterRecordsById } from "~/backend.server/models/disaster_record";
 import { BackendContext } from "~/backend.server/context";
 import { Toast } from "primereact/toast";
+import {
+	footprintLocations,
+	loadByLocation,
+} from "~/backend.server/models/human_effects/by_location";
+import { LocationEntry } from "~/frontend/human_effects/LocationEntry";
 
 import { htmlTitle } from "~/utils/htmlmeta";
 import type { MetaFunction } from "react-router";
@@ -63,7 +68,25 @@ export const loader = authLoaderWithPerm("EditData", async (args) => {
 		throw new Response("Unauthorized", { status: 401 });
 	}
 
+	// The entry by location is the default (PD-DEC-172). The earlier table
+	// stays at ?view=table for breakdowns the grid does not show.
+	if (url.searchParams.get("view") !== "table") {
+		const fp = await footprintLocations(dr, recordId, ctx.lang);
+		const effects = await loadByLocation(
+			dr,
+			recordId,
+			fp.map((l) => l.divisionId),
+		);
+		return {
+			view: "location" as const,
+			recordId,
+			locations: fp,
+			effects,
+		};
+	}
+
 	return {
+		view: "table" as const,
 		...(await loadData(ctx, recordId, tblStr, countryAccountsId)),
 	};
 });
@@ -98,7 +121,84 @@ export const action = authLoaderWithPerm("EditData", async (actionArgs) => {
 });
 
 export default function Screen() {
-	const ld = useLoaderData<typeof loader>();
+	const ld0 = useLoaderData<typeof loader>();
+	if (ld0.view === "location") return <ByLocationScreen ld={ld0} />;
+	return <TableScreen />;
+}
+
+function ByLocationScreen(props: { ld: any }) {
+	const { ld } = props;
+	const ctx = new ViewContext();
+	const labels = new Map(
+		getHumanEffectTableDefs(ctx).map((d) => [d.id as string, d.label]),
+	);
+	const locations = [
+		...ld.locations.map((l: any) => ({
+			divisionId: l.divisionId,
+			name: l.parentName ? `${l.name} (${l.parentName})` : l.name,
+		})),
+		{
+			divisionId: null,
+			name: ctx.t({
+				code: "he_loc.location_not_specified",
+				msg: "Location not specified",
+			}),
+		},
+	];
+	const effects = ld.effects.map((e: any) => ({
+		...e,
+		label:
+			e.table === "Affected"
+				? ctx.t({ code: "he_loc.affected_direct", msg: "Affected (directly)" })
+				: (labels.get(e.table) ?? e.table),
+		asOf: e.table === "Missing",
+	}));
+	return (
+		<MainContainer
+			title={ctx.t({ code: "human_effects", msg: "Human effects" })}
+		>
+			<LangLink
+				lang={ctx.lang}
+				to={"/disaster-record/edit/" + ld.recordId}
+				className="text-accent hover:text-accent-hover underline mb-4 inline-block"
+			>
+				{ctx.t({
+					code: "common.back_to_disaster_record",
+					msg: "Back to disaster impact",
+				})}
+			</LangLink>
+			{ld.locations.length === 0 && (
+				<p className="he-loc-note">
+					{ctx.t({
+						code: "he_loc.no_footprint",
+						msg: "This record has no geographic levels in its spatial footprint yet. Add places on the record page to enter human effects by place; until then figures go under Location not specified.",
+					})}
+				</p>
+			)}
+			<LocationEntry
+				ctx={ctx}
+				locations={locations}
+				effects={effects}
+				saveUrl={"./human-effects/location-save"}
+			/>
+			<p className="mt-4">
+				<LangLink
+					lang={ctx.lang}
+					to={`/disaster-record/edit-sub/${ld.recordId}/human-effects?view=table`}
+					className="text-accent hover:text-accent-hover underline"
+				>
+					{ctx.t({
+						code: "he_loc.table_view",
+						msg: "Earlier table view (all breakdowns, CSV import and export)",
+					})}
+				</LangLink>
+			</p>
+		</MainContainer>
+	);
+}
+
+function TableScreen() {
+	const ld = useLoaderData<typeof loader>() as any;
 	const ctx = new ViewContext();
 	const toast = useRef<Toast>(null);
 

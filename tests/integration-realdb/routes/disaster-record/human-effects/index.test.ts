@@ -27,12 +27,14 @@ async function callLoader(params: { disRecId: string; tbl?: string }) {
 	if (params.tbl) {
 		url.searchParams.set("tbl", params.tbl);
 	}
+	// The earlier table editor; the entry by location is the default view.
+	url.searchParams.set("view", "table");
 	const request = new Request(url.toString());
-	return await indexLoader({
+	return (await indexLoader({
 		request,
 		params: { lang: "en", disRecId: params.disRecId },
 		context: {},
-	} as any);
+	} as any)) as any;
 }
 
 describe("_index.tsx loader", () => {
