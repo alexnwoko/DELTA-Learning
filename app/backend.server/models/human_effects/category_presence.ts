@@ -122,18 +122,26 @@ export async function categoryPresenceGet(
  * value, including a stored 0 (a confirmed zero); false (No) only where the
  * existing flag is an explicit No and no value exists; otherwise null (not
  * specified). See _docs/human-direct-effects.md.
+ *
+ * Rows may be positional arrays in the order of defs, which is what get()
+ * in crud.ts returns, or objects keyed by jsName. Reading get() rows by
+ * name found no values, so every save cleared the flags (fixed 4 Dec 2026).
  */
 export function derivePresence(
 	defs: Pick<Def, "role" | "jsName">[],
-	rows: Record<string, unknown>[],
+	rows: (Record<string, unknown> | unknown[])[],
 	existing: Record<string, boolean | null | undefined>,
 ): Record<string, boolean | null> {
 	const res: Record<string, boolean | null> = {};
-	for (const def of defs) {
+	for (const [i, def] of defs.entries()) {
 		if (def.role !== "metric" || !def.jsName) {
 			continue;
 		}
-		const hasValue = rows.some((row) => row[def.jsName] != null);
+		const hasValue = rows.some((row) =>
+			Array.isArray(row)
+				? row[i] != null
+				: (row as Record<string, unknown>)[def.jsName] != null,
+		);
 		res[def.jsName] = hasValue
 			? true
 			: existing[def.jsName] === false

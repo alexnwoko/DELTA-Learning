@@ -45,6 +45,29 @@ describe("derivePresence", () => {
 		});
 	});
 
+	// get() in crud.ts returns each row as an array in the order of defs.
+	// Reading those by name found nothing, so every save cleared presence
+	// (found in the DisasterLand training check, 4 Dec 2026).
+	it("reads positional rows as returned by get()", () => {
+		const getDefs = [
+			{ role: "dimension", jsName: "sex" },
+			{ role: "dimension", jsName: "age" },
+			{ role: "metric", jsName: "injured" },
+		] as any[];
+		const rows = [
+			["f", "0-14", 5],
+			["m", "65+", 1],
+			[null, null, 28],
+		];
+		expect(derivePresence(getDefs, rows, { injured: true })).toEqual({
+			injured: true,
+		});
+		expect(derivePresence(getDefs, rows, {})).toEqual({ injured: true });
+		expect(
+			derivePresence(getDefs, [["f", "0-14", null]], { injured: false }),
+		).toEqual({ injured: false });
+	});
+
 	it("replaces a stored No with Yes when a value is entered", () => {
 		expect(
 			derivePresence(defs, [{ direct: 3, indirect: null }], { direct: false }),

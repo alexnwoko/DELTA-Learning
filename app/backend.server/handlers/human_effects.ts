@@ -282,7 +282,7 @@ export async function saveHumanEffectsData(
 					);
 					const categoryPresence = derivePresence(
 						defs,
-						currentData.data as unknown as Record<string, unknown>[],
+						currentData.data,
 						existingPresence,
 					);
 
