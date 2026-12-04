@@ -52,7 +52,7 @@ import {
 import { GeoReadout } from "~/frontend/geoportal/GeoReadout";
 import { GeoSendai } from "~/frontend/geoportal/GeoSendai";
 import { GeoPlacePicker } from "~/frontend/geoportal/GeoPlacePicker";
-import { withPlace } from "~/frontend/geoportal/filterBarState";
+import { selectedHazardName, withPlace } from "~/frontend/geoportal/filterBarState";
 import { GeoDossier, type DossierData } from "~/frontend/geoportal/GeoDossier";
 import {
 	barCells,
@@ -498,7 +498,9 @@ export default function GeoportalPage() {
 			tenant: null,
 			fromDate: query.where.time?.from ?? null,
 			toDate: query.where.time?.to ?? null,
-			hazard: null,
+			// Name the hazard filter, as Analysis does (release 20, Alex 4 Dec
+			// 2026); it was always null, so the caption said "all hazards".
+			hazard: selectedHazardName(query, data.hazardTree),
 			audience:
 				query.scope.basis === "provisional"
 					? ("reviewer-provisional" as const)
@@ -561,7 +563,7 @@ export default function GeoportalPage() {
 			scope,
 			notApplied: choropleth.meta.notApplied,
 		});
-	}, [choropleth, measure, query, areaKm2, symbol, data.housing, t]);
+	}, [choropleth, measure, query, areaKm2, symbol, data.housing, data.hazardTree, t]);
 
 	const rows: GeoTableRow[] = useMemo(() => {
 		if (!mapState) return [];
