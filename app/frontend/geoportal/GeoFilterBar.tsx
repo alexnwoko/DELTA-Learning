@@ -215,7 +215,12 @@ function HazardSearchField(props: {
 		: undefined;
 	const [input, setInput] = useState(selected?.name ?? "");
 	const [showAll, setShowAll] = useState(true);
+	// The pick waits on the page's URL change; hold it here meanwhile so the
+	// box keeps the picked name. Without this the box emptied and refilled
+	// while focused, and React Aria reopened the list after every pick.
+	const [picked, setPicked] = useState<string | null | undefined>(undefined);
 	useEffect(() => {
+		setPicked(undefined);
 		setInput(selected?.name ?? "");
 		setShowAll(true);
 	}, [props.value, selected?.name]);
@@ -234,13 +239,16 @@ function HazardSearchField(props: {
 			isDisabled={props.isDisabled}
 			items={items}
 			inputValue={input}
-			selectedKey={props.value ?? null}
+			selectedKey={picked !== undefined ? picked : (props.value ?? null)}
 			disabledKeys={found.filter((o) => o.count === 0).map((o) => o.id)}
 			allowsEmptyCollection
 			onInputChange={(v) => {
 				setInput(v);
 				setShowAll(false);
-				if (v === "" && props.value) props.onChange(undefined);
+				if (v === "" && props.value) {
+					setPicked(null);
+					props.onChange(undefined);
+				}
 			}}
 			onOpenChange={(open, trigger) => {
 				if (open && trigger === "manual") setShowAll(true);
@@ -249,10 +257,13 @@ function HazardSearchField(props: {
 				if (k === null) return;
 				const id = String(k);
 				if (id === ALL) {
+					setPicked(null);
 					setInput("");
 					setShowAll(true);
 					props.onChange(undefined);
 				} else {
+					setPicked(id);
+					setInput(props.tree.hazards.find((h) => h.id === id)?.name ?? "");
 					props.onChange(id);
 				}
 			}}
