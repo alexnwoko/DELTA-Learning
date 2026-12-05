@@ -688,4 +688,5 @@ const CSS = `
 .he-loc-summary .num { text-align: right; }
 .he-loc-recordtotal th, .he-loc-recordtotal td { font-weight: 700; background: #f3f6f9; }
 .he-loc-sr { position: absolute; left: -9999px; }
+.he-loc-filters input[type=search] { border: 1px solid #6b7785; border-radius: 4px; padding: 4px 8px; min-height: 32px; min-width: 22ch; background: #fff; }
 `;

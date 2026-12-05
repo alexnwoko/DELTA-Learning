@@ -105,7 +105,9 @@ export async function footprintLocations(
 		JOIN "division" d ON d."id" = drd."division_id"
 		LEFT JOIN "division" p ON p."id" = d."parent_id"
 		WHERE drd."disaster_record_id" = ${recordId}
-		ORDER BY drd."id"`);
+		ORDER BY lower(COALESCE(d."name"->>${lang}, d."name"->>'en')),
+			lower(COALESCE(p."name"->>${lang}, p."name"->>'en')) NULLS FIRST,
+			drd."id"`);
 	return res.rows.map((r: any) => ({
 		divisionId: String(r.id),
 		name: String(r.name ?? ""),
@@ -480,5 +482,10 @@ export async function loadLocationSummary(
 		presenceRows(tx, recordId),
 		recordPresenceRow(tx, recordId),
 	]);
-	return buildLocationSummary(footprint, divisionRows, recordRow);
+	// Same place label as the entry page: "Name (Parent)".
+	const labelled = footprint.map((f) => ({
+		divisionId: f.divisionId,
+		name: f.parentName ? `${f.name} (${f.parentName})` : f.name,
+	}));
+	return buildLocationSummary(labelled, divisionRows, recordRow);
 }
