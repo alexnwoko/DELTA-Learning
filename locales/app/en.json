@@ -2725,6 +2725,11 @@
     "description": "File: app/routes/$lang+/settings+/geography+/edit.$id.tsx:472"
   },
   {
+    "id": "common.save_and_continue",
+    "translation": "Save and continue",
+    "description": "Label for saving a new record as a draft and going to the next step File: app/frontend/disaster-record/form.tsx"
+  },
+  {
     "id": "common.savesubmit",
     "translation": "Save or submit",
     "description": "Label for save submit action File: app/frontend/disaster-record/form.tsx:376"

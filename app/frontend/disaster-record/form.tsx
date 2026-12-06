@@ -358,6 +358,10 @@ export function DisasterRecordsForm(props: DisasterRecordsFormProps) {
 		setVisibleModalSubmit(false);
 	};
 
+	// A new disaster impact has no figures yet, so it cannot be validated.
+	// "Save and continue" saves it as a draft and opens Human effects.
+	// Once the record exists, "Save or submit" offers validation as before.
+	const isNewRecord = !props.id;
 	const overrideSubmitButton = (
 		<>
 			<button
@@ -365,6 +369,16 @@ export function DisasterRecordsForm(props: DisasterRecordsFormProps) {
 				className="mg-button mg-button-primary"
 				onClick={(e: any) => {
 					e.preventDefault();
+					if (isNewRecord) {
+						const continueToField = document.getElementById(
+							"continueTo",
+						) as HTMLInputElement | null;
+						if (continueToField) {
+							continueToField.value = "human-effects";
+						}
+						handleSubmitAction("submit-draft");
+						return;
+					}
 					setVisibleModalSubmit(true);
 				}}
 				style={
@@ -373,11 +387,17 @@ export function DisasterRecordsForm(props: DisasterRecordsFormProps) {
 					}
 				}
 			>
-				{ctx.t({
-					code: "common.savesubmit",
-					desc: "Label for save submit action",
-					msg: "Save or submit",
-				})}
+				{isNewRecord
+					? ctx.t({
+							code: "common.save_and_continue",
+							desc: "Label for saving a new record as a draft and going to the next step",
+							msg: "Save and continue",
+						})
+					: ctx.t({
+							code: "common.savesubmit",
+							desc: "Label for save submit action",
+							msg: "Save or submit",
+						})}
 			</button>
 			<button
 				type="button"
@@ -571,6 +591,7 @@ export function DisasterRecordsForm(props: DisasterRecordsFormProps) {
 							name="tempValidatorUserIds"
 						/>
 						<input type="hidden" id="tempAction" name="tempAction" />
+						<input type="hidden" id="continueTo" name="continueTo" />
 					</>
 				}
 				infoNodes={

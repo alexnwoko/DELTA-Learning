@@ -318,7 +318,13 @@ export const action = authActionWithPerm(
 			},
 			update: updateWithTenant,
 			getById: getByIdWithTenant,
-			redirectTo: (id) => `${route}/${id}`,
+			// "Save and continue" on a new disaster impact opens Human effects;
+			// every other save goes to the record page as before.
+			redirectTo: (id) =>
+				args.params.id === "new" &&
+				formData.get("continueTo") === "human-effects"
+					? `${route}/edit-sub/${id}/human-effects`
+					: `${route}/${id}`,
 			tableName: getTableName(disasterRecordsTable),
 			action: (isCreate) =>
 				isCreate ? "Create disaster record" : "Update disaster record",
