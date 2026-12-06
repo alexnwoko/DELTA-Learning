@@ -15,7 +15,8 @@ import { parseDeltaQuery } from "~/utils/deltaQuery";
 // Human effects by location (PD-DEC-172). Fixture:
 //   R1 (level 1) > D1, D2 (level 2).
 //   L: footprint D1 and D2; deaths 10 entered as D1 6, D2 3, not specified 1;
-//      injured 4 at record level only.
+//      injured 4 at record level only; missing 2 entered only under
+//      not specified (no place has a missing figure).
 //   G: legacy record on D1, deaths 5, no figures by location.
 
 const ids = createTestIds();
@@ -104,8 +105,8 @@ describe("human effects by location on the map (PD-DEC-172)", () => {
 			`);
 		}
 		await dr.execute(sql`
-			INSERT INTO human_category_presence (record_id, deaths, deaths_total, injured, injured_total)
-			VALUES (${rec.l}, true, 10, true, 4), (${rec.g}, true, 5, null, null)
+			INSERT INTO human_category_presence (record_id, deaths, deaths_total, injured, injured_total, missing, missing_total)
+			VALUES (${rec.l}, true, 10, true, 4, true, 2), (${rec.g}, true, 5, null, null, null, null)
 		`);
 		for (const [r, d] of [
 			[rec.l, div.d1],
@@ -118,8 +119,9 @@ describe("human effects by location on the map (PD-DEC-172)", () => {
 			`);
 		}
 		await dr.execute(sql`
-			INSERT INTO human_category_presence_division (record_id, division_id, deaths, deaths_total)
-			VALUES (${rec.l}, ${div.d1}, true, 6), (${rec.l}, ${div.d2}, true, 3), (${rec.l}, null, true, 1)
+			INSERT INTO human_category_presence_division (record_id, division_id, deaths, deaths_total, missing, missing_total)
+			VALUES (${rec.l}, ${div.d1}, true, 6, null, null), (${rec.l}, ${div.d2}, true, 3, null, null),
+				(${rec.l}, null, true, 1, true, 2)
 		`);
 		await refreshGeoReadModel(t);
 	});
@@ -151,6 +153,26 @@ describe("human effects by location on the map (PD-DEC-172)", () => {
 				[div.d2, 4, "as_recorded"],
 			].sort((x, y) => String(x[0]).localeCompare(String(y[0]))),
 		);
+	});
+
+	it("keeps a figure entered only under not specified off every place", async () => {
+		const a = await atoms(rec.l, "missing");
+		expect(a).toHaveLength(1);
+		expect(a[0].division_id).toBeNull();
+		expect(Number(a[0].value)).toBe(2);
+		expect(a[0].unattributed_reason).toBe("location_not_specified");
+
+		const l2 = await getChoropleth(ids.countryAccountId, req({ measure: "missing", level: "2" }));
+		for (const d of [div.d1, div.d2]) {
+			expect(l2.cells.find((x) => x.division_id === d)?.value ?? 0).toBe(0);
+		}
+		// One record has an unplaced figure (the count is of records).
+		expect(l2.unattributed.reasons.location_not_specified).toBe(1);
+		const l1 = await getChoropleth(ids.countryAccountId, req({ measure: "missing", level: "1" }));
+		expect(l1.cells.find((x) => x.division_id === div.r1)?.value ?? 0).toBe(0);
+
+		const dossier = await getCountryDossier(ids.countryAccountId, req({}), "en");
+		expect(dossier.cumulative.missing.value).toBe(2);
 	});
 
 	it("leaves a legacy record without locations unchanged", async () => {

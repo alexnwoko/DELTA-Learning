@@ -35,7 +35,8 @@ export interface GeoRefreshResult {
  *   go to that division with that division's figure (B or C); the figure
  *   entered under "Location not specified" stays unplaced
  *   (location_not_specified), so the atoms of a measure add up to the record
- *   total.
+ *   total. This holds also when no place has a figure for that measure: an
+ *   unspecified figure is never spread over the footprint.
  * Downward split (D) is never produced.
  *
  * Dates: an impossible start date makes the record undated, never aborts the
@@ -352,6 +353,27 @@ export async function refreshGeoReadModel(
 				SELECT record_id, measure, SUM(total) AS located_sum
 				FROM located GROUP BY record_id, measure
 			),
+			-- A measure entered by location: it has a figure on a footprint
+			-- division or under "Location not specified" (division_id NULL).
+			-- Such a measure is never spread over the footprint: a figure
+			-- with no place stays unplaced, even when no place has a figure.
+			by_location AS (
+				SELECT DISTINCT hpd.record_id, lm.measure
+				FROM public.human_category_presence_division hpd
+				JOIN rec ON rec.id = hpd.record_id
+				LEFT JOIN public.division d
+					ON d.id = hpd.division_id AND d.country_accounts_id = ${t}
+				CROSS JOIN LATERAL (VALUES
+					('deaths'::text, hpd."deaths", hpd."deaths_total"::numeric),
+					('injured', hpd."injured", hpd."injured_total"::numeric),
+					('missing', hpd."missing", hpd."missing_total"::numeric),
+					('affected_direct', hpd."affected_direct", hpd."affected_direct_total"::numeric),
+					('affected_indirect', hpd."affected_indirect", hpd."affected_indirect_total"::numeric),
+					('displaced', hpd."displaced", hpd."displaced_total"::numeric)
+				) AS lm(measure, flag, total)
+				WHERE lm.flag IS TRUE AND lm.total IS NOT NULL AND lm.total >= 0
+					AND (hpd.division_id IS NULL OR d.id IS NOT NULL)
+			),
 			atoms AS (
 				SELECT rec.id AS record_id, a.division_id, a.admin_level, a.unattributed_reason,
 					a.att_grade, a.geo_precision, a.derivation,
@@ -360,8 +382,8 @@ export async function refreshGeoReadModel(
 				JOIN attrib a ON a.record_id = rec.id
 				JOIN measured ms ON ms.record_id = rec.id
 				WHERE NOT EXISTS (
-					SELECT 1 FROM located_rec lr
-					WHERE lr.record_id = rec.id AND lr.measure = ms.measure
+					SELECT 1 FROM by_location bl
+					WHERE bl.record_id = rec.id AND bl.measure = ms.measure
 				)
 				UNION ALL
 				SELECT l.record_id, l.division_id, l.admin_level, NULL::text,
@@ -373,12 +395,18 @@ export async function refreshGeoReadModel(
 				FROM located l
 				LEFT JOIN measured ms ON ms.record_id = l.record_id AND ms.measure = l.measure
 				UNION ALL
-				SELECT lr.record_id, NULL::uuid, NULL::int, 'location_not_specified',
+				SELECT bl.record_id, NULL::uuid, NULL::int, 'location_not_specified',
 					NULL::text, NULL::text, 'as_recorded',
-					lr.measure, ms.value - lr.located_sum, 'reported', ms.plausibility_flags
-				FROM located_rec lr
-				JOIN measured ms ON ms.record_id = lr.record_id AND ms.measure = lr.measure
-				WHERE ms.value_state = 'reported' AND ms.value > lr.located_sum
+					bl.measure,
+					CASE WHEN ms.value_state = 'reported'
+						THEN ms.value - COALESCE(lr.located_sum, 0) ELSE 0 END,
+					CASE WHEN ms.value_state = 'reported' THEN 'reported' ELSE 'zero_confirmed' END,
+					ms.plausibility_flags
+				FROM by_location bl
+				JOIN measured ms ON ms.record_id = bl.record_id AND ms.measure = bl.measure
+				LEFT JOIN located_rec lr ON lr.record_id = bl.record_id AND lr.measure = bl.measure
+				WHERE (ms.value_state = 'reported' AND ms.value > COALESCE(lr.located_sum, 0))
+					OR (ms.value_state = 'zero_confirmed' AND lr.record_id IS NULL)
 			)
 			INSERT INTO geo.impact_atom (
 				country_accounts_id, disaster_record_id, disaster_event_id, hazardous_event_id,
