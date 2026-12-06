@@ -192,6 +192,17 @@ export type DisasterEventFormOutletContext = {
 
 const requiredFieldOrder: Array<keyof Errors> = ["nameNational"];
 
+/**
+ * The disaster event's hazardous event is the one that caused it: the first
+ * "Triggering (causal) hazardous event" linked in step 2. A "Triggered
+ * (subsequent)" hazardous event is a consequence, never the cause.
+ */
+export function causalHazardousEventId(
+	triggeringHazardousEvents: ReadonlyArray<{ id: string }>,
+): string {
+	return triggeringHazardousEvents[0]?.id ?? "";
+}
+
 export function buildAssessmentSectorTree(
 	sectors: Array<{ id: string; parentId: string | null; name: string }>,
 ) {
@@ -2204,7 +2215,10 @@ function StepperValidation({
 		pushValue("hipTypeId", selectedHipTypeId);
 		pushValue("hipClusterId", selectedHipClusterId);
 		pushValue("hipHazardId", selectedHipHazardId);
-		pushValue("hazardousEventId", triggeredHazardousEventTarget[0]?.id ?? "");
+		pushValue(
+			"hazardousEventId",
+			causalHazardousEventId(triggeringHazardousEventTarget),
+		);
 		pushValue(
 			"linkedTriggeringHazardousEventIds",
 			JSON.stringify(triggeringHazardousEventTarget.map((event) => event.id)),
