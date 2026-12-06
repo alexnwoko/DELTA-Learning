@@ -5453,6 +5453,12 @@ function StepperValidation({
 											setVisibleModalSubmit(true);
 										}
 									}}
+									onSaveDraft={() => {
+										const snapshot = saveCurrentFormState();
+										if (validateStep1(snapshot)) {
+											handleSubmitAction("submit-draft");
+										}
+									}}
 								/>
 							</StepperPanel>
 						</Stepper>

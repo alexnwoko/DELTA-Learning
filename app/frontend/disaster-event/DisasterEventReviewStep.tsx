@@ -152,6 +152,7 @@ type DisasterEventReviewStepProps = {
 	onCancel: () => void;
 	onBack: () => void;
 	onSendForValidation: () => void;
+	onSaveDraft?: () => void;
 };
 
 
@@ -684,6 +685,7 @@ export default function DisasterEventReviewStep({
 	onCancel,
 	onBack,
 	onSendForValidation,
+	onSaveDraft,
 }: DisasterEventReviewStepProps) {
 	return (
 		<>
@@ -1218,6 +1220,18 @@ export default function DisasterEventReviewStep({
 								iconPos="left"
 								onClick={onBack}
 							/>
+							{onSaveDraft ? (
+								<Button
+									type="button"
+									label={ctx.t({
+										code: "common.save_draft",
+										msg: "Save as draft",
+									})}
+									icon="pi pi-save"
+									outlined
+									onClick={onSaveDraft}
+								/>
+							) : null}
 							<Button
 								type="button"
 								label={ctx.t({
