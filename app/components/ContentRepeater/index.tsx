@@ -2893,7 +2893,7 @@ export const ContentRepeater = forwardRef<HTMLDivElement, ContentRepeaterProps>(
 							);
 						})}
 					</div>
-					<div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
+					<div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4 pb-4">
 						<Button
 							label={ctx.t({
 								code: "common.apply",
