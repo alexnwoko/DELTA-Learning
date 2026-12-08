@@ -130,6 +130,8 @@ interface ContentRepeaterProps {
 	caption?: string;
 	ctryIso3?: string;
 	divisions?: any[];
+	// Extra buttons drawn beside Add, e.g. "Add several locations" (PD-DEC-172).
+	extra_actions?: { label: string; onClick: () => void }[];
 }
 
 const loadLeaflet = (() => {
@@ -251,6 +253,7 @@ export const ContentRepeater = forwardRef<HTMLDivElement, ContentRepeaterProps>(
 			caption = "",
 			ctryIso3 = null,
 			divisions = [],
+			extra_actions = [],
 		},
 		ref: any,
 	) => {
@@ -1565,6 +1568,9 @@ export const ContentRepeater = forwardRef<HTMLDivElement, ContentRepeaterProps>(
 					return formData;
 				},
 				handleFieldChange: handleFieldChange,
+				// True while the dialog edits an existing item (not adding one).
+				isEditing: () => editingItem != null,
+				closeDialog: () => closeDialog(),
 				// Adds several items at once, for example one footprint row per
 				// place ticked in "Add several places" (PD-DEC-172).
 				addItems: (newItems: Record<string, any>[]) => {
@@ -1578,7 +1584,7 @@ export const ContentRepeater = forwardRef<HTMLDivElement, ContentRepeaterProps>(
 					onChange(Object.values(updated));
 				},
 			}),
-			[formData, handleFieldChange, items, onChange],
+			[formData, handleFieldChange, items, onChange, editingItem],
 		);
 
 		const handleDragStart = (index: number) => {
@@ -1761,6 +1767,22 @@ export const ContentRepeater = forwardRef<HTMLDivElement, ContentRepeaterProps>(
 							})}
 						</a>
 					</li>
+
+					{extra_actions.map((a) => (
+						<li key={a.label}>
+							<a
+								type="button"
+								className="mg-button mg-button-system"
+								style={{ width: "fit-content" }}
+								onClick={(e) => {
+									e.preventDefault();
+									a.onClick();
+								}}
+							>
+								{a.label}
+							</a>
+						</li>
+					))}
 
 					{mapper_preview && (
 						<li>

@@ -35,6 +35,8 @@ export function SpatialFootprintFormView({
 	const dialogTreeViewRef = useRef<any>(null);
 	const treeViewRef = useRef<any>(null);
 	const contentRepeaterRef = useRef<any>(null);
+	// Lets the memoised dialog fields call the current openMulti.
+	const openMultiRef = useRef<(mode: "button" | "item") => void>(() => {});
 	const [isTreeDialogOpen, setIsTreeDialogOpen] = useState(false);
 	const [lazyTreeData, setLazyTreeData] = useState<any[] | null>(null);
 	const treeViewDiscard = useCallback((e?: any) => {
@@ -277,7 +279,16 @@ export function SpatialFootprintFormView({
 										})}
 										icon="pi pi-globe"
 										outlined
-										onClick={treeViewOpen}
+										onClick={(e: any) => {
+											// Adding: tick one or several locations, one row each.
+											// Editing a row: one row is one location, so pick one.
+											if (contentRepeaterRef.current?.isEditing?.()) {
+												treeViewOpen(e);
+												return;
+											}
+											e.preventDefault();
+											openMultiRef.current("item");
+										}}
 									/>
 								</div>
 							</div>
@@ -323,6 +334,9 @@ export function SpatialFootprintFormView({
 	const [multiFilter, setMultiFilter] = useState("");
 	const [multiChecked, setMultiChecked] = useState<Record<string, any>>({});
 	const [multiBusy, setMultiBusy] = useState(false);
+	// "button": opened from Add several locations. "item": opened from
+	// Add > Geographic level > Select; the Add dialog closes after applying.
+	const [multiMode, setMultiMode] = useState<"button" | "item">("button");
 	const flatTree = useMemo(() => {
 		const out: { node: any; depth: number; path: string }[] = [];
 		const walk = (nodes: any[], depth: number, path: string) => {
@@ -340,7 +354,8 @@ export function SpatialFootprintFormView({
 				.filter((it: any) => it?.map_option === "Geographic level")
 				.map((it: any) => String(it?.geojson?.properties?.division_id ?? "")),
 		);
-	const openMulti = async () => {
+	const openMulti = async (mode: "button" | "item" = "button") => {
+		setMultiMode(mode);
 		try {
 			await ensureTreeDataLoaded();
 		} catch (err) {
@@ -361,6 +376,7 @@ export function SpatialFootprintFormView({
 		);
 		if (!unique.length) {
 			setMultiOpen(false);
+			if (multiMode === "item") contentRepeaterRef.current?.closeDialog?.();
 			return;
 		}
 		setMultiBusy(true);
@@ -396,12 +412,21 @@ export function SpatialFootprintFormView({
 					};
 				}),
 			);
+			// One location picked from the Add dialog keeps a title typed there.
+			if (multiMode === "item" && items.length === 1) {
+				const typed = String(
+					contentRepeaterRef.current?.getFormData?.()?.title ?? "",
+				).trim();
+				if (typed) items[0].title = typed;
+			}
 			contentRepeaterRef.current?.addItems?.(items);
+			if (multiMode === "item") contentRepeaterRef.current?.closeDialog?.();
 			setMultiOpen(false);
 		} finally {
 			setMultiBusy(false);
 		}
 	};
+	openMultiRef.current = openMulti;
 	const multiCount = Object.keys(multiChecked).length;
 	const filterText = multiFilter.trim().toLowerCase();
 
@@ -418,6 +443,15 @@ export function SpatialFootprintFormView({
 				ref={contentRepeaterRef}
 				id="spatialFootprint"
 				mapper_preview={true}
+				extra_actions={[
+					{
+						label: ctx.t({
+							code: "spatial_footprint.add_several",
+							msg: "Add several locations",
+						}),
+						onClick: () => openMulti("button"),
+					},
+				]}
 				table_columns={tableColumns}
 				dialog_fields={dialogFields}
 				data={parsedData}
@@ -430,17 +464,6 @@ export function SpatialFootprintFormView({
 					}
 				}}
 			/>
-			<div className="mt-2">
-				<Button
-					type="button"
-					outlined
-					label={ctx.t({
-						code: "spatial_footprint.add_several",
-						msg: "Add several locations",
-					})}
-					onClick={openMulti}
-				/>
-			</div>
 			<Dialog
 				visible={multiOpen}
 				onHide={() => setMultiOpen(false)}
