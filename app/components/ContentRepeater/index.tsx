@@ -1431,7 +1431,7 @@ export const ContentRepeater = forwardRef<HTMLDivElement, ContentRepeaterProps>(
 			if (debug) console.log("Drawing state reset.");
 		};
 		const handlePreviewMap = () => {
-			previewMap(JSON.stringify(Object.values(items)));
+			previewMap(JSON.stringify(Object.values(items)), divisions);
 		};
 
 		const handleSave = () => {

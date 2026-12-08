@@ -875,7 +875,9 @@ export const renderMapperDialog = (
 	);
 };
 
-export const previewMap = (items: any) => {
+// outline: the account's top-level divisions ({ geojson }), drawn in grey so the
+// footprint is seen inside the country boundary, as in the drawing dialog.
+export const previewMap = (items: any, outline: any[] = []) => {
 	const newTab = window.open("", "_blank");
 
 	if (!newTab) {
@@ -900,6 +902,7 @@ export const previewMap = (items: any) => {
       </head>
       <body>
         ${jsonDataBlock(String(items))}
+        ${jsonDataBlock(JSON.stringify((Array.isArray(outline) ? outline : []).map((d: any) => d?.geojson).filter(Boolean)), "preview-outline")}
         <div id="map"></div>
         <script src="${absoluteAssetUrl(LEAFLET_JS)}"></script>
         <script>
@@ -951,6 +954,19 @@ export const previewMap = (items: any) => {
 
             const geoJsonLayers = [];
 
+            // Country boundary first, underneath the footprint (grey outline, no fill).
+            const outlineLayers = [];
+            try {
+                JSON.parse(${readJsonDataBlock("preview-outline")}).forEach((g) => {
+                    try {
+                        outlineLayers.push(L.geoJSON(typeof g === "string" ? JSON.parse(g) : g, {
+                            interactive: false,
+                            style: () => ({ color: "#6b7280", weight: 1, fillColor: "transparent", fillOpacity: 0 }),
+                        }).addTo(map));
+                    } catch (e) { console.error("Error drawing country outline:", e); }
+                });
+            } catch (e) { console.error("Error reading country outline:", e); }
+
             JSON.parse(items).forEach((item) => {
                 try {
                     const geojsonData = (item.geojson); // Replace map_coords with geojson
@@ -1001,7 +1017,8 @@ export const previewMap = (items: any) => {
             });
 
             setTimeout(() => {
-              adjustZoomBasedOnDistance(map, geoJsonLayers);
+              // Whole country in view when its boundary is known; otherwise the footprint.
+              adjustZoomBasedOnDistance(map, outlineLayers.length ? outlineLayers.concat(geoJsonLayers) : geoJsonLayers);
             }, 500);
 
             setTimeout(() => {
