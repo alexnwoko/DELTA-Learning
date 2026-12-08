@@ -316,7 +316,7 @@ export function SpatialFootprintFormView({
 
 	const effectiveTreeData = lazyTreeData ?? treeData ?? [];
 
-	// "Add several places": tick any number of geographic levels and add one
+	// "Add several locations": tick any number of geographic levels and add one
 	// footprint row per place in one go (PD-DEC-172).
 	const latestItemsRef = useRef<any[]>(parsedData);
 	const [multiOpen, setMultiOpen] = useState(false);
@@ -436,7 +436,7 @@ export function SpatialFootprintFormView({
 					outlined
 					label={ctx.t({
 						code: "spatial_footprint.add_several",
-						msg: "Add several places",
+						msg: "Add several locations",
 					})}
 					onClick={openMulti}
 				/>
@@ -448,7 +448,7 @@ export function SpatialFootprintFormView({
 				baseZIndex={4000}
 				header={ctx.t({
 					code: "spatial_footprint.add_several_title",
-					msg: "Tick every place affected",
+					msg: "Tick every location affected",
 				})}
 				style={{ width: "min(92vw, 48rem)" }}
 				footer={
@@ -465,7 +465,7 @@ export function SpatialFootprintFormView({
 							label={ctx.t(
 								{
 									code: "spatial_footprint.add_n_places",
-									msg: "Add {n} places to the footprint",
+									msg: "Add {n} locations to the footprint",
 								},
 								{ n: multiCount },
 							)}
@@ -477,7 +477,7 @@ export function SpatialFootprintFormView({
 				<p className="mb-2">
 					{ctx.t({
 						code: "spatial_footprint.add_several_note",
-						msg: "Each ticked place becomes its own footprint row. Places already in the footprint are not added twice. Save the record afterwards.",
+						msg: "Each ticked location becomes its own footprint row. Locations already in the footprint are not added twice. Save the record afterwards.",
 					})}
 				</p>
 				<label htmlFor="sf-multi-filter" className="mr-2">

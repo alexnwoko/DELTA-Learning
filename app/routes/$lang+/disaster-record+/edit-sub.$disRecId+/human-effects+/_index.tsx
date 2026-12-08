@@ -174,7 +174,7 @@ function ByLocationScreen(props: { ld: any }) {
 				<p className="he-loc-note">
 					{ctx.t({
 						code: "he_loc.no_footprint",
-						msg: "This record has no geographic levels in its spatial footprint yet. Add places on the record page to enter human effects by place; until then figures go under Location not specified.",
+						msg: "This record has no geographic levels in its spatial footprint yet. Add locations on the record page to enter human effects by location; until then figures go under Location not specified.",
 					})}
 				</p>
 			)}

@@ -136,7 +136,7 @@ export function LocationEntry(props: Props) {
 			<p className="he-loc-note">
 				{ctx.t({
 					code: "he_loc.presence_note",
-					msg: "Effects marked Yes open a table for every place. Choose Add records on a place to enter its figures. Entering figures sets Yes.",
+					msg: "Effects marked Yes open a table for every location. Choose Add records on a location to enter its figures. Entering figures sets Yes.",
 				})}
 			</p>
 
@@ -166,7 +166,7 @@ export function LocationEntry(props: Props) {
 							</h3>
 							<span className="he-loc-muted">
 								{ctx.t(
-									{ code: "he_loc.place_n_of", msg: "Place {i} of {n}" },
+									{ code: "he_loc.place_n_of", msg: "Location {i} of {n}" },
 									{ i: i + 1, n: props.locations.length },
 								)}
 							</span>
@@ -177,7 +177,7 @@ export function LocationEntry(props: Props) {
 								disabled={!prev}
 								onClick={() => prev && openPlace(locKey(prev.divisionId))}
 							>
-								{ctx.t({ code: "he_loc.prev_place", msg: "Previous place" })}
+								{ctx.t({ code: "he_loc.prev_place", msg: "Previous location" })}
 							</button>
 							<button
 								type="button"
@@ -185,16 +185,16 @@ export function LocationEntry(props: Props) {
 								disabled={!next}
 								onClick={() => next && openPlace(locKey(next.divisionId))}
 							>
-								{ctx.t({ code: "he_loc.next_place", msg: "Next place" })}
+								{ctx.t({ code: "he_loc.next_place", msg: "Next location" })}
 							</button>
 						</div>
 						<p className="he-loc-note">
 							{l.divisionId === null
 								? ctx.t({
 										code: "he_loc.unspec_note",
-										msg: "Use this for figures the source gives without a place. They count in the record total but are not placed on the map.",
+										msg: "Use this for figures the source gives without a location. They count in the record total but are not shown on the map.",
 									})
-								: ctx.t({ code: "he_loc.loc_note", msg: "Figures entered here are stored for {name} and shown on the map at that place." }, { name: l.name })}
+								: ctx.t({ code: "he_loc.loc_note", msg: "Figures entered here are stored for {name} and shown on the map at that location." }, { name: l.name })}
 						</p>
 						{effects.map((e) => (
 							<EffectSection
@@ -511,10 +511,10 @@ function PlacesTable(props: {
 	return (
 		<section className="he-loc-places" aria-labelledby="he-loc-places-h">
 			<div className="he-loc-placeshead">
-				<h3 id="he-loc-places-h">{ctx.t({ code: "he_loc.places_title", msg: "Places" })}</h3>
+				<h3 id="he-loc-places-h">{ctx.t({ code: "he_loc.places_title", msg: "Locations" })}</h3>
 				<span className="he-loc-muted">
 					{ctx.t(
-						{ code: "he_loc.places_count", msg: "{n} places, {w} with figures" },
+						{ code: "he_loc.places_count", msg: "{n} locations, {w} with figures" },
 						{ n: locations.length, w: withCount },
 					)}
 				</span>
@@ -533,13 +533,13 @@ function PlacesTable(props: {
 			</div>
 			<div className="he-loc-filters">
 				<label>
-					{ctx.t({ code: "he_loc.search_places", msg: "Search places" })}{" "}
+					{ctx.t({ code: "he_loc.search_places", msg: "Search locations" })}{" "}
 					<input type="search" value={q} onChange={(ev) => setQ(ev.target.value)} />
 				</label>
 				<label>
 					{ctx.t({ code: "he_loc.show", msg: "Show" })}{" "}
 					<select value={filter} onChange={(ev) => setFilter(ev.target.value as typeof filter)}>
-						<option value="all">{ctx.t({ code: "he_loc.show_all", msg: "All places" })}</option>
+						<option value="all">{ctx.t({ code: "he_loc.show_all", msg: "All locations" })}</option>
 						<option value="with">{ctx.t({ code: "he_loc.show_with", msg: "With figures" })}</option>
 						<option value="empty">{ctx.t({ code: "he_loc.show_empty", msg: "No figures yet" })}</option>
 					</select>
@@ -554,7 +554,7 @@ function PlacesTable(props: {
 			<div className="he-loc-scroll he-loc-placesscroll">
 				<table className="he-loc-placestable">
 					<caption className="he-loc-sr">
-						{ctx.t({ code: "he_loc.places_caption", msg: "Human effects by place. Choose Add records to enter a place's figures." })}
+						{ctx.t({ code: "he_loc.places_caption", msg: "Human effects by location. Choose Add records to enter a location's figures." })}
 					</caption>
 					<thead>
 						<tr>
@@ -602,7 +602,7 @@ function PlacesTable(props: {
 						{shown.length === 0 && (
 							<tr>
 								<td colSpan={effects.length + 1} className="he-loc-muted">
-									{ctx.t({ code: "he_loc.no_match", msg: "No place matches." })}
+									{ctx.t({ code: "he_loc.no_match", msg: "No location matches." })}
 								</td>
 							</tr>
 						)}
@@ -620,7 +620,7 @@ function PlacesTable(props: {
 				</table>
 			</div>
 			<p className="he-loc-note">
-				{ctx.t({ code: "he_loc.summary_rule", msg: "Record total = sum of the places + Location not specified. A dash means not reported, never zero. A saved 0 means confirmed none." })}
+				{ctx.t({ code: "he_loc.summary_rule", msg: "Record total = sum of the locations + Location not specified. A dash means not reported, never zero. A saved 0 means confirmed none." })}
 			</p>
 		</section>
 	);
