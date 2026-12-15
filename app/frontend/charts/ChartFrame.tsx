@@ -68,7 +68,7 @@ export function saveBlob(blob: Blob, fileName: string) {
 
 /** Where the DELTA Resilience logo is served (RegularMenuBar uses the same file). */
 export const LOGO_URL = "/assets/images/delta-resilience-logo.png";
-const LOGO_SIZE = { width: 705, height: 130 };
+const LOGO_SIZE = { width: 880, height: 155 };
 let logoData: Promise<string | null> | null = null;
 
 /** The logo as a data URI, fetched once; null when it cannot be read, so a download never fails for it. */

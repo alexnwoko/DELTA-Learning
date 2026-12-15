@@ -406,9 +406,9 @@ export default function Screen() {
 								<div className="mg-container">
 								<img
 									src="/assets/images/delta-resilience-logo.png"
-									alt="DELTA Resilience: Disaster Event Loss and Damage Tracking and Analysis for Resilience"
-									width={705}
-									height={130}
+									alt="DELTA Resilience"
+									width={880}
+									height={155}
 									// The 2pt gaps are margins: print.css zeroes padding inside main.
 									className="mb-[2pt] h-20 w-auto"
 								/>

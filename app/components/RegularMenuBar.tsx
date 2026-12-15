@@ -256,9 +256,9 @@ export default function RegularMenuBar({
 				// The DELTA Resilience logo (Alex, 2026-10-19), on every page.
 				<img
 					src="/assets/images/delta-resilience-logo.png"
-					alt="DELTA Resilience: Disaster Event Loss and Damage Tracking and Analysis for Resilience"
-					width={705}
-					height={130}
+					alt="DELTA Resilience"
+					width={880}
+					height={155}
 					className="h-8 w-auto shrink-0"
 				/>
 			}
