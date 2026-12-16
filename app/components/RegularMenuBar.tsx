@@ -1,5 +1,6 @@
 import { useLocation, useNavigate, useSubmit, Link } from "react-router";
 import { urlLang } from "~/utils/url";
+import { BRAND_LOGO } from "../frontend/brandLogo";
 import { ViewContext } from "../frontend/context";
 import { TopNav, type NavGroup, type NavItem } from "../frontend/shell/TopNav";
 
@@ -255,10 +256,7 @@ export default function RegularMenuBar({
 			brand={
 				// The DELTA Resilience logo (Alex, 2026-10-19), on every page.
 				<img
-					src="/assets/images/delta-resilience-logo.png"
-					alt="DELTA Resilience"
-					width={880}
-					height={155}
+					{...BRAND_LOGO}
 					className="h-8 w-auto shrink-0"
 				/>
 			}

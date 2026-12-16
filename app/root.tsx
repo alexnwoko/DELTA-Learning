@@ -36,6 +36,7 @@ import { PrimeReactProvider } from "primereact/api";
 
 import { translationsScriptSrc } from "./backend.server/translationsScript.server";
 import { getLanguageAllowDefault } from "./utils/lang.backend";
+import { BRAND_LOGO } from "./frontend/brandLogo";
 import { ViewContext } from "./frontend/context";
 import { isAdminRoute } from "./utils/url.backend";
 import { authLoaderGetOptionalUserForFrontend } from "./utils/auth";
@@ -405,10 +406,7 @@ export default function Screen() {
 								    the logo and rule keep mg-container's side padding and line up. */}
 								<div className="mg-container">
 								<img
-									src="/assets/images/delta-resilience-logo.png"
-									alt="DELTA Resilience"
-									width={880}
-									height={155}
+									{...BRAND_LOGO}
 									// The 2pt gaps are margins: print.css zeroes padding inside main.
 									className="mb-[2pt] h-20 w-auto"
 								/>

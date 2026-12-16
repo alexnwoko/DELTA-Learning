@@ -23,6 +23,7 @@ import {
 	type ChartExportMeta,
 	type ChartExportRow,
 } from "./chartExport";
+import { BRAND_LOGO } from "~/frontend/brandLogo";
 import { SECONDARY_BUTTON_SM } from "~/frontend/buttonStyles";
 
 export interface ChartFrameProps {
@@ -66,14 +67,11 @@ export function saveBlob(blob: Blob, fileName: string) {
 	setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-/** Where the DELTA Resilience logo is served (RegularMenuBar uses the same file). */
-export const LOGO_URL = "/assets/images/delta-resilience-logo.png";
-const LOGO_SIZE = { width: 880, height: 155 };
 let logoData: Promise<string | null> | null = null;
 
 /** The logo as a data URI, fetched once; null when it cannot be read, so a download never fails for it. */
 function logoDataUri(): Promise<string | null> {
-	logoData ??= fetch(LOGO_URL)
+	logoData ??= fetch(BRAND_LOGO.src)
 		.then((r) => (r.ok ? r.blob() : null))
 		.then(
 			(b) =>
@@ -152,7 +150,7 @@ export function ChartFrame({ ctx, title, meta, rows, formatValue, pictures = tru
 			m,
 			rows,
 			text && background ? { text, background } : undefined,
-			logo ? { href: logo, ...LOGO_SIZE } : undefined,
+			logo ? { href: logo, width: BRAND_LOGO.width, height: BRAND_LOGO.height } : undefined,
 		);
 		if (kind === "svg") {
 			saveBlob(new Blob([svg], { type: "image/svg+xml" }), chartFileName(title, "svg", m.generatedAt));
